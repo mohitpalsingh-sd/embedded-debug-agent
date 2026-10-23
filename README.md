@@ -46,7 +46,7 @@ entry.
 | `eval/` | `run_eval.py` harness, `scenarios.yaml` labels; results are gitignored |
 | `samples/` | Six synthetic ARM64 serial logs, one per failure class |
 | `tests/` | `pytest` suite; runs offline against the mock LLM |
-| `docs/` | Architecture document (Markdown + PDF) and diagrams |
+| `docs/` | Architecture document (Markdown + PDF), `code_map.md` (dependency, flow and class diagrams), figures |
 | `config/capability_map.yaml` | Decision model v1: default tier per sub-agent |
 
 ## Setup

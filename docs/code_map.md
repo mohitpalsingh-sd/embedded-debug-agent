@@ -1,0 +1,491 @@
+# Code map
+
+How the Python files depend on each other, what runs when you type `eda triage`, and which
+classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
+commit that changes the code it describes. **Status: Phase 1 (T0 triage MVP).** Boxes marked
+*planned* do not exist yet.
+
+---
+
+## 1. Layered dependency map
+
+Arrows point from a module to what it imports. Every module in layers 1–5 imports
+`agent/schemas.py`; those edges are omitted to keep the picture readable.
+
+```mermaid
+flowchart TB
+  subgraph L0["Layer 0 · contracts (no logic)"]
+    schemas["agent/schemas.py<br/>FaultClass · Tier · RiskTier<br/>PolicyFlags · SessionContext<br/>EvidenceLine · TriageResult<br/>CallRecord · MemoryEntry"]
+  end
+
+  subgraph L1["Layer 1 · deterministic, no LLM"]
+    logs["agent/observe/logs.py<br/>Evidence · load_log · parse_kernel_banner<br/>extract_evidence · features · excerpt · signature"]
+    rules["agent/observe/rules.py<br/>classify — regex baseline"]
+    gate["agent/gate.py<br/>Intervention · classify<br/>missing_pre_approval_fields · decide"]
+    memory["agent/memory.py<br/>CaseMemory"]
+    intake["agent/intake.py<br/>build_context · check_image_identity"]
+    decision["agent/decision.py<br/>DecisionModel"]
+    transports["agent/transports/<br/>Transport · ReplayTransport<br/>Serial/Adb/Ssh/Power stubs"]
+  end
+
+  subgraph L2["Layer 2 · LLM tiers behind one interface"]
+    llmbase["agent/llm/base.py<br/>LLMClient · LLMResponse"]
+    mock["mock_client.py<br/>MockClient"]
+    anthropic["anthropic_client.py<br/>AnthropicClient"]
+    ollama["ollama_client.py<br/>OllamaClient"]
+  end
+
+  subgraph L3["Layer 3 · sub-agents"]
+    subbase["agent/subagents/base.py<br/>SubAgent · extract_json"]
+    triage["agent/subagents/triage.py<br/>TriageAgent"]
+  end
+
+  subgraph L4["Layer 4 · assembly"]
+    config["agent/config.py<br/>Settings · make_llm_factory"]
+    orch["agent/orchestrator.py<br/>Orchestrator"]
+  end
+
+  subgraph L5["Layer 5 · entry points"]
+    cli["agent/cli.py<br/>eda triage · baseline · memory"]
+    evalrun["eval/run_eval.py<br/>run · summarize"]
+  end
+
+  rules --> logs
+  transports --> logs
+  mock --> llmbase
+  mock --> logs
+  mock --> rules
+  anthropic --> llmbase
+  ollama --> llmbase
+  subbase --> decision
+  subbase --> llmbase
+  triage --> subbase
+  config -. lazy import .-> mock
+  config -. lazy import .-> anthropic
+  config -. lazy import .-> ollama
+  orch --> triage
+  orch --> decision
+  orch --> memory
+  orch --> intake
+  orch --> logs
+  orch --> rules
+  cli --> orch
+  cli --> config
+  cli --> intake
+  cli --> memory
+  evalrun --> orch
+  evalrun --> config
+  evalrun --> intake
+  evalrun --> memory
+  L1 -.-> L0
+  L2 -.-> L0
+  L3 -.-> L0
+```
+
+**Reading order that never references something you have not seen:**
+`schemas` → `observe/logs` → `observe/rules` → `llm/base` → `llm/mock_client` → `llm/anthropic_client` → `llm/ollama_client` → `decision` → `subagents/base` → `subagents/triage` → `memory` → `gate` → `intake` → `config` → `transports` → `orchestrator` → `cli` → `eval/run_eval`.
+
+Two files are deliberately **not** on the hot path yet: `gate.py` is built and tested but the
+orchestrator only issues T0, so nothing calls `decide()` until Probe exists; `transports/base.py`
+fixes the interface for Phase 2 while `ReplayTransport` is the only implementation.
+
+---
+
+## 2. What happens when you run `eda triage`
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant CLI as cli.py
+  participant IN as intake.py
+  participant CFG as config.py
+  participant OR as Orchestrator
+  participant LG as observe/logs.py
+  participant RU as observe/rules.py
+  participant MEM as CaseMemory
+  participant DM as DecisionModel
+  participant TA as TriageAgent
+  participant LLM as LLMClient (mock / Ollama / Anthropic)
+  participant FS as runs/*.json
+
+  U->>CLI: eda triage LOG --symptom --image --platform --tier
+  CLI->>IN: build_context(symptom, image, platform, offline, privacy)
+  IN-->>CLI: SessionContext (PolicyFlags inside)
+  CLI->>CFG: Settings(), make_llm_factory(mock?)
+  CLI->>DM: DecisionModel.from_yaml(capability_map, policy)
+  CLI->>OR: Orchestrator(factory, decision, memory).run_triage(lines, ctx)
+
+  OR->>LG: parse_kernel_banner · extract_evidence · features · signature
+  OR->>RU: classify(evidence) → rule_hint
+  OR->>MEM: lookup(signature, platform)
+
+  alt trusted memory hit
+    OR->>DM: route("triage", memory_hit_trusted=True) → NONE
+    OR-->>OR: TriageResult built from the stored entry, no model called
+  else no hit, or provisional only
+    OR->>LG: excerpt(lines, evidence)
+    OR->>TA: build_payload(ctx, excerpt, banner, rule_hint)
+    OR->>TA: run(payload, features)
+    TA->>DM: route("triage", features) → LOCAL or CLOUD
+    TA->>CFG: llm_factory(tier) → client
+    loop up to 3 attempts (retry once, then escalate local→cloud if allowed)
+      TA->>LLM: complete(system prompt v1, payload)
+      LLM-->>TA: LLMResponse(text, tokens)
+      TA->>TA: extract_json → TriageResult.model_validate
+    end
+    TA-->>OR: (TriageResult, CallRecord)
+    OR->>MEM: add(MemoryEntry provisional, provenance=inferred-from-logs)
+  end
+
+  OR->>IN: check_image_identity(ctx, banner) → note or None
+  OR->>FS: write report JSON (features, baseline, call, decision log)
+  OR-->>CLI: report dict
+  CLI-->>U: Rich panel: class, confidence, evidence lines, tier, tokens, mismatch note
+```
+
+The same path runs inside `eval/run_eval.py`, once per scenario × tier × repeat × prior, with a
+fresh `CaseMemory` per tier so a hit in one arm never leaks into another.
+
+---
+
+## 3. Classes
+
+### 3a. Domain objects (`agent/schemas.py`)
+
+```mermaid
+classDiagram
+  class FaultClass {
+    <<enum>>
+    no_boot
+    panic
+    oom
+    failed_unit
+    crash_loop
+    hang
+    unknown
+  }
+  class Tier {
+    <<enum>>
+    none
+    local
+    cloud
+    human
+  }
+  class RiskTier {
+    <<enum>>
+    T0
+    T1
+    T2
+    T3
+  }
+  class PolicyFlags {
+    +online: bool = True
+    +privacy_restricted: bool = False
+    +max_cloud_calls: int = 20
+  }
+  class SessionContext {
+    +symptom: str?
+    +suspected_cause: str?
+    +image_claimed: str?
+    +image_good: str?
+    +build_tree: str?
+    +platform: str = "unknown"
+    +policy: PolicyFlags
+  }
+  class EvidenceLine {
+    +line_no: int
+    +text: str
+    +why: str
+  }
+  class TriageResult {
+    +fault_class: FaultClass
+    +confidence: float 0..1
+    +summary: str
+    +evidence: list~EvidenceLine~ 1..10
+    +kernel_version: str?
+    +symptom_consistent: bool?
+    +notes: str?
+  }
+  class CallRecord {
+    +subagent: str
+    +tier: Tier
+    +model: str?
+    +latency_ms: float
+    +input_tokens: int?
+    +output_tokens: int?
+    +attempts: int
+    +escalated: bool
+  }
+  class MemoryEntry {
+    +signature: str
+    +fault_class: FaultClass
+    +root_cause: str?
+    +provenance: str
+    +confidence: float
+    +platform: str
+    +stated_symptom: str?
+    +trusted: bool = False
+  }
+  SessionContext *-- PolicyFlags
+  TriageResult *-- EvidenceLine
+  TriageResult --> FaultClass
+  CallRecord --> Tier
+  MemoryEntry --> FaultClass
+```
+
+`Tier` is **compute** (who answers a call); `RiskTier` is **action risk** (what may touch the
+board). They are separate types on purpose so one can never be passed where the other belongs.
+
+### 3b. Runtime components
+
+```mermaid
+classDiagram
+  class LLMClient {
+    <<protocol>>
+    +name: str
+    +complete(system, user, max_tokens) LLMResponse
+  }
+  class LLMResponse {
+    +text: str
+    +model: str
+    +input_tokens: int?
+    +output_tokens: int?
+  }
+  class MockClient {
+    +fail_first: bool
+    +calls: int
+    +complete() applies the rule table to the excerpt
+  }
+  class AnthropicClient {
+    +model: str
+    +complete() Messages API, temperature 0
+  }
+  class OllamaClient {
+    +model: str
+    +complete() chat with format=json
+  }
+  LLMClient <|.. MockClient
+  LLMClient <|.. AnthropicClient
+  LLMClient <|.. OllamaClient
+  LLMClient ..> LLMResponse
+
+  class DecisionModel {
+    +map: dict subagent→tier
+    +policy: PolicyFlags
+    +cloud_calls: int
+    +log: list
+    +from_yaml(path, policy)$
+    +cloud_allowed() bool
+    +route(subagent, features) Tier
+  }
+
+  class SubAgent {
+    +name: str
+    +schema: type
+    +prompt_version: str
+    +system_prompt() str
+    +run(user_payload, features) tuple
+  }
+  class TriageAgent {
+    +name = "triage"
+    +schema = TriageResult
+    +build_payload(ctx, excerpt, banner, rule_hint)$ str
+  }
+  SubAgent <|-- TriageAgent
+  SubAgent --> DecisionModel : route()
+  SubAgent --> LLMClient : via llm_factory(tier)
+
+  class CaseMemory {
+    +path: Path
+    +entries: list~MemoryEntry~
+    +lookup(signature, platform) MemoryEntry?
+    +add(entry)
+    +promote(signature, platform) bool
+    +save()
+  }
+
+  class Orchestrator {
+    +triage: TriageAgent
+    +decision: DecisionModel
+    +memory: CaseMemory
+    +run_triage(lines, ctx, source) dict
+  }
+  Orchestrator --> TriageAgent
+  Orchestrator --> DecisionModel
+  Orchestrator --> CaseMemory
+
+  class Intervention {
+    +tier: RiskTier
+    +description: str
+    +command: str?
+    +hypothesis: str?
+    +expected_observation: str?
+    +refuting_observation: str?
+    +recovery_precondition: str?
+  }
+  class gate {
+    <<module>>
+    +classify(iv) RiskTier
+    +missing_pre_approval_fields(iv) list
+    +decide(iv, ask_human) tuple
+  }
+  gate ..> Intervention
+
+  class Transport {
+    <<protocol>>
+    +capabilities() set
+    +read_boot_log() list
+    +run_readonly(script) str
+  }
+  class ReplayTransport
+  class SerialTransport["SerialTransport (stub)"]
+  class AdbTransport["AdbTransport (stub)"]
+  class SshTransport["SshTransport (stub)"]
+  class PowerControl["PowerControl (stub)"]
+  Transport <|.. ReplayTransport
+  Transport <|.. SerialTransport
+  Transport <|.. AdbTransport
+  Transport <|.. SshTransport
+```
+
+---
+
+## 4. The three control paths worth knowing by heart
+
+### 4a. `DecisionModel.route()` — which tier answers a call
+
+```mermaid
+flowchart TD
+  A([route subagent, features]) --> B{memory_hit_trusted?}
+  B -- yes --> N[Tier.NONE<br/>serve from memory]
+  B -- no --> C{force_tier set?}
+  C -- yes --> F[that tier]
+  C -- no --> D[default = capability_map subagent]
+  D --> E{local_failed?}
+  E -- yes --> G{cloud_allowed?}
+  G -- yes --> CL[Tier.CLOUD]
+  G -- no --> H[Tier.HUMAN]
+  E -- no --> I{default is CLOUD<br/>and cloud not allowed?}
+  I -- yes --> LO[Tier.LOCAL]
+  I -- no --> J[default]
+  CL --> K[cloud_calls += 1]
+  N & F & H & LO & J & K --> L[append to decision log]
+```
+
+`cloud_allowed()` is `online and not privacy_restricted and cloud_calls < max_cloud_calls`.
+Policy is a hard constraint; everything else is the (v1, table-based) prediction.
+
+### 4b. `SubAgent.run()` — retry and escalation
+
+```mermaid
+flowchart TD
+  A([run payload, features]) --> B[tier = decision.route]
+  B --> C{tier NONE or HUMAN?}
+  C -- yes --> X[raise: orchestrator handles it]
+  C -- no --> D[client = llm_factory tier]
+  D --> E[attempt 1: complete]
+  E --> V1{extract_json + schema validate}
+  V1 -- ok --> R([return result, CallRecord])
+  V1 -- fail --> F[attempt 2: same tier,<br/>payload + validation error]
+  F --> V2{valid?}
+  V2 -- ok --> R
+  V2 -- fail --> G{tier LOCAL and not yet escalated?}
+  G -- no --> X2[raise after attempts]
+  G -- yes --> H[features.local_failed = True<br/>tier = decision.route]
+  H --> I{tier is CLOUD?}
+  I -- no --> X2
+  I -- yes --> J[attempt 3 on cloud client,<br/>escalated = True]
+  J --> V3{valid?}
+  V3 -- ok --> R
+  V3 -- fail --> X2
+```
+
+### 4c. `gate.decide()` — may an intervention touch the board? *(built, not yet wired)*
+
+```mermaid
+flowchart TD
+  A([decide intervention]) --> B[tier = classify]
+  B --> B2{command contains a write hint<br/>but declared T0 or T1?}
+  B2 -- yes --> B3[reclassify to T2]
+  B2 -- no --> C
+  B3 --> C{tier}
+  C -- T0 or T1 --> R1([run, no approval])
+  C -- T3 --> R2([refuse: agent proposes only])
+  C -- T2 --> D{all five pre-approval fields present?}
+  D -- no --> R3([refuse: statement incomplete])
+  D -- yes --> E{human approves?}
+  E -- yes --> R4([run the stated experiment])
+  E -- no --> R5([refuse: human declined])
+```
+
+---
+
+## 5. Every file in the repository
+
+### Python
+
+| File | Contains | Used by |
+| --- | --- | --- |
+| `agent/schemas.py` | All enums and pydantic models (section 3a) | everything |
+| `agent/observe/logs.py` | `Evidence` dataclass; `PATTERNS` regex table; `load_log`, `parse_kernel_banner`, `extract_evidence`, `features`, `excerpt`, `signature` | rules, mock client, orchestrator, cli, eval, replay transport |
+| `agent/observe/rules.py` | `PRIORITY`, `TO_CLASS`, `classify` — the no-LLM baseline | orchestrator (hint + baseline), mock client, cli `baseline` |
+| `agent/llm/base.py` | `LLMClient` protocol, `LLMResponse` | all clients, SubAgent |
+| `agent/llm/mock_client.py` | `MockClient` — deterministic, offline; `fail_first` for retry tests | config (mock factory), tests |
+| `agent/llm/anthropic_client.py` | `AnthropicClient` — hosted tier | config (cloud factory) |
+| `agent/llm/ollama_client.py` | `OllamaClient` — self-hosted tier | config (local factory) |
+| `agent/decision.py` | `DecisionModel`, `DEFAULT_MAP` (section 4a) | SubAgent, orchestrator, cli, eval |
+| `agent/subagents/base.py` | `SubAgent`, `extract_json` (section 4b) | TriageAgent; later sub-agents subclass it |
+| `agent/subagents/triage.py` | `TriageAgent` with `build_payload` | orchestrator |
+| `agent/memory.py` | `CaseMemory` — JSON store, platform-scoped lookup, `promote` | orchestrator, cli `memory`, eval |
+| `agent/gate.py` | `Intervention`, `classify`, `missing_pre_approval_fields`, `decide` (section 4c) | tests only, until Probe exists |
+| `agent/intake.py` | `build_context`, `check_image_identity` | cli, eval, orchestrator |
+| `agent/config.py` | `Settings` (env-driven), `make_llm_factory` | cli, eval, tests |
+| `agent/transports/base.py` | `Transport` protocol; Serial/ADB/SSH/Power stubs | Phase 2 |
+| `agent/transports/replay.py` | `ReplayTransport` — a captured log as the board | Phase 2 orchestrator wiring |
+| `agent/orchestrator.py` | `Orchestrator.run_triage` (section 2) | cli, eval |
+| `agent/cli.py` | Typer app: `triage`, `baseline`, `memory list`, `memory promote`; `_render` | you |
+| `eval/run_eval.py` | `run`, `summarize`; argparse entry point | you, `make eval` |
+| `tests/test_logs.py` | banner, evidence, excerpt, signature, rule baseline on all six samples | `make test` |
+| `tests/test_decision.py` | routing under policy flags, budget, escalation, trusted-memory route | `make test` |
+| `tests/test_gate.py` | T1 runs, write reclassified to T2, T2 statement + human, T3 refused | `make test` |
+| `tests/test_triage_mock.py` | end-to-end triage per sample, retry, image mismatch, memory promotion, platform scoping | `make test` |
+
+### Not Python
+
+| File | What it is | Who reads it |
+| --- | --- | --- |
+| `prompts/triage/v1.md` | The Triage system prompt: schema, six rules, class definitions | `SubAgent.system_prompt()` at runtime; the grader, as the prompt appendix |
+| `prompts/README.md`, `prompts/CHANGELOG.md` | Versioning convention and the revision history | team; the appendix is built from the changelog |
+| `config/capability_map.yaml` | Decision model v1: default tier per sub-agent | `DecisionModel.from_yaml` |
+| `eval/scenarios.yaml` | Labeled scenarios: log, label, symptom, misleading prior, claimed image | `eval/run_eval.py` |
+| `samples/*.log` (6) | Synthetic ARM64 serial captures, one per failure class | tests, eval, demos |
+| `samples/README.md` | What each sample contains and that none is from a real board | team, grader |
+| `probes/t1_meminfo.sh` | The one T1 probe: POSIX `sh`, read-only | Phase 2 transports |
+| `probes/README.md` | Probe conventions (POSIX only, tier header, gate re-check) | team |
+| `faults/README.md`, `faults/manifest.example.yaml` | Fault-corpus plan and the record format for injected scenarios | Phase 2 |
+| `eval/README.md` | How to run the harness and what it measures | team |
+| `docs/architecture.md`, `docs/architecture.pdf`, `docs/diagrams/*.svg`, `docs/pdf.css` | The design document and its figures; CSS used to render the PDF | grader, team |
+| `docs/code_map.md` | This file | you |
+| `README.md` | Purpose, status, structure, setup, usage, limitations, responsible use | grader first |
+| `requirements.txt`, `pyproject.toml` | Dependencies (floors; `make lock` pins), package metadata, `eda` entry point, ruff and pytest config | `make setup`, CI later |
+| `Makefile` | `setup · test · lint · demo · baseline · eval · lock` | you |
+| `.env.example` | Names of every environment variable; copy to `.env` (gitignored) and fill in | you |
+| `.gitignore` | Keeps `.env`, `runs/`, `eval/results/`, Yocto artifacts and models out of git | git |
+
+### Generated at runtime (gitignored)
+
+| Path | Written by | Contents |
+| --- | --- | --- |
+| `runs/triage_<timestamp>.json` | `Orchestrator._save` | Full report per run: context, features, baseline, triage, call record, decision log |
+| `runs/memory.json` | `CaseMemory.save` | Provisional and trusted entries |
+| `eval/results/results_<timestamp>.csv` | `eval/run_eval.py` | One row per scenario × tier × repeat × prior |
+
+---
+
+## 6. Keeping this map current
+
+When a sub-agent is added: a row in section 5, a box in diagram 1 (layer 3), a participant in
+diagram 2 if it changes the main path, and a class in 3b. When a transport goes live: move it
+from *stub* to implemented in 3b and connect it in diagram 2. When the decision model becomes
+v2: redraw 4a — the policy branch stays, the table lookup becomes a prediction.
