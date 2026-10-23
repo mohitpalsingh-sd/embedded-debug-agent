@@ -1,0 +1,21 @@
+Starting kernel ...
+[    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: linux,dummy-virt
+[    0.810221] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    1.098114] systemd[1]: Started Journal Service.
+[    1.410902] systemd[1]: Reached target Basic System.
+[    1.422118] systemd[1]: Starting Modem configuration service...
+[    1.430118] systemd[1]: Starting GNSS daemon...
+[    1.502220] modem-config[598]: reading /etc/telematics/modem.conf
+[    1.503119] modem-config[598]: error: cannot open /etc/telematics/modem.conf: No such file or directory
+[    1.503900] modem-config[598]: aborting: configuration missing
+[    1.510202] systemd[1]: modem-config.service: Main process exited, code=exited, status=1/FAILURE
+[    1.510418] systemd[1]: modem-config.service: Failed with result 'exit-code'.
+[    1.511002] systemd[1]: Failed to start Modem configuration service.
+[    1.511900] systemd[1]: Dependency failed for Telematics stack.
+[    1.512100] systemd[1]: telematics.target: Job telematics.target/start failed with result 'dependency'.
+[    1.512300] systemd[1]: Dependency failed for Telemetry Collector.
+[    1.512500] systemd[1]: telemetryd.service: Job telemetryd.service/start failed with result 'dependency'.
+[    1.620114] systemd[1]: Started GNSS daemon.
+[    1.901220] systemd[1]: Reached target Multi-User System.
+[    1.902001] systemd[1]: Startup finished in 812ms (kernel) + 1.090s (userspace) = 1.902s.

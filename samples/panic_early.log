@@ -1,0 +1,51 @@
+U-Boot 2024.01 (Oct 07 2026 - 09:02:11 +0000)
+Starting kernel ...
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]
+[    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: linux,dummy-virt
+[    0.421003] usbcore: registered new interface driver usbfs
+[    0.902114] dwc3 a600000.usb: Failed to get clk 'ref': -2
+[    0.904220] Unable to handle kernel NULL pointer dereference at virtual address 0000000000000010
+[    0.904411] Mem abort info:
+[    0.904500]   ESR = 0x0000000096000005
+[    0.904600]   EC = 0x25: DABT (current EL), IL = 32 bits
+[    0.904700]   SET = 0, FnV = 0
+[    0.904800]   EA = 0, S1PTW = 0
+[    0.904900]   FSC = 0x05: level 1 translation fault
+[    0.905000] Data abort info:
+[    0.905100]   ISV = 0, ISS = 0x00000005, ISS2 = 0x00000000
+[    0.905200] [0000000000000010] user address but active_mm is swapper
+[    0.905301] Internal error: Oops: 0000000096000005 [#1] PREEMPT SMP
+[    0.905400] Modules linked in:
+[    0.905500] CPU: 0 PID: 1 Comm: swapper/0 Not tainted 6.6.30-yocto-standard #1
+[    0.905600] Hardware name: linux,dummy-virt (DT)
+[    0.905700] pstate: 60400005 (nZCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[    0.905800] pc : dwc3_gadget_init+0x1a4/0x2b0
+[    0.905900] lr : dwc3_probe+0x6c8/0x9f0
+[    0.906000] sp : ffff800080013b40
+[    0.906100] x29: ffff800080013b40 x28: 0000000000000000 x27: ffff0000c0a3e080
+[    0.906200] x26: 0000000000000000 x25: ffff0000c0a3e000 x24: 0000000000000000
+[    0.906300] Call trace:
+[    0.906400]  dwc3_gadget_init+0x1a4/0x2b0
+[    0.906500]  dwc3_probe+0x6c8/0x9f0
+[    0.906600]  platform_probe+0x68/0xd8
+[    0.906700]  really_probe+0x148/0x2b4
+[    0.906800]  __driver_probe_device+0x78/0x12c
+[    0.906900]  driver_probe_device+0x3c/0x160
+[    0.907000]  __driver_attach+0x94/0x19c
+[    0.907100]  bus_for_each_dev+0x74/0xd4
+[    0.907200]  driver_attach+0x24/0x30
+[    0.907300]  bus_add_driver+0xe4/0x1e8
+[    0.907400]  driver_register+0x60/0x128
+[    0.907500]  do_one_initcall+0x74/0x2f0
+[    0.907600]  kernel_init_freeable+0x2a8/0x4f0
+[    0.907700]  kernel_init+0x24/0x1e0
+[    0.907800]  ret_from_fork+0x10/0x20
+[    0.907900] Code: f9400280 f9000a60 b4000120 f9400a61 (f9400821)
+[    0.908000] ---[ end trace 0000000000000000 ]---
+[    0.908100] Kernel panic - not syncing: Attempted to kill init! exitcode=0x0000000b
+[    0.908200] SMP: stopping secondary CPUs
+[    0.908300] Kernel Offset: disabled
+[    0.908400] CPU features: 0x0,00000000,70028143,1000721b
+[    0.908500] Memory Limit: none
+[    0.908600] ---[ end Kernel panic - not syncing: Attempted to kill init! exitcode=0x0000000b ]---

@@ -1,0 +1,10 @@
+# Decision model v1: default compute tier per sub-agent.
+# Measured, not guessed: the deployment study rewrites this table, and v2 replaces it
+# with a classifier trained on the study's own labels.
+capability_map:
+  triage: local
+  hypothesis: cloud
+  probe: local
+  verify: local
+  regression: cloud
+  skeptic: cloud

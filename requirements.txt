@@ -1,0 +1,20 @@
+# Autonomous Embedded Debug Agent — host-side Python dependencies.
+# Floors are known-good majors; run `make lock` (pip freeze) after your first install to pin exactly.
+anthropic>=0.40
+ollama>=0.4
+pydantic>=2.7
+typer>=0.12
+rich>=13.7
+pyyaml>=6.0
+python-dotenv>=1.0
+pyserial>=3.5
+paramiko>=3.4
+networkx>=3.2
+pandas>=2.2
+numpy>=1.26
+scipy>=1.12
+scikit-learn>=1.4
+statsmodels>=0.14
+matplotlib>=3.8
+pytest>=8.0
+ruff>=0.5

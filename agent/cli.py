@@ -1,0 +1,102 @@
+"""Command-line interface. `python -m agent.cli --help` or, after `pip install -e .`, `eda --help`."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import typer
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+from agent import intake
+from agent.config import Settings, make_llm_factory
+from agent.decision import DecisionModel
+from agent.memory import CaseMemory
+from agent.observe import logs, rules
+from agent.orchestrator import Orchestrator
+
+app = typer.Typer(help="Autonomous Embedded Debug Agent — Phase 1: T0 triage from captured serial logs.", no_args_is_help=True)
+memory_app = typer.Typer(help="Inspect and promote case memory.")
+app.add_typer(memory_app, name="memory")
+console = Console()
+
+
+def _orchestrator(settings: Settings, ctx, tier: str) -> Orchestrator:
+    mock = tier == "mock"
+    decision = DecisionModel.from_yaml(settings.capability_map, ctx.policy)
+    if tier in ("local", "cloud"):
+        decision.map = {k: tier for k in decision.map}
+    factory = make_llm_factory(settings, mock=mock)
+    return Orchestrator(factory, decision, CaseMemory(settings.memory_path), settings.prompts_dir, settings.runs_dir)
+
+
+@app.command()
+def triage(
+    log: Path = typer.Argument(..., exists=True, help="Captured serial log or journal export"),
+    symptom: str | None = typer.Option(None, help="What the user observed (a prior, not truth)"),
+    suspect: str | None = typer.Option(None, help="What the user thinks caused it (one candidate among others)"),
+    image: str | None = typer.Option(None, help="Image or kernel string the user believes is flashed"),
+    good_image: str | None = typer.Option(None, help="Last known-good image, for regression work"),
+    build_tree: Path | None = typer.Option(None, help="Yocto build tree for buildhistory and vmlinux (Phase 2)"),
+    platform: str = typer.Option("unknown", help="Platform tag for case memory, e.g. qcom-rb3gen2, qemuarm64"),
+    tier: str = typer.Option("auto", help="auto | local | cloud | mock"),
+    offline: bool = typer.Option(False, help="No connectivity: cloud tier barred"),
+    privacy: bool = typer.Option(False, help="Logs may not leave the bench: cloud tier barred"),
+):
+    """Classify a failure from a captured log (T0 only; nothing touches a board)."""
+    settings = Settings()
+    ctx = intake.build_context(symptom, suspect, image, good_image, str(build_tree) if build_tree else None, platform, offline, privacy)
+    orch = _orchestrator(settings, ctx, tier)
+    report = orch.run_triage(logs.load_log(log), ctx, source=str(log))
+    _render(report)
+
+
+@app.command()
+def baseline(log: Path = typer.Argument(..., exists=True)):
+    """Rule-based classification only. The LLM has to beat this."""
+    lines = logs.load_log(log)
+    ev = logs.extract_evidence(lines)
+    console.print(f"[bold]{rules.classify(ev).value}[/bold]  ({len(ev)} evidence lines, kernel {logs.parse_kernel_banner(lines)})")
+    for e in ev[:10]:
+        console.print(f"  L{e.line_no:04d} [{e.tag}] {e.text}")
+
+
+@memory_app.command("list")
+def memory_list():
+    settings = Settings()
+    mem = CaseMemory(settings.memory_path)
+    t = Table("signature", "platform", "class", "confidence", "provenance", "trusted")
+    for e in mem.entries:
+        t.add_row(e.signature, e.platform, e.fault_class.value, f"{e.confidence:.2f}", e.provenance, "yes" if e.trusted else "no")
+    console.print(t)
+
+
+@memory_app.command("promote")
+def memory_promote(signature: str, platform: str):
+    """Human validation: mark an entry trusted so it can serve the no-LLM route."""
+    settings = Settings()
+    ok = CaseMemory(settings.memory_path).promote(signature, platform)
+    console.print("promoted" if ok else "no such entry")
+
+
+def _render(report: dict) -> None:
+    tri, call = report["triage"], report["call"]
+    head = (f"[bold]{tri['fault_class']}[/bold]  confidence {tri['confidence']:.2f}   "
+            f"tier={call['tier']} model={call['model']} attempts={call['attempts']} escalated={call['escalated']} "
+            f"latency={call['latency_ms']:.0f}ms tokens={call['input_tokens']}/{call['output_tokens']}")
+    console.print(Panel(head, title="Triage"))
+    console.print(tri["summary"])
+    t = Table("line", "evidence", "why")
+    for e in tri["evidence"]:
+        t.add_row(f"L{e['line_no']:04d}", e["text"], e["why"])
+    console.print(t)
+    console.print(f"baseline (rules): {report['baseline_rule_class']}  agrees={report['agrees_with_baseline']}")
+    if tri.get("notes"):
+        console.print(f"[yellow]notes:[/yellow] {tri['notes']}")
+    if report.get("image_identity_note"):
+        console.print(f"[red]{report['image_identity_note']}[/red]")
+    console.print(f"[dim]saved {report.get('saved_to')}[/dim]")
+
+
+if __name__ == "__main__":
+    app()

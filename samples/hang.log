@@ -1,0 +1,31 @@
+Starting kernel ...
+[    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: linux,dummy-virt
+[    0.800114] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    1.300002] systemd[1]: Starting File System Check on /dev/mmcblk0p4...
+[    1.310118] systemd[1]: Started Journal Service.
+[   91.002114] systemd[1]: dev-mmcblk0p4.device: Job dev-mmcblk0p4.device/start timed out.
+[   91.002400] systemd[1]: Timed out waiting for device /dev/mmcblk0p4.
+[   91.002600] systemd[1]: Dependency failed for File System Check on /dev/mmcblk0p4.
+[   91.002800] systemd[1]: Dependency failed for /data.
+[   91.003000] systemd[1]: data.mount: Job data.mount/start failed with result 'dependency'.
+[  122.410221] INFO: task systemd-udevd:312 blocked for more than 120 seconds.
+[  122.410400]       Not tainted 6.6.30-yocto-standard #1
+[  122.410500] "echo 0 > /proc/sys/kernel/hung_task_timeout_secs" disables this message.
+[  122.410600] task:systemd-udevd   state:D stack:0     pid:312   ppid:1      flags:0x00000008
+[  122.410700] Call trace:
+[  122.410800]  __switch_to+0xe0/0x1a8
+[  122.410900]  __schedule+0x2cc/0x8a0
+[  122.411000]  schedule+0x5c/0xd8
+[  122.411100]  mmc_wait_for_req_done+0x44/0x100
+[  122.411200]  mmc_wait_for_req+0xcc/0xe0
+[  122.411300]  mmc_wait_for_cmd+0x80/0xa8
+[  122.411400]  mmc_io_rw_direct_host+0xd4/0x180
+[  122.411500]  sdio_reset+0x3c/0x90
+[  122.411600]  mmc_rescan+0x2a4/0x3b0
+[  122.411700]  process_one_work+0x1e0/0x3e8
+[  122.411800]  worker_thread+0x270/0x488
+[  122.411900]  kthread+0xf8/0x108
+[  122.412000]  ret_from_fork+0x10/0x20
+[  245.611002] INFO: task systemd-udevd:312 blocked for more than 240 seconds.
+[  245.611200]       Not tainted 6.6.30-yocto-standard #1

@@ -1,0 +1,27 @@
+# secrets — never commit credentials; see .env.example
+.env
+*.key
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+# agent runtime: session reports and provisional memory (commit curated samples, not raw runs)
+runs/
+eval/results/
+# captured logs that have not been scrubbed go here until reviewed
+captures/
+# yocto artifacts never belong in this repo
+tmp/
+sstate-cache/
+downloads/
+*.wic *.ext4 *.gguf
+# editors / OS
+.vscode/
+.idea/
+.DS_Store

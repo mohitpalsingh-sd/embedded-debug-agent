@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<defs><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8a8a"/></marker></defs>
+<rect width="760" height="262" fill="#ffffff"/>
+<text x="24" y="28" font-size="15" font-weight="600" fill="#1a1a1a">The course ships the first three phases; the vision needs two more</text>
+<g fill="none" stroke="#8a8a8a" stroke-width="1.25">
+<rect x="24" y="52" width="128" height="112" rx="8"/><rect x="170" y="52" width="128" height="112" rx="8"/><rect x="316" y="52" width="128" height="112" rx="8"/>
+<rect x="462" y="52" width="128" height="112" rx="8" stroke-dasharray="5 4"/><rect x="608" y="52" width="128" height="112" rx="8" stroke-dasharray="5 4"/>
+<path d="M24 222H444"/><path d="M462 222H734" marker-end="url(#r)"/>
+</g>
+<g fill="#8a8a8a"><path d="M153 108L161 100L169 108L161 116Z"/><path d="M299 108L307 100L315 108L307 116Z"/><path d="M445 108L453 100L461 108L453 116Z"/><path d="M591 108L599 100L607 108L599 116Z"/></g>
+<g fill="#1a1a1a" font-weight="600"><text x="36" y="74">Phase 1</text><text x="182" y="74">Phase 2</text><text x="328" y="74">Phase 3</text><text x="474" y="74">Phase 4</text><text x="620" y="74">Phase 5</text></g>
+<g fill="#5c5c5c" font-size="11.5"><text x="36" y="90">course, 1st half</text><text x="182" y="90">course, 2nd half</text><text x="328" y="90">course stretch</text><text x="474" y="90">next term</text><text x="620" y="90">later</text></g>
+<g fill="#1a1a1a" font-size="11.5">
+<text x="36" y="112">T0 triage</text><text x="36" y="128">case memory</text><text x="36" y="144">deploy baseline</text>
+<text x="182" y="112">T1 live probes</text><text x="182" y="128">regression rank</text><text x="182" y="144">adapter: board 1</text>
+<text x="328" y="112">T2 gated tests</text><text x="328" y="128">Skeptic agent</text><text x="328" y="144">tiered router</text>
+<text x="474" y="112">skill library</text><text x="474" y="128">2nd vendor board</text><text x="474" y="144">auto bisection</text>
+<text x="620" y="112">T3 fix proposals</text><text x="620" y="128">fine-tuned local</text><text x="620" y="144">monitor per SoC</text>
+</g>
+<g fill="#5c5c5c" font-size="11.5" text-anchor="middle">
+<text x="161" y="186">corpus triage</text><text x="161" y="200">passes</text><text x="307" y="186">live probe on</text><text x="307" y="200">owned board</text>
+<text x="453" y="186">power control</text><text x="453" y="200">verified</text><text x="599" y="186">second board</text><text x="599" y="200">validated</text>
+<text x="234" y="240">AAI-530 course deliverable</text><text x="599" y="240">beyond the course</text>
+</g>
+</svg>

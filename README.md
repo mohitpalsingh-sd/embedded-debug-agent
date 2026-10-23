@@ -1,0 +1,144 @@
+# Autonomous Embedded Debug Agent
+
+An LLM-driven agent that diagnoses boot failures and crashes on ARM64 embedded Linux targets
+(Yocto, Qualcomm LE, systemd) from the host side — reading serial logs, forming hypotheses,
+and testing them through risk-tiered interventions a human can audit. Built for AAI-530
+*Large Language Model Engineering* (University of San Diego).
+
+**Who it is for.** Embedded and BSP engineers who get a board that worked on image 1 and fails
+on image 2, with a serial log and a hunch as the only evidence.
+
+**Status: Phase 1 (MVP).** T0 passive triage from a captured serial log works end to end, with
+both a hosted and a self-hosted LLM tier, a v1 decision model, case memory, and an offline
+evaluation harness. Nothing touches a board yet. See the roadmap in `docs/architecture.md`.
+
+## What it does today
+
+```
+$ python -m agent.cli triage samples/oom_kill.log --tier mock \
+    --symptom "telemetry dies a minute after boot" --image 6.6.52-yocto-standard-image2
+
+╭─ Triage ─────────────────────────────────────────────────────────────────────╮
+│ oom  confidence 0.90   tier=local model=mock-triage-v1 attempts=1 ...        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+  L0021  telemetryd invoked oom-killer: gfp_mask=0x140cca(...)      matches oom signature
+  L0045  Out of memory: Killed process 812 (telemetryd) ...         matches oom signature
+baseline (rules): oom  agrees=True
+MISMATCH: user says image '6.6.52-yocto-standard-image2' is flashed, but the board booted
+kernel '6.6.30-yocto-standard'. Check the A/B slot and whether the flash completed ...
+```
+
+The pipeline: **intake** (optional symptom, suspected cause, claimed image, build tree) →
+**observe** (deterministic log parsing: kernel banner, evidence lines, excerpt) → **decision
+model** (no LLM / local / cloud / human, from a capability map plus policy flags) → **Triage
+sub-agent** (structured JSON, schema-validated, retried once, escalated on local failure) →
+**report** with the rule-based baseline verdict, cost and latency, and a provisional case-memory
+entry.
+
+## Repository structure
+
+| Path | Contents |
+| --- | --- |
+| `agent/` | `orchestrator.py` (deterministic loop), `subagents/` (Triage; others planned), `decision.py` (v1 router), `gate.py` (T0–T3 risk gate), `memory.py`, `intake.py`, `observe/` (log parsing + rule baseline), `llm/` (Anthropic, Ollama, mock clients), `transports/` (replay now; serial/ADB/SSH/power stubs), `cli.py` |
+| `prompts/` | One versioned system prompt per sub-agent (`triage/v1.md`) and `CHANGELOG.md` — the prompt appendix is built from this history |
+| `probes/` | POSIX `sh` scripts that run on the target; T1 only so far |
+| `faults/` | Fault-corpus plan and manifest format (injection scripts arrive in Phase 2) |
+| `eval/` | `run_eval.py` harness, `scenarios.yaml` labels; results are gitignored |
+| `samples/` | Six synthetic ARM64 serial logs, one per failure class |
+| `tests/` | `pytest` suite; runs offline against the mock LLM |
+| `docs/` | Architecture document (Markdown + PDF) and diagrams |
+| `config/capability_map.yaml` | Decision model v1: default tier per sub-agent |
+
+## Setup
+
+Requires Python 3.11+. The agent runs on macOS or Linux; Yocto builds and `qemuarm64` need a
+Linux build host (see "Bench" below).
+
+```bash
+git clone <your-fork-url> && cd embedded-debug-agent
+make setup                 # uv if installed, otherwise venv + pip; installs `eda` CLI
+cp .env.example .env       # then edit: API key, model IDs
+make test                  # offline test suite, no model needed
+make demo                  # mock triage on a sample log
+```
+
+**Credentials.** Nothing in this repository contains a key. The hosted tier reads
+`ANTHROPIC_API_KEY` from `.env` (gitignored); the self-hosted tier needs Ollama running locally
+or `OLLAMA_HOST` set. `.env.example` lists every variable.
+
+**Models.** Set `EDA_CLOUD_MODEL` (default `claude-sonnet-5-5`; verify current IDs at
+https://docs.claude.com/en/docs/about-claude/models) and `EDA_LOCAL_MODEL` (default
+`llama3.1:8b`, any Ollama tag). Pull the local model once: `ollama pull llama3.1:8b`.
+
+## Usage
+
+```bash
+eda triage samples/panic_early.log                 # auto routing from config/capability_map.yaml
+eda triage samples/panic_early.log --tier local    # force Ollama
+eda triage samples/panic_early.log --tier cloud    # force the hosted model
+eda triage LOG --privacy                            # bars the cloud tier (logs stay on the bench)
+eda triage LOG --offline                            # same, by connectivity
+eda triage LOG --symptom "..." --suspect "..." --image "..." --good-image "..." --platform qcom-rb3gen2
+eda baseline LOG                                    # rule-based verdict only
+eda memory list | eda memory promote <signature> <platform>
+python eval/run_eval.py --tiers mock                # offline evaluation
+python eval/run_eval.py --tiers local,cloud --repeats 3   # the deployment study
+```
+
+Every run writes a JSON report to `runs/` (gitignored) with the decision log, token counts,
+latency, baseline agreement, and the image-identity check.
+
+## How the design decisions show up in code
+
+- **User context is a prior, not truth** — `prompts/triage/v1.md` rules 2–3; the misleading-prior
+  scenarios in `eval/scenarios.yaml`; `intake.check_image_identity`.
+- **Decision model chooses compute, never actions** — `agent/decision.py` vs `agent/gate.py`,
+  tested separately.
+- **Read-only by default** — `gate.classify` reclassifies any write in a declared T1 to T2;
+  T3 never executes (`tests/test_gate.py`).
+- **Provenance-tagged, provisional memory** — `agent/memory.py`; only a human-promoted entry can
+  serve the no-LLM route.
+- **Cost is a first-class output** — `CallRecord` on every call; the eval harness aggregates it.
+
+## Bench
+
+Two machines. The MacBook (or any laptop) runs the agent, Ollama, serial over `/dev/cu.*`,
+`adb`, and SSH. A Linux build host runs Yocto, `qemuarm64`, and the cross toolchain: BitBake is
+Linux-only and needs a case-sensitive filesystem. An ARM64 cloud instance works well for the
+build host because QEMU gets KVM there.
+
+## Testing
+
+`make test` runs the suite against the deterministic mock client, so it needs no model, key, or
+network. Coverage today: log parsing and the rule baseline on all six samples; decision-model
+routing under policy flags, budget, and escalation; the risk gate; end-to-end triage with retry,
+image-mismatch reporting, platform-scoped memory, and the trusted-memory no-LLM route.
+
+## Known limitations (Phase 1)
+
+- Only the Triage sub-agent exists; Hypothesis, Probe, Verify, Regression and Skeptic are
+  specified in `docs/architecture.md` but not implemented.
+- Only the replay transport works; serial, ADB, SSH and power control are interface stubs.
+- Sample logs are synthetic. Real `qemuarm64` and board captures replace them in Phase 2.
+- The decision model is a static table (v1). The learned router needs the deployment study's labels.
+- Memory lookup is exact-signature; similarity retrieval is planned.
+- No live-target claim is made yet. The architecture is designed for any ARM64 target; the
+  project will claim only the boards it is actually tested on.
+
+## Responsible use
+
+The agent is read-only by design at this stage. When live probes arrive, every intervention is
+classified T0–T3 before it reaches a transport: T1 runs automatically, T2 requires a complete
+pre-approval statement and a human yes, and T3 is never executed by the agent. Logs can contain
+proprietary or customer information; `--privacy` keeps them on the bench, and the fault corpus
+uses only team-generated faults on open images.
+
+## AI use in development
+
+Design, scaffolding and initial code were developed with an LLM assistant; every suggestion was
+reviewed, and the test suite is the verification record. A full reflection accompanies the final
+submission.
+
+## License
+
+To be chosen by the team before publication (MIT or Apache-2.0 recommended for a portfolio repo).

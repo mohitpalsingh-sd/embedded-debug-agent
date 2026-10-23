@@ -1,0 +1,30 @@
+Starting kernel ...
+[    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: linux,dummy-virt
+[    0.811200] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    1.400118] systemd[1]: Reached target Basic System.
+[    1.431002] systemd[1]: Starting GNSS daemon...
+[    1.520110] systemd[1]: Started GNSS daemon.
+[    1.611230] gnssd[701]: opening /dev/ttyGNSS0
+[    1.612004] gnssd[701]: unhandled level 2 translation fault (11) at 0x00000008, esr 0x0000000092000006, in libgnssproto.so.1.4.0[ffff9a3c0000+1a000]
+[    1.612300] CPU: 2 PID: 701 Comm: gnssd Not tainted 6.6.30-yocto-standard #1
+[    1.613100] systemd[1]: gnssd.service: Main process exited, code=dumped, status=11/SEGV
+[    1.613300] systemd[1]: gnssd.service: Failed with result 'core-dump'.
+[    1.713001] systemd[1]: gnssd.service: Scheduled restart job, restart counter is at 1.
+[    1.720118] systemd[1]: Started GNSS daemon.
+[    1.811004] gnssd[715]: unhandled level 2 translation fault (11) at 0x00000008, esr 0x0000000092000006, in libgnssproto.so.1.4.0[ffffa1240000+1a000]
+[    1.812100] systemd[1]: gnssd.service: Main process exited, code=dumped, status=11/SEGV
+[    1.912001] systemd[1]: gnssd.service: Scheduled restart job, restart counter is at 2.
+[    2.011004] gnssd[729]: unhandled level 2 translation fault (11) at 0x00000008, esr 0x0000000092000006, in libgnssproto.so.1.4.0[ffff8c110000+1a000]
+[    2.012100] systemd[1]: gnssd.service: Main process exited, code=dumped, status=11/SEGV
+[    2.112001] systemd[1]: gnssd.service: Scheduled restart job, restart counter is at 3.
+[    2.211004] gnssd[743]: unhandled level 2 translation fault (11) at 0x00000008, esr 0x0000000092000006, in libgnssproto.so.1.4.0[ffffb0020000+1a000]
+[    2.212100] systemd[1]: gnssd.service: Main process exited, code=dumped, status=11/SEGV
+[    2.312001] systemd[1]: gnssd.service: Scheduled restart job, restart counter is at 4.
+[    2.411004] gnssd[757]: unhandled level 2 translation fault (11) at 0x00000008, esr 0x0000000092000006, in libgnssproto.so.1.4.0[ffff8e5a0000+1a000]
+[    2.412100] systemd[1]: gnssd.service: Main process exited, code=dumped, status=11/SEGV
+[    2.512001] systemd[1]: gnssd.service: Scheduled restart job, restart counter is at 5.
+[    2.512400] systemd[1]: gnssd.service: Start request repeated too quickly.
+[    2.512600] systemd[1]: gnssd.service: Failed with result 'core-dump'.
+[    2.512800] systemd[1]: Failed to start GNSS daemon.
+[    2.900114] systemd[1]: Reached target Multi-User System.

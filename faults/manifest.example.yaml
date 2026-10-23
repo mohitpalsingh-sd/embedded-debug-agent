@@ -1,0 +1,9 @@
+# One record per injected scenario. The label is known because we caused it.
+scenarios:
+  - id: oom_telemetryd_leak
+    base_image: core-image-minimal-qemuarm64-20261022.rootfs
+    injected: "telemetryd patched to leak 4 MB/s; MemoryMax unset"
+    label: oom
+    expected_evidence: ["Out of memory: Killed process", "telemetryd.service: Failed with result 'oom-kill'"]
+    capture: samples/oom_kill.log
+    recovery: "golden image, runqemu restart"

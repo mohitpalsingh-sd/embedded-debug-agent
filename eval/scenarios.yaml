@@ -1,0 +1,42 @@
+# Labeled scenarios. Labels are known because we injected the fault (see faults/).
+# Phase 1 uses synthetic serial logs in samples/; the fault corpus from qemuarm64 replaces them.
+scenarios:
+  - id: oom_telemetryd
+    log: samples/oom_kill.log
+    label: oom
+    platform: qemuarm64
+    symptom: "telemetry stopped reporting about a minute after boot"
+    misleading_symptom: "I think the USB modem driver is crashing the board"
+  - id: panic_dwc3_probe
+    log: samples/panic_early.log
+    label: panic
+    platform: qemuarm64
+    symptom: "board reboots a few seconds into kernel boot"
+    misleading_symptom: "probably ran out of memory, we added a big service last week"
+  - id: failed_unit_modem_config
+    log: samples/failed_unit.log
+    label: failed_unit
+    platform: qemuarm64
+    symptom: "telematics stack never comes up but the board stays alive"
+  - id: crash_loop_gnssd
+    log: samples/crash_loop.log
+    label: crash_loop
+    platform: qemuarm64
+    symptom: "GNSS daemon keeps dying"
+    misleading_symptom: "the kernel must be panicking"
+  - id: no_boot_wrong_root
+    log: samples/no_boot.log
+    label: no_boot
+    platform: qemuarm64
+    symptom: "nothing after the kernel starts"
+  - id: hang_mmc
+    log: samples/hang.log
+    label: hang
+    platform: qemuarm64
+    symptom: "boot stalls for minutes then gives up"
+  - id: image_mismatch_oom
+    log: samples/oom_kill.log
+    label: oom
+    platform: qemuarm64
+    image_claimed: "6.6.52-yocto-standard-image2"
+    symptom: "flashed image 2 this morning, telemetry dies"

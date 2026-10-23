@@ -1,0 +1,46 @@
+U-Boot 2024.01 (Oct 07 2026 - 09:02:11 +0000)
+CPU:   ARM64 generic virt
+DRAM:  2 GiB
+Loading Image from mmc 0:1 ... 28.4 MiB
+Starting kernel ...
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]
+[    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] Memory: 1987456K/2097152K available (14528K kernel code, 2968K rwdata, 7108K rodata, 6208K init, 625K bss, 109696K reserved, 0K cma-reserved)
+[    0.812345] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    0.818902] systemd[1]: Detected architecture arm64.
+[    1.102331] systemd[1]: Started Journal Service.
+[    1.420118] systemd[1]: Reached target Basic System.
+[    1.588204] systemd[1]: Starting Telemetry Collector...
+[    1.600915] systemd[1]: Starting GNSS daemon...
+[    1.734500] systemd[1]: Started GNSS daemon.
+[    1.802117] systemd[1]: Started Telemetry Collector.
+[    2.010442] systemd[1]: Reached target Multi-User System.
+[   18.223019] telemetryd[812]: upload backlog 1240 records, allocating batch buffers
+[   31.907720] telemetryd[812]: upload backlog 9870 records, allocating batch buffers
+[   44.118205] telemetryd invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=0
+[   44.118399] CPU: 1 PID: 812 Comm: telemetryd Not tainted 6.6.30-yocto-standard #1
+[   44.118501] Hardware name: linux,dummy-virt (DT)
+[   44.118602] Call trace:
+[   44.118703]  dump_backtrace+0x9c/0x128
+[   44.118801]  show_stack+0x20/0x38
+[   44.118899]  dump_stack_lvl+0x48/0x60
+[   44.119001]  dump_header+0x4c/0x1f0
+[   44.119100]  oom_kill_process+0x254/0x2b8
+[   44.119201]  out_of_memory+0x128/0x3b8
+[   44.119300]  __alloc_pages+0xa50/0xd20
+[   44.119401] Mem-Info:
+[   44.119500] active_anon:402311 inactive_anon:51022 isolated_anon:0
+[   44.119601]  active_file:112 inactive_file:208 isolated_file:0
+[   44.119700]  unevictable:0 dirty:0 writeback:0
+[   44.119801]  slab_reclaimable:4111 slab_unreclaimable:6902
+[   44.119900] Tasks state (memory values in pages):
+[   44.120001] [  pid  ]   uid  tgid total_vm      rss pgtables_bytes swapents oom_score_adj name
+[   44.120100] [    701]     0   701     4210      910    61440        0             0 gnssd
+[   44.120201] [    812]     0   812   460800   403085  3391488        0             0 telemetryd
+[   44.120300] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/system.slice/telemetryd.service,task=telemetryd,pid=812,uid=0
+[   44.120401] Out of memory: Killed process 812 (telemetryd) total-vm:1843200kB, anon-rss:1612340kB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:3312kB oom_score_adj:0
+[   44.188902] systemd[1]: telemetryd.service: A process of this unit has been killed by the OOM killer.
+[   44.190115] systemd[1]: telemetryd.service: Main process exited, code=killed, status=9/KILL
+[   44.190302] systemd[1]: telemetryd.service: Failed with result 'oom-kill'.
+[   44.190450] systemd[1]: telemetryd.service: Consumed 12.804s CPU time.
