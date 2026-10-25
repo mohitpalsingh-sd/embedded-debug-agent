@@ -21,13 +21,14 @@ app.add_typer(memory_app, name="memory")
 console = Console()
 
 
-def _orchestrator(settings: Settings, ctx, tier: str) -> Orchestrator:
+def _orchestrator(settings: Settings, ctx, tier: str, prompt: str | None = None) -> Orchestrator:
     mock = tier == "mock"
     decision = DecisionModel.from_yaml(settings.capability_map, ctx.policy)
     if tier in ("local", "cloud"):
         decision.map = {k: tier for k in decision.map}
     factory = make_llm_factory(settings, mock=mock)
-    return Orchestrator(factory, decision, CaseMemory(settings.memory_path), settings.prompts_dir, settings.runs_dir)
+    return Orchestrator(factory, decision, CaseMemory(settings.memory_path), settings.prompts_dir, settings.runs_dir,
+                        triage_prompt=prompt or settings.triage_prompt)
 
 
 @app.command()
@@ -42,11 +43,12 @@ def triage(
     tier: str = typer.Option("auto", help="auto | local | cloud | mock"),
     offline: bool = typer.Option(False, help="No connectivity: cloud tier barred"),
     privacy: bool = typer.Option(False, help="Logs may not leave the bench: cloud tier barred"),
+    prompt: str | None = typer.Option(None, help="Triage prompt version, e.g. v1 or v2 (default from EDA_TRIAGE_PROMPT)"),
 ):
     """Classify a failure from a captured log (T0 only; nothing touches a board)."""
     settings = Settings()
     ctx = intake.build_context(symptom, suspect, image, good_image, str(build_tree) if build_tree else None, platform, offline, privacy)
-    orch = _orchestrator(settings, ctx, tier)
+    orch = _orchestrator(settings, ctx, tier, prompt)
     report = orch.run_triage(logs.load_log(log), ctx, source=str(log))
     _render(report)
 
@@ -90,7 +92,14 @@ def _render(report: dict) -> None:
     for e in tri["evidence"]:
         t.add_row(f"L{e['line_no']:04d}", e["text"], e["why"])
     console.print(t)
-    console.print(f"baseline (rules): {report['baseline_rule_class']}  agrees={report['agrees_with_baseline']}")
+    console.print(f"baseline (rules): {report['baseline_rule_class']}  agrees={report['agrees_with_baseline']}   prompt={report['prompt_version']}")
+    ec = report["evidence_check"]
+    color = "green" if ec["fidelity"] == 1.0 else "red"
+    console.print(f"[{color}]evidence fidelity: {ec['ok']}/{ec['total']} cited lines are real and verbatim ({ec['fidelity']:.2f})[/{color}]")
+    for d in ec["details"]:
+        if d["verdict"] != "ok":
+            hint = f" (text actually at L{d['text_found_at']:04d})" if d["text_found_at"] else ""
+            console.print(f"  [red]L{d['line_no']:04d}: {d['verdict']}{hint}[/red]")
     if tri.get("notes"):
         console.print(f"[yellow]notes:[/yellow] {tri['notes']}")
     if report.get("image_identity_note"):

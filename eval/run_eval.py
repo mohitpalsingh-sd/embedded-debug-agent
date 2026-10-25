@@ -27,7 +27,7 @@ from agent.orchestrator import Orchestrator
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, mock: bool) -> dict:
+def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, mock: bool, prompt: str | None = None) -> dict:
     scenarios = yaml.safe_load(scenarios_path.read_text())["scenarios"]
     settings = Settings()
     rows = []
@@ -41,16 +41,18 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                     if tier in ("local", "cloud"):
                         decision.map = {k: tier for k in decision.map}
                     mem = CaseMemory(out_dir / f"memory_{tier}.json")  # fresh memory per tier so hits do not leak across arms
-                    orch = Orchestrator(make_llm_factory(settings, mock=mock or tier == "mock"), decision, mem, settings.prompts_dir, out_dir / "runs")
+                    orch = Orchestrator(make_llm_factory(settings, mock=mock or tier == "mock"), decision, mem,
+                                        settings.prompts_dir, out_dir / "runs", triage_prompt=prompt or settings.triage_prompt)
                     rep_lines = logs.load_log(ROOT / sc["log"])
                     r = orch.run_triage(rep_lines, ctx, source=sc["log"])
                     rows.append({
-                        "tier": tier, "scenario": sc["id"], "repeat": rep, "prior": prior, "label": sc["label"],
+                        "tier": tier, "prompt": r["prompt_version"], "scenario": sc["id"], "repeat": rep, "prior": prior, "label": sc["label"],
                         "predicted": r["triage"]["fault_class"], "correct": int(r["triage"]["fault_class"] == sc["label"]),
                         "confidence": r["triage"]["confidence"], "baseline": r["baseline_rule_class"],
                         "baseline_correct": int(r["baseline_rule_class"] == sc["label"]),
                         "latency_ms": r["call"]["latency_ms"], "in_tok": r["call"]["input_tokens"] or 0, "out_tok": r["call"]["output_tokens"] or 0,
                         "route": r["call"]["tier"], "escalated": r["call"]["escalated"],
+                        "evidence_fidelity": r["evidence_check"]["fidelity"], "evidence_ok": r["evidence_check"]["ok"], "evidence_total": r["evidence_check"]["total"],
                     })
     out_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
@@ -80,6 +82,8 @@ def summarize(rows: list[dict]) -> dict:
             "anchoring_gap": (round(acc(none) - acc(mis), 3) if none and mis else None),
             "mean_latency_ms": round(statistics.mean(r["latency_ms"] for r in rt), 1),
             "mean_tokens": round(statistics.mean(r["in_tok"] + r["out_tok"] for r in rt), 1),
+            "mean_evidence_fidelity": round(statistics.mean(r["evidence_fidelity"] for r in rt), 3),
+            "prompt": sorted({r["prompt"] for r in rt}),
             "escalations": sum(1 for r in rt if r["escalated"]),
         }
     return out
@@ -91,7 +95,8 @@ if __name__ == "__main__":
     p.add_argument("--tiers", default="mock", help="comma list: mock,local,cloud,auto")
     p.add_argument("--repeats", type=int, default=1)
     p.add_argument("--out", default=str(ROOT / "eval" / "results"))
+    p.add_argument("--prompt", default=None, help="triage prompt version: v1 | v2 (default EDA_TRIAGE_PROMPT or v1)")
     a = p.parse_args()
-    res = run(Path(a.scenarios), a.tiers.split(","), a.repeats, Path(a.out), mock=False)
+    res = run(Path(a.scenarios), a.tiers.split(","), a.repeats, Path(a.out), mock=False, prompt=a.prompt)
     print(json.dumps(res["summary"], indent=2))
     print("rows ->", res["csv"])

@@ -36,10 +36,13 @@ class SubAgent:
     schema: type[BaseModel] = BaseModel
     prompt_version: str = "v1"
 
-    def __init__(self, llm_factory: Callable[[Tier], LLMClient], decision: DecisionModel, prompts_dir: str | Path = "prompts"):
+    def __init__(self, llm_factory: Callable[[Tier], LLMClient], decision: DecisionModel, prompts_dir: str | Path = "prompts",
+                 prompt_version: str | None = None):
         self.llm_factory = llm_factory
         self.decision = decision
         self.prompts_dir = Path(prompts_dir)
+        if prompt_version:
+            self.prompt_version = prompt_version
 
     def system_prompt(self) -> str:
         return (self.prompts_dir / self.name / f"{self.prompt_version}.md").read_text()

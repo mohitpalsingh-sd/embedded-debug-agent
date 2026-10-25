@@ -15,18 +15,19 @@ from agent.intake import check_image_identity
 from agent.llm.base import LLMClient
 from agent.memory import CaseMemory
 from agent.observe import logs, rules
+from agent.observe.evidence import check_evidence
 from agent.schemas import CallRecord, MemoryEntry, SessionContext, Tier, TriageResult
 from agent.subagents.triage import TriageAgent
 
 
 class Orchestrator:
     def __init__(self, llm_factory: Callable[[Tier], LLMClient], decision: DecisionModel, memory: CaseMemory,
-                 prompts_dir: str | Path = "prompts", runs_dir: str | Path = "runs"):
+                 prompts_dir: str | Path = "prompts", runs_dir: str | Path = "runs", triage_prompt: str | None = None):
         self.llm_factory = llm_factory
         self.decision = decision
         self.memory = memory
         self.runs_dir = Path(runs_dir)
-        self.triage = TriageAgent(llm_factory, decision, prompts_dir)
+        self.triage = TriageAgent(llm_factory, decision, prompts_dir, prompt_version=triage_prompt)
 
     def run_triage(self, lines: list[str], ctx: SessionContext, source: str = "replay") -> dict:
         banner = logs.parse_kernel_banner(lines)
@@ -60,8 +61,10 @@ class Orchestrator:
                 self.memory.add(MemoryEntry(signature=sig, fault_class=result.fault_class, root_cause=result.summary,
                                             confidence=result.confidence, platform=ctx.platform, stated_symptom=ctx.symptom))
 
+        evidence_check = check_evidence(lines, result.evidence)
         report = {
             "source": source,
+            "prompt_version": self.triage.prompt_version,
             "context": ctx.model_dump(mode="json"),
             "kernel_banner": banner,
             "image_identity_note": check_image_identity(ctx, banner),
@@ -69,6 +72,7 @@ class Orchestrator:
             "baseline_rule_class": rule_hint.value,
             "triage": result.model_dump(mode="json"),
             "call": record.model_dump(mode="json"),
+            "evidence_check": evidence_check,
             "agrees_with_baseline": result.fault_class == rule_hint,
             "decision_log_count": len(self.decision.log),
             "decision_log": self.decision.log,

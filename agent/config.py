@@ -22,6 +22,7 @@ class Settings(BaseModel):
     memory_path: Path = Path(os.getenv("EDA_MEMORY_PATH", ROOT / "runs" / "memory.json"))
     runs_dir: Path = Path(os.getenv("EDA_RUNS_DIR", ROOT / "runs"))
     prompts_dir: Path = ROOT / "prompts"
+    triage_prompt: str = os.getenv("EDA_TRIAGE_PROMPT", "v1")
 
 
 def make_llm_factory(settings: Settings, mock: bool = False, mock_fail_first: bool = False):
