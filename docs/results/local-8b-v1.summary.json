@@ -1,0 +1,10 @@
+{
+  "label": "local-8b-v1",
+  "created": "20261025T002332Z",
+  "source": "Summary pasted from the run of 2026-10-25 (`--tiers local --repeats 3 --prompt v1`); the per-run CSV was not committed. Consistency and cost were not measured yet.",
+  "host": "Darwin arm64",
+  "args": {"tiers": ["local"], "repeats": 3, "prompt": "v1", "temperature": 0, "local_model": "llama3.1:8b"},
+  "tiers": {"local": {"n": 30, "errors": 0, "accuracy": 1.0, "baseline_accuracy": 1.0, "accuracy_with_misleading_prior": 1.0,
+    "anchoring_gap": 0.0, "consistency": null, "mean_evidence_fidelity": 0.26, "mean_latency_ms": 15057.6, "mean_tokens": 1773.4,
+    "mean_cost_usd": null, "total_cost_usd": null, "escalations": 0, "models": ["llama3.1:8b"], "prompt": ["v1"]}}
+}

@@ -2,7 +2,8 @@
 
 It reads the numbered excerpt in the user payload, applies the same rule table the
 baseline uses, and emits a valid TriageResult. `fail_first` makes the first reply
-malformed so the retry and escalation paths can be tested.
+malformed so the retry path can be tested; `fail_always` makes every reply malformed so the
+escalation path and the eval harness's failure handling can be tested.
 """
 from __future__ import annotations
 
@@ -19,14 +20,15 @@ LINE_RE = re.compile(r"^L(\d{4}): (.*)$")
 class MockClient:
     name = "mock"
 
-    def __init__(self, model: str = "mock-triage-v1", fail_first: bool = False):
+    def __init__(self, model: str = "mock-triage-v1", fail_first: bool = False, fail_always: bool = False):
         self.model = model
         self.fail_first = fail_first
+        self.fail_always = fail_always
         self.calls = 0
 
     def complete(self, system: str, user: str, max_tokens: int = 1500) -> LLMResponse:
         self.calls += 1
-        if self.fail_first and self.calls == 1:
+        if self.fail_always or (self.fail_first and self.calls == 1):
             return LLMResponse(text="Sure! Here is my analysis: the board is unhappy.", model=self.model)
         evidence, kernel = [], None
         for raw in user.splitlines():

@@ -10,6 +10,7 @@ from rich.table import Table
 
 from agent import intake
 from agent.config import Settings, make_llm_factory
+from agent.cost import cost_usd, load_pricing
 from agent.decision import DecisionModel
 from agent.memory import CaseMemory
 from agent.observe import logs, rules
@@ -44,12 +45,16 @@ def triage(
     offline: bool = typer.Option(False, help="No connectivity: cloud tier barred"),
     privacy: bool = typer.Option(False, help="Logs may not leave the bench: cloud tier barred"),
     prompt: str | None = typer.Option(None, help="Triage prompt version, e.g. v1 or v2 (default from EDA_TRIAGE_PROMPT)"),
+    temperature: float | None = typer.Option(None, help="Sampling temperature (default from EDA_TEMPERATURE, 0)"),
 ):
     """Classify a failure from a captured log (T0 only; nothing touches a board)."""
     settings = Settings()
+    if temperature is not None:
+        settings = settings.model_copy(update={"temperature": temperature})
     ctx = intake.build_context(symptom, suspect, image, good_image, str(build_tree) if build_tree else None, platform, offline, privacy)
     orch = _orchestrator(settings, ctx, tier, prompt)
     report = orch.run_triage(logs.load_log(log), ctx, source=str(log))
+    report["cost_usd"] = cost_usd(report["call"], load_pricing(settings.pricing))
     _render(report)
 
 
@@ -85,7 +90,8 @@ def _render(report: dict) -> None:
     tri, call = report["triage"], report["call"]
     head = (f"[bold]{tri['fault_class']}[/bold]  confidence {tri['confidence']:.2f}   "
             f"tier={call['tier']} model={call['model']} attempts={call['attempts']} escalated={call['escalated']} "
-            f"latency={call['latency_ms']:.0f}ms tokens={call['input_tokens']}/{call['output_tokens']}")
+            f"latency={call['latency_ms']:.0f}ms tokens={call['input_tokens']}/{call['output_tokens']}"
+            + (f" cost=${report['cost_usd']:.4f}" if report.get("cost_usd") is not None else ""))
     console.print(Panel(head, title="Triage"))
     console.print(tri["summary"])
     t = Table("line", "evidence", "why")

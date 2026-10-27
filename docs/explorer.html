@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Debug agent explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f3f6f5; --panel: #ffffff; --ink: #17232b; --muted: #56656d; --line: #d4dcd9; --soft: #e8eeec;
+  --code-bg: #eef2f1; --trace: #1c6a86; --led: #c98a12; --local: #1f8a70; --cloud: #6b4fbb; --det: #6b7780;
+  --human: #b7791f; --bad: #b4412f; --good: #2f7d4f; --entry: #17232b;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10171c; --panel: #162026; --ink: #dde6ea; --muted: #93a3ab; --line: #2a3740; --soft: #1c2930;
+    --code-bg: #0d1418; --trace: #62b4d3; --led: #e7b24a; --local: #43c29e; --cloud: #a28bea; --det: #9aa6ae;
+    --human: #e0a548; --bad: #e07a66; --good: #5fbf86; --entry: #dde6ea;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10171c; --panel: #162026; --ink: #dde6ea; --muted: #93a3ab; --line: #2a3740; --soft: #1c2930;
+  --code-bg: #0d1418; --trace: #62b4d3; --led: #e7b24a; --local: #43c29e; --cloud: #a28bea; --det: #9aa6ae;
+  --human: #e0a548; --bad: #e07a66; --good: #5fbf86; --entry: #dde6ea;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 64px); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+a { color: var(--trace); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--led); outline-offset: 2px; border-radius: 3px; }
+code, pre, kbd, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+code { font-size: .88em; background: var(--code-bg); padding: .08em .32em; border-radius: 4px; }
+pre { margin: .6em 0 1em; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: .82rem; line-height: 1.5; white-space: pre; }
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* header */
+header.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.top-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.brand { font-weight: 600; font-size: 1.02rem; white-space: nowrap; }
+.brand small { font-weight: 400; color: var(--muted); font-size: .85rem; margin-left: 8px; }
+nav.tabs { display: flex; gap: 2px; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs a {
+  text-decoration: none; color: var(--muted); padding: 8px 11px 10px; white-space: nowrap; font-size: .93rem;
+  border-bottom: 2px solid transparent;
+}
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--trace); font-weight: 500; }
+
+main { max-width: 1160px; margin: 0 auto; padding: 32px 20px 96px; }
+.prose { max-width: 72ch; }
+h1 { font-size: 2.05rem; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; margin: 0 0 .4em; max-width: 26ch; }
+h2 { font-size: 1.32rem; line-height: 1.25; font-weight: 600; margin: 2.4em 0 .55em; letter-spacing: -.005em; }
+h3 { font-size: 1.04rem; font-weight: 600; margin: 1.6em 0 .4em; }
+p { margin: 0 0 .9em; }
+.lede { font-size: 1.12rem; color: var(--muted); max-width: 62ch; margin-bottom: 1.4em; }
+.muted { color: var(--muted); }
+.small { font-size: .87rem; }
+
+/* tables */
+.tbl { overflow-x: auto; margin: .6em 0 1.4em; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--muted); font-size: .84rem; background: var(--soft); }
+tr:last-child td { border-bottom: 0; }
+
+/* pipeline strip on start page */
+.pipe { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 1.2em 0 2em; }
+.pipe a { text-decoration: none; color: var(--ink); flex: 1 1 140px; min-width: 130px; padding: 12px 14px; border: 1px solid var(--line); background: var(--panel); position: relative; }
+.pipe a + a { border-left: 0; }
+.pipe a:first-child { border-radius: 8px 0 0 8px; }
+.pipe a:last-child { border-radius: 0 8px 8px 0; }
+.pipe a:hover { background: var(--soft); }
+.pipe b { display: block; font-weight: 600; font-size: .95rem; }
+.pipe span { display: block; font-size: .82rem; color: var(--muted); }
+.pipe i { display: block; height: 3px; border-radius: 2px; margin-bottom: 8px; }
+@media (max-width: 760px) {
+  .pipe { flex-direction: column; }
+  .pipe a { border-radius: 0 !important; }
+  .pipe a + a { border-left: 1px solid var(--line); border-top: 0; }
+  .pipe a:first-child { border-radius: 8px 8px 0 0 !important; }
+  .pipe a:last-child { border-radius: 0 0 8px 8px !important; }
+}
+
+/* route list on start page */
+.routes { list-style: none; padding: 0; margin: .4em 0 1.6em; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 28px; }
+.routes li { padding: 12px 0; border-top: 1px solid var(--line); }
+.routes a { font-weight: 600; }
+.routes p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+
+/* chips and badges */
+.chip { display: inline-block; font-size: .78rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--panel); white-space: nowrap; }
+.chip.mono { font-size: .76rem; }
+.badge { display: inline-block; font-size: .72rem; font-weight: 500; padding: 1px 7px; border-radius: 4px; color: #fff; vertical-align: 1px; }
+.b-class { background: var(--trace); } .b-fn { background: var(--local); } .b-method { background: var(--cloud); }
+.b-const { background: var(--det); } .b-test { background: var(--human); }
+.b-tracked { background: var(--good); } .b-generated { background: var(--human); } .b-secret { background: var(--bad); }
+
+/* setup steps */
+.steps { list-style: none; padding: 0; margin: 1em 0; counter-reset: s; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 0 16px; padding: 0 0 26px; position: relative; }
+.steps > li::before {
+  content: counter(s); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 600; font-size: .9rem; background: var(--panel); border: 2px solid var(--trace); color: var(--trace); z-index: 1;
+}
+.steps > li::after { content: ""; position: absolute; left: 15px; top: 34px; bottom: 0; width: 2px; background: var(--line); }
+.steps > li:last-child::after { display: none; }
+.steps h3 { margin: 4px 0 .35em; font-size: 1.06rem; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 14px; font-size: .92rem; margin-top: .4em; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+@media (max-width: 600px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } }
+.note { border-left: 3px solid var(--human); padding: 6px 12px; background: var(--soft); border-radius: 0 6px 6px 0; margin: .6em 0; font-size: .92rem; }
+.note.good { border-left-color: var(--good); }
+.note.bad { border-left-color: var(--bad); }
+
+/* run flow */
+.flow { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; }
+.modmap { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 72px); display: flex; flex-direction: column; gap: 5px; }
+.modmap .lyr { font-size: .74rem; color: var(--muted); margin: 8px 0 1px; }
+.mod {
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem; padding: 5px 9px; border-radius: 5px;
+  border: 1px solid var(--line); border-left: 4px solid var(--kind, var(--det)); background: var(--panel); color: var(--muted);
+  transition: border-color .2s, box-shadow .2s, color .2s;
+}
+.mod.seen { color: var(--ink); }
+.mod.active { color: var(--ink); border-color: var(--led); border-left-color: var(--led); box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 28%, transparent); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .74rem; color: var(--muted); margin-top: 10px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--k); margin-right: 5px; vertical-align: -1px; }
+.phases { display: flex; gap: 3px; margin: 0 0 18px; }
+.phases button {
+  flex: 1; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; color: var(--muted); font: inherit; font-size: .76rem;
+}
+.phases button i { display: block; height: 4px; border-radius: 2px; background: var(--line); margin-bottom: 5px; }
+.phases button.on { color: var(--ink); }
+.phases button.on i { background: var(--trace); }
+.phases button.done i { background: color-mix(in srgb, var(--trace) 45%, var(--line)); }
+.stephead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; color: var(--muted); font-size: .88rem; }
+.stepcard h2 { margin: .1em 0 .5em; font-size: 1.55rem; }
+.io { display: grid; grid-template-columns: 1fr; gap: 0; }
+.io h4 { margin: 1em 0 .2em; font-size: .85rem; color: var(--muted); font-weight: 500; }
+.stepnav { display: flex; align-items: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-size: .93rem; cursor: pointer; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink);
+}
+.btn:hover { border-color: var(--trace); }
+.btn.primary { background: var(--trace); border-color: var(--trace); color: var(--paper); font-weight: 500; }
+.btn:disabled { opacity: .4; cursor: default; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.dots button { width: 11px; height: 11px; border-radius: 50%; border: 0; padding: 0; background: var(--line); cursor: pointer; }
+.dots button.done { background: color-mix(in srgb, var(--trace) 45%, var(--line)); }
+.dots button.on { background: var(--led); transform: scale(1.25); }
+@media (max-width: 860px) {
+  .flow { grid-template-columns: 1fr; }
+  .modmap { position: static; flex-direction: row; flex-wrap: wrap; }
+  .modmap .lyr { display: none; }
+}
+
+/* files */
+.split { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 32px; align-items: start; }
+.filelist { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 72px); max-height: calc(100vh - 110px); overflow: auto; padding-right: 4px; }
+.filelist input, .searchbox {
+  width: 100%; font: inherit; font-size: .92rem; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); margin-bottom: 10px;
+}
+.filelist h4 { font-size: .76rem; color: var(--muted); font-weight: 500; margin: 14px 0 4px; }
+.filelist a { display: block; text-decoration: none; color: var(--ink); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; padding: 4px 8px; border-radius: 5px; }
+.filelist a:hover { background: var(--soft); }
+.filelist a[aria-current="true"] { background: color-mix(in srgb, var(--trace) 16%, transparent); color: var(--trace); font-weight: 500; }
+.filehead h1 { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.45rem; max-width: none; word-break: break-all; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 1em; }
+.links { font-size: .92rem; margin: .2em 0 .8em; }
+.links b { font-weight: 500; color: var(--muted); margin-right: 6px; }
+details.item { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: 8px 0; }
+details.item > summary { cursor: pointer; padding: 10px 14px; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+details.item > summary::-webkit-details-marker { display: none; }
+details.item > summary::before { content: "+"; font-family: "IBM Plex Mono", monospace; color: var(--muted); width: 12px; }
+details.item[open] > summary::before { content: "\2212"; }
+details.item .sig { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .82rem; color: var(--muted); word-break: break-word; }
+details.item .nm { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; font-size: .9rem; }
+details.item .body { padding: 0 16px 12px 36px; font-size: .94rem; }
+details.item .body p:last-child { margin-bottom: 0; }
+.py { font-size: .88rem; background: var(--soft); border-radius: 6px; padding: 7px 11px; margin: .5em 0; }
+.py b { font-weight: 600; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } .filelist { position: static; max-height: none; } }
+
+/* functions index */
+.fnrow { display: grid; grid-template-columns: minmax(180px, 280px) minmax(140px, 240px) 1fr; gap: 4px 16px; padding: 9px 4px; border-bottom: 1px solid var(--line); font-size: .92rem; align-items: baseline; }
+.fnrow .nm { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; font-size: .86rem; }
+.fnrow .fl { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem; }
+@media (max-width: 760px) { .fnrow { grid-template-columns: 1fr; } }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.filters button { font: inherit; font-size: .82rem; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
+.filters button[aria-pressed="true"] { border-color: var(--trace); color: var(--trace); font-weight: 500; }
+
+/* simulators */
+.sim { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 10px; }
+@media (max-width: 860px) { .sim { grid-template-columns: 1fr; } }
+.ctl { display: flex; flex-direction: column; gap: 10px; font-size: .93rem; }
+.ctl label { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.ctl label.col { flex-direction: column; align-items: stretch; gap: 3px; }
+.ctl label.col span { color: var(--muted); font-size: .84rem; }
+.ctl select, .ctl input[type="text"], .ctl input[type="number"], .ctl textarea {
+  font: inherit; font-size: .9rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); width: 100%;
+}
+.ctl textarea { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; min-height: 64px; resize: vertical; }
+.ctl input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--trace); }
+.ctl input[type="range"] { width: 100%; accent-color: var(--trace); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.out { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 14px 16px; }
+.verdict { font-size: 1.25rem; font-weight: 600; margin: 0 0 .3em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tierpill { display: inline-block; padding: 2px 12px; border-radius: 999px; color: #fff; font-size: .95rem; font-weight: 600; }
+.t-none { background: var(--det); } .t-local { background: var(--local); } .t-cloud { background: var(--cloud); } .t-human { background: var(--human); }
+.trace-list { list-style: none; padding: 0; margin: .6em 0 0; font-size: .9rem; }
+.trace-list li { padding: 5px 0 5px 22px; position: relative; border-top: 1px dashed var(--line); }
+.trace-list li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--det); }
+.trace-list li.hit::before { background: var(--led); }
+.trace-list li.ok::before { background: var(--good); }
+.trace-list li.bad::before { background: var(--bad); }
+.logbox { max-height: 260px; overflow: auto; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .72rem; line-height: 1.55; padding: 8px 0; }
+.logbox div { padding: 0 10px; white-space: pre; }
+.logbox div.mark { background: color-mix(in srgb, var(--led) 26%, transparent); }
+.logbox div b { color: var(--muted); font-weight: 400; display: inline-block; width: 46px; user-select: none; }
+
+/* results */
+.bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 32px; margin: 1em 0 1.6em; }
+.bar h4 { margin: 0 0 .5em; font-size: .92rem; font-weight: 600; }
+.barrow { display: grid; grid-template-columns: 26px 1fr 82px; gap: 8px; align-items: center; font-size: .84rem; margin: 5px 0; }
+.barrow .track { height: 14px; background: var(--soft); border-radius: 3px; overflow: hidden; }
+.barrow .fill { height: 100%; border-radius: 3px; }
+.barrow .v { text-align: right; font-variant-numeric: tabular-nums; }
+.bar p { font-size: .82rem; color: var(--muted); margin: .4em 0 0; }
+
+/* glossary */
+dl.gloss { margin: 1em 0; }
+dl.gloss dt { font-weight: 600; margin-top: 1em; }
+dl.gloss dd { margin: .15em 0 0; max-width: 72ch; color: var(--ink); }
+dl.gloss dd .see { color: var(--muted); font-size: .88rem; }
+
+footer { max-width: 1160px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .84rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div class="brand">Debug agent explorer<small>Phase 1 + iteration 2</small></div>
+  <nav class="tabs" aria-label="Views" id="tabs"></nav>
+</div></header>
+<main id="view" tabindex="-1"></main>
+<footer>Built from the code in <code>embedded-debug-agent</code> as of iteration 2; iteration 3 added temperature, cost and the deployment-study options, which these pages do not yet show. Every function on these pages exists in your repository; simulators re-implement the Python rules exactly so you can try them without a terminal.</footer>
+<script>
+const LAYERS = {
+  0: "Layer 0: contracts",
+  1: "Layer 1: deterministic, no LLM",
+  2: "Layer 2: LLM tiers",
+  3: "Layer 3: sub-agents",
+  4: "Layer 4: assembly",
+  5: "Layer 5: entry points",
+  9: "Tests",
+};
+
+const FILES = [
+{
+  path: "agent/schemas.py", layer: 0, kind: "contract",
+  role: "The contract. Every piece of data the agent passes around has its shape defined here, and nothing else in the file does any work. When the model replies, this file decides whether the reply is acceptable.",
+  imports: [], usedBy: ["agent/observe/rules.py","agent/observe/evidence.py","agent/decision.py","agent/gate.py","agent/intake.py","agent/memory.py","agent/subagents/base.py","agent/subagents/triage.py","agent/config.py","agent/orchestrator.py"],
+  py: "<b>pydantic.</b> A class that inherits <code>BaseModel</code> checks its fields when you create it. <code>TriageResult(confidence=1.4, …)</code> raises an error instead of quietly storing a bad value. <code>model_validate(dict)</code> does the same for a dictionary, and <code>model_dump()</code> turns the object back into a dictionary for JSON.",
+  items: [
+    {k:"class", n:"FaultClass", s:"(str, Enum)", d:"The seven answers Triage is allowed to give: <code>no_boot</code>, <code>panic</code>, <code>oom</code>, <code>failed_unit</code>, <code>crash_loop</code>, <code>hang</code>, <code>unknown</code>. If the model invents an eighth, validation fails.", by:"TriageResult, MemoryEntry, rules.classify, the eval harness (comparing to labels)"},
+    {k:"class", n:"Tier", s:"(str, Enum)", d:"Which compute answers a call: <code>none</code> (no model, memory or a tool answers), <code>local</code> (Ollama), <code>cloud</code> (hosted API), <code>human</code> (policy bars both). Chosen by <code>DecisionModel.route</code>. This is about cost and privacy, never about touching the board.", by:"DecisionModel, SubAgent.run, CallRecord, config.make_llm_factory"},
+    {k:"class", n:"RiskTier", s:"(str, Enum)", d:"How risky an action on the board is: <code>T0</code> observe, <code>T1</code> read-only probe, <code>T2</code> controlled fault test, <code>T3</code> candidate fix. Enforced by <code>gate.py</code>. Kept as a separate type from <code>Tier</code> so the two can never be mixed up.", by:"gate.Intervention, gate.classify, gate.decide"},
+    {k:"class", n:"PolicyFlags", s:"(BaseModel)", d:"The hard rules for this session: <code>online=True</code>, <code>privacy_restricted=False</code>, <code>max_cloud_calls=20</code>. <code>--offline</code> or <code>--privacy</code> on the command line turn the cloud tier off no matter what else is true.", by:"SessionContext, DecisionModel.cloud_allowed"},
+    {k:"class", n:"SessionContext", s:"(BaseModel)", d:"Everything the user may tell the agent at the start: <code>symptom</code>, <code>suspected_cause</code>, <code>image_claimed</code>, <code>image_good</code>, <code>build_tree</code>, <code>platform</code> (defaults to <code>\"unknown\"</code>), and the <code>policy</code>. Every field except platform may be empty; then the agent reads the log cold.", by:"intake.build_context creates it; TriageAgent.build_payload, CaseMemory.lookup and check_image_identity read it"},
+    {k:"class", n:"EvidenceLine", s:"(BaseModel)", d:"One cited line: <code>line_no</code>, <code>text</code>, <code>why</code>. The model fills these in; <code>check_evidence</code> later verifies them against the real log.", by:"TriageResult.evidence, check_evidence"},
+    {k:"class", n:"TriageResult", s:"(BaseModel)", d:"The shape the model’s reply must have: <code>fault_class</code>, <code>confidence</code> between 0 and 1, <code>summary</code>, <code>evidence</code> with 1 to 10 lines, <code>kernel_version</code>, <code>symptom_consistent</code>, <code>notes</code>. Because evidence must have at least one line, a verdict with no citation is rejected and retried.", by:"TriageAgent (as its schema), SubAgent.run (validates against it), Orchestrator (builds one from trusted memory)"},
+    {k:"class", n:"CallRecord", s:"(BaseModel)", d:"A receipt for every model call: sub-agent, tier, model name, latency in ms, input and output tokens, attempts, whether it escalated, timestamp. The eval harness averages these; this is your cost data for MLO 3.", by:"SubAgent.run returns it; Orchestrator adds it to the report"},
+    {k:"class", n:"MemoryEntry", s:"(BaseModel)", d:"One remembered case: signature, fault class, root cause, provenance (how it was established), confidence, platform, the symptom as the user described it, and <code>trusted=False</code>. Only a human calling <code>promote</code> flips trusted to true.", by:"CaseMemory stores a list of these; Orchestrator creates one after each model answer"},
+  ]
+},
+{
+  path: "agent/observe/logs.py", layer: 1, kind: "det",
+  role: "Reads a serial log without any AI: finds the kernel version, picks out the lines that matter, measures the log, cuts it down to an excerpt for the model, and computes a fingerprint for memory.",
+  imports: [], usedBy: ["agent/observe/rules.py","agent/llm/mock_client.py","agent/transports/replay.py","agent/orchestrator.py","agent/cli.py","eval/run_eval.py"],
+  py: "<b>Regular expressions.</b> <code>re.compile(r\"Out of memory: Kill|invoked oom-killer\")</code> builds a pattern once; <code>pattern.search(line)</code> returns a match or <code>None</code>. The <code>|</code> means “or”. The <code>r\"…\"</code> prefix stops Python from treating backslashes as escapes.",
+  items: [
+    {k:"const", n:"BANNER_RE", s:"re.compile(r\"Linux version (\\S+)\")", d:"Finds the kernel banner and captures the version string after it.", by:"parse_kernel_banner, excerpt, mock client"},
+    {k:"const", n:"PATTERNS", s:"list[tuple[tag, regex]]", d:"The table of failure signatures, in priority order: <code>no_boot</code>, <code>panic</code>, <code>oom</code>, <code>crash_loop</code>, <code>hang</code>, <code>failed_unit</code>. Each log line gets the tag of the first pattern it matches. The order matters: an unmountable root ends in a panic, but it should be tagged <code>no_boot</code>.", by:"extract_evidence, mock client"},
+    {k:"const", n:"CONTEXT_RE", s:"re.compile(...)", d:"Lines worth showing the model even though they are not failures themselves: <code>Call trace:</code>, <code>pc :</code>, <code>lr :</code>, <code>ESR =</code>, <code>Mem-Info:</code>, <code>oom_score_adj</code>.", by:"features (has_stack_trace), excerpt"},
+    {k:"class", n:"Evidence", s:"@dataclass (line_no, text, tag)", d:"A line the regex table flagged: 1-based line number, the text, and which pattern matched. This is the deterministic cousin of <code>EvidenceLine</code>, which the model fills in.", by:"extract_evidence returns a list; rules.classify, features, excerpt and signature consume it", py:"<b>@dataclass</b> writes the <code>__init__</code> for you from the field list. It is a lightweight record with no validation, unlike pydantic."},
+    {k:"fn", n:"load_log", s:"(path) -> list[str]", d:"Reads the file and splits it into lines. Bytes that are not valid text are replaced instead of crashing, because serial captures often contain noise.", by:"cli.triage, cli.baseline, eval run, ReplayTransport"},
+    {k:"fn", n:"parse_kernel_banner", s:"(lines) -> str | None", d:"Returns the version from the first <code>Linux version …</code> line, for example <code>6.6.30-yocto-standard</code>, or <code>None</code> if the kernel never printed one.", by:"Orchestrator.run_triage, cli.baseline"},
+    {k:"fn", n:"extract_evidence", s:"(lines) -> list[Evidence]", d:"Walks every line, tags it with the first matching pattern, and keeps the ones that matched. On <code>oom_kill.log</code> it returns lines 21, 41, 42 and 45, all tagged <code>oom</code>.", by:"Orchestrator.run_triage, cli.baseline, tests"},
+    {k:"fn", n:"features", s:"(lines, evidence) -> dict", d:"Measurements the decision model can use before any model call: line count, evidence count and ratio, the set of tags, whether a stack trace is present, whether there is a banner.", by:"Orchestrator.run_triage (then adds memory and context flags)"},
+    {k:"fn", n:"excerpt", s:"(lines, evidence, window=3, max_lines=120) -> str", d:"Builds what the model actually reads: each evidence line plus 3 lines either side, the context lines, and the banner, each prefixed with a label like <code>L0021:</code>, with <code>...</code> where lines were skipped. If nothing matched, it sends the first and last 30 lines. On the OOM sample, 21 of 46 lines survive, which keeps tokens down.", by:"Orchestrator.run_triage"},
+    {k:"const", n:"_NUMS", s:"re.compile(r\"0x[0-9a-fA-F]+|\\d+\")", d:"Matches hex addresses and any run of digits, so they can be blanked out before fingerprinting.", by:"signature"},
+    {k:"fn", n:"signature", s:"(evidence) -> str | None", d:"A fingerprint for memory. Takes the first evidence line, replaces every number and address with <code>#</code>, collapses spaces, and keeps the first 16 characters of its SHA-1 hash. The same failure with a different PID or timestamp gets the same signature.", by:"Orchestrator.run_triage (memory lookup and add), tests"},
+  ]
+},
+{
+  path: "agent/observe/rules.py", layer: 1, kind: "det",
+  role: "The regex baseline. Classifies a log from the evidence tags alone. It is both a hint passed to the model and the score the model has to beat in evaluation.",
+  imports: ["agent/observe/logs.py","agent/schemas.py"], usedBy: ["agent/llm/mock_client.py","agent/orchestrator.py","agent/cli.py"],
+  items: [
+    {k:"const", n:"PRIORITY", s:"[\"no_boot\", \"panic\", \"oom\", \"crash_loop\", \"hang\", \"failed_unit\"]", d:"Which tag wins when a log has several. A hang outranks the unit failures it causes; this ordering came from a test failure in Phase 1.", by:"classify, mock client"},
+    {k:"const", n:"TO_CLASS", s:"dict[tag, FaultClass]", d:"Maps each string tag to its <code>FaultClass</code> value.", by:"classify, mock client"},
+    {k:"fn", n:"classify", s:"(evidence) -> FaultClass", d:"Returns the class for the highest-priority tag present, or <code>unknown</code> if nothing matched. No model involved.", by:"Orchestrator.run_triage (rule_hint and baseline), cli.baseline, tests"},
+  ]
+},
+{
+  path: "agent/observe/evidence.py", layer: 1, kind: "det", added: "iteration 2",
+  role: "Checks the model’s receipts. For every line the model cites, it asks: does that line exist, and does the quoted text actually appear in it? Added after llama3.1:8b got every class right while citing line 2021 for line 21.",
+  imports: ["agent/schemas.py"], usedBy: ["agent/orchestrator.py"],
+  items: [
+    {k:"fn", n:"_norm", s:"(s) -> str", d:"Normalizes text before comparing: removes <code>...</code> and <code>…</code>, strips a leading <code>[   44.118205]</code> timestamp, collapses whitespace, lowercases. So a quote that dropped the timestamp still counts.", by:"_find, check_evidence", py:"<b>Leading underscore.</b> A name starting with <code>_</code> is private by convention: used inside this file, not meant to be imported elsewhere."},
+    {k:"fn", n:"_find", s:"(lines, text) -> int | None", d:"Searches the whole log for the normalized quote (it must be at least 12 characters) and returns the line where it really is. That is how the report can say “text actually at L0042”.", by:"check_evidence"},
+    {k:"fn", n:"check_evidence", s:"(lines, evidence) -> dict", d:"Gives each citation a verdict: <code>ok</code> (the quote appears in that line), <code>wrong_line_no</code> (the quote exists, on another line), <code>not_in_log</code> (the line exists but the quote is nowhere), or <code>line_out_of_range</code> (no such line and no such text). Returns totals and <code>fidelity = ok / total</code>. A shortened quote still counts if it is a real piece of the cited line; what fails is pointing at the wrong place or inventing text.", by:"Orchestrator.run_triage; the result shows in the CLI as the green or red fidelity line and in eval as mean_evidence_fidelity"},
+  ]
+},
+{
+  path: "agent/llm/base.py", layer: 2, kind: "llm",
+  role: "The one interface all three model tiers share. Anything with a <code>complete(system, user)</code> method that returns an <code>LLMResponse</code> can be a tier, which is what lets you swap Ollama for the cloud model without touching the sub-agents.",
+  imports: [], usedBy: ["agent/llm/mock_client.py","agent/llm/anthropic_client.py","agent/llm/ollama_client.py","agent/subagents/base.py","agent/orchestrator.py"],
+  py: "<b>Protocol.</b> <code>class LLMClient(Protocol)</code> describes a shape, not a parent class. The three clients never inherit from it; they just have the right method, and type checkers accept them. This is sometimes called duck typing.",
+  items: [
+    {k:"class", n:"LLMResponse", s:"(BaseModel)", d:"What every client returns: the reply <code>text</code>, the <code>model</code> name, and token counts when the backend reports them.", by:"all three clients, SubAgent.run"},
+    {k:"class", n:"LLMClient", s:"(Protocol)", d:"The required shape: a <code>name</code> and <code>complete(system, user, max_tokens=1500) -> LLMResponse</code>.", by:"type hints in SubAgent, Orchestrator, config"},
+  ]
+},
+{
+  path: "agent/llm/mock_client.py", layer: 2, kind: "llm",
+  role: "A fake model for tests and demos. It reads the numbered excerpt, applies the same regex table as the baseline, and replies with valid JSON. It needs no key, no server and no network, which is why <code>make test</code> runs in a fraction of a second.",
+  imports: ["agent/llm/base.py","agent/observe/logs.py","agent/observe/rules.py"], usedBy: ["agent/config.py"],
+  items: [
+    {k:"const", n:"LINE_RE", s:"re.compile(r\"^L(\\d{4}): (.*)$\")", d:"Picks the <code>L0021: …</code> lines out of the payload.", by:"MockClient.complete"},
+    {k:"class", n:"MockClient", s:"(model=\"mock-triage-v1\", fail_first=False)", d:"With <code>fail_first=True</code>, its first reply is chatty non-JSON so the retry path can be tested. It always cites lines correctly, so its accuracy and fidelity are 1.0 by construction: it proves the plumbing, not intelligence.", by:"config.make_llm_factory when mock=True; tests"},
+    {k:"method", n:"MockClient.complete", s:"(system, user, max_tokens=1500) -> LLMResponse", d:"Parses the excerpt lines, tags them, picks a class by priority, and returns a JSON <code>TriageResult</code> with confidence 0.9 (0.2 for unknown) and made-up token counts.", by:"SubAgent.run"},
+  ]
+},
+{
+  path: "agent/llm/anthropic_client.py", layer: 2, kind: "llm",
+  role: "The hosted tier: calls the Anthropic Messages API. The key comes from <code>ANTHROPIC_API_KEY</code> in your <code>.env</code> and never appears in the repository.",
+  imports: ["agent/llm/base.py"], usedBy: ["agent/config.py"],
+  items: [
+    {k:"class", n:"AnthropicClient", s:"(model)", d:"Creates the SDK client on construction. The <code>import anthropic</code> sits inside <code>__init__</code> so tests never need the SDK installed.", by:"config.make_llm_factory for Tier.CLOUD", py:"<b>Lazy import.</b> Putting <code>import x</code> inside a function delays loading until that function runs. Useful for optional dependencies."},
+    {k:"method", n:"AnthropicClient.complete", s:"(system, user, max_tokens=1500) -> LLMResponse", d:"Sends one message at temperature 0 (most repeatable output), joins the text blocks of the reply, and copies the token usage into the response.", by:"SubAgent.run"},
+  ]
+},
+{
+  path: "agent/llm/ollama_client.py", layer: 2, kind: "llm",
+  role: "The self-hosted tier: talks to Ollama on your Mac. Model from <code>EDA_LOCAL_MODEL</code> (default <code>llama3.1:8b</code>); set <code>OLLAMA_HOST</code> only if Ollama runs on another machine.",
+  imports: ["agent/llm/base.py"], usedBy: ["agent/config.py"],
+  items: [
+    {k:"class", n:"OllamaClient", s:"(model, host=None)", d:"Creates an <code>ollama.Client</code>, lazily imported like the Anthropic one.", by:"config.make_llm_factory for every tier except cloud"},
+    {k:"method", n:"OllamaClient.complete", s:"(system, user, max_tokens=1500) -> LLMResponse", d:"Calls <code>chat</code> with the system and user messages, <code>format=\"json\"</code> (Ollama then only emits JSON), temperature 0, and a token cap. Reads token counts from <code>prompt_eval_count</code> and <code>eval_count</code>, and copes with both the dictionary and object reply styles different library versions use.", by:"SubAgent.run"},
+  ]
+},
+{
+  path: "agent/decision.py", layer: 1, kind: "det",
+  role: "Decides which compute answers each call: no model, local, cloud, or a human. Version 1 is a lookup table plus hard policy rules. It never decides what may touch the board; that is the gate’s job.",
+  imports: ["agent/schemas.py"], usedBy: ["agent/subagents/base.py","agent/orchestrator.py","agent/cli.py","eval/run_eval.py"],
+  items: [
+    {k:"const", n:"DEFAULT_MAP", s:"dict[subagent, tier]", d:"triage, probe, verify → <code>local</code>; hypothesis, regression, skeptic → <code>cloud</code>. Used when <code>config/capability_map.yaml</code> does not say otherwise.", by:"DecisionModel.__init__"},
+    {k:"class", n:"DecisionModel", s:"(capability_map=None, policy=None)", d:"Holds the merged map, the session’s policy, a running count of cloud calls, and a log of every routing decision with the features it saw.", by:"cli._orchestrator, eval run, tests", py:"<b>Dictionary merge.</b> <code>{**DEFAULT_MAP, **(capability_map or {})}</code> copies the defaults, then overwrites with anything the YAML file specifies."},
+    {k:"method", n:"DecisionModel.from_yaml", s:"(path, policy=None)  @classmethod", d:"Builds a <code>DecisionModel</code> from <code>config/capability_map.yaml</code>.", by:"cli._orchestrator, eval run", py:"<b>@classmethod.</b> Called on the class, not an instance: <code>DecisionModel.from_yaml(...)</code>. A common way to write an alternative constructor."},
+    {k:"method", n:"DecisionModel.cloud_allowed", s:"() -> bool", d:"True only if online, not privacy-restricted, and under the cloud-call budget.", by:"route"},
+    {k:"method", n:"DecisionModel.route", s:"(subagent, features=None) -> Tier", d:"Trusted memory hit → <code>none</code>. Otherwise start from the map; if the local model already failed, go cloud if allowed, else human; if the map says cloud but cloud is barred, fall back to local. Counts cloud calls and logs the decision. Try every branch on the Try it page.", by:"SubAgent.run, Orchestrator (trusted-memory path), tests"},
+  ]
+},
+{
+  path: "agent/subagents/base.py", layer: 3, kind: "agent",
+  role: "What every sub-agent shares: load its versioned prompt, ask the decision model for a tier, call the model, validate the reply against the schema, retry once with the error, and escalate from local to cloud if the local model keeps failing.",
+  imports: ["agent/decision.py","agent/llm/base.py","agent/schemas.py"], usedBy: ["agent/subagents/triage.py"],
+  items: [
+    {k:"const", n:"FENCE_RE", s:"re.compile(r\"```(?:json)?\\s*(.*?)```\", re.S)", d:"Finds a fenced code block, because models often wrap JSON in triple backticks.", by:"extract_json"},
+    {k:"fn", n:"extract_json", s:"(text) -> dict", d:"Strips a code fence if present, takes everything from the first <code>{</code> to the last <code>}</code>, and parses it. Raises if there is no JSON object.", by:"SubAgent.run"},
+    {k:"class", n:"SubAgent", s:"(llm_factory, decision, prompts_dir=\"prompts\", prompt_version=None)", d:"Base class. Subclasses set three class attributes: <code>name</code>, <code>schema</code>, <code>prompt_version</code>. Passing <code>prompt_version</code> overrides the class default, which is how <code>--prompt v2</code> works.", by:"TriageAgent inherits it; later Hypothesis, Probe, Verify, Regression and Skeptic will too"},
+    {k:"method", n:"SubAgent.system_prompt", s:"() -> str", d:"Reads <code>prompts/&lt;name&gt;/&lt;version&gt;.md</code>, for example <code>prompts/triage/v2.md</code>.", by:"run"},
+    {k:"method", n:"SubAgent.run", s:"(user_payload, features=None) -> (result, CallRecord)", d:"Up to three attempts. Attempt 1 fails → retry on the same tier with the validation error appended. Attempt 2 fails on local → ask the decision model again with <code>local_failed</code>; if that says cloud, attempt 3 goes to the cloud with the original message, otherwise give up. A cloud call that fails twice simply gets its third attempt on cloud. Returns the validated object and a <code>CallRecord</code> with summed tokens and total latency. Step through it on the Try it page.", by:"Orchestrator.run_triage (via TriageAgent)"},
+  ]
+},
+{
+  path: "agent/subagents/triage.py", layer: 3, kind: "agent",
+  role: "The only sub-agent so far. Turns a log into a fault class with cited evidence. It inherits all the calling machinery from <code>SubAgent</code> and adds one thing: how to write the message the model reads.",
+  imports: ["agent/schemas.py","agent/subagents/base.py"], usedBy: ["agent/orchestrator.py"],
+  items: [
+    {k:"class", n:"TriageAgent", s:"(SubAgent)", d:"<code>name = \"triage\"</code>, <code>schema = TriageResult</code>, <code>prompt_version = \"v1\"</code> unless overridden by <code>--prompt</code> or <code>EDA_TRIAGE_PROMPT</code>.", by:"Orchestrator.__init__"},
+    {k:"method", n:"TriageAgent.build_payload", s:"(ctx, excerpt_text, kernel_banner, rule_hint) -> str  @staticmethod", d:"Writes the user message: a session-context block (platform, banner, claimed image, the symptom labeled as “a prior, not ground truth”, any suspected cause labeled as “one candidate among others”, and the regex verdict labeled as “a hint”), then the numbered excerpt. The labels are how the design rule “user context is a prior” reaches the model.", by:"Orchestrator.run_triage", py:"<b>@staticmethod.</b> A function that lives on the class for organization but needs neither the instance nor the class: <code>TriageAgent.build_payload(...)</code>."},
+  ]
+},
+{
+  path: "agent/memory.py", layer: 1, kind: "det",
+  role: "The agent’s case memory, stored as JSON in <code>runs/memory.json</code>. Entries start provisional; only a human can mark one trusted, and only trusted entries can answer without calling a model.",
+  imports: ["agent/schemas.py"], usedBy: ["agent/orchestrator.py","agent/cli.py","eval/run_eval.py"],
+  items: [
+    {k:"class", n:"CaseMemory", s:"(path=\"runs/memory.json\")", d:"Loads existing entries from the file if it exists.", by:"cli._orchestrator, eval run, tests"},
+    {k:"method", n:"CaseMemory.save", s:"()", d:"Writes all entries back to the JSON file, creating the folder if needed.", by:"add, promote"},
+    {k:"method", n:"CaseMemory.lookup", s:"(signature, platform) -> MemoryEntry | None", d:"Same signature <em>and</em> same platform, trusted entries first, then highest confidence. A Qualcomm finding is never returned for an NXP board.", by:"Orchestrator.run_triage, promote"},
+    {k:"method", n:"CaseMemory.add", s:"(entry)", d:"Appends and saves. The orchestrator calls this after every model answer, with <code>provenance=\"inferred-from-logs\"</code> and <code>trusted=False</code>.", by:"Orchestrator.run_triage"},
+    {k:"method", n:"CaseMemory.promote", s:"(signature, platform) -> bool", d:"The human-validation step: marks the best match trusted. Run it with <code>eda memory promote &lt;signature&gt; &lt;platform&gt;</code>.", by:"cli memory promote, tests"},
+  ]
+},
+{
+  path: "agent/gate.py", layer: 1, kind: "det", unwired: true,
+  role: "Decides whether an action may touch the board. Built and tested, but nothing calls it yet, because Phase 1 only reads logs (T0). The Probe sub-agent will be the first caller.",
+  imports: ["agent/schemas.py"], usedBy: ["tests/test_gate.py"],
+  items: [
+    {k:"const", n:"WRITE_HINTS", s:"(\"echo \", \">\", \"rm \", \"mv \", \"cp \", \"dd \", \"mkfs\", \"systemctl start\", …)", d:"Text that suggests a command changes something. Deliberately over-cautious: a <code>&gt;</code> anywhere counts as a write.", by:"classify"},
+    {k:"class", n:"Intervention", s:"(BaseModel)", d:"A proposed action: declared tier, description, the exact command, and the five pre-approval fields (hypothesis, expected observation, refuting observation, recovery precondition, plus the command).", by:"classify, missing_pre_approval_fields, decide"},
+    {k:"fn", n:"classify", s:"(iv) -> RiskTier", d:"Trust but verify: if the command contains a write hint but was declared T0 or T1, treat it as T2.", by:"decide"},
+    {k:"fn", n:"missing_pre_approval_fields", s:"(iv) -> list[str]", d:"Which of hypothesis, expected_observation, refuting_observation, command and recovery_precondition are empty.", by:"decide"},
+    {k:"fn", n:"decide", s:"(iv, ask_human) -> (bool, reason)", d:"T0 or T1: runs. T3: refused, the agent only proposes. T2: refused if the statement is incomplete, otherwise asks the human through the <code>ask_human</code> function and obeys. Try it with presets on the Try it page.", by:"tests today; the Probe sub-agent later"},
+  ]
+},
+{
+  path: "agent/intake.py", layer: 1, kind: "det",
+  role: "Turns command-line flags into a <code>SessionContext</code>, and checks whether the image the user thinks is flashed matches the kernel the board actually booted.",
+  imports: ["agent/schemas.py"], usedBy: ["agent/orchestrator.py","agent/cli.py","eval/run_eval.py"],
+  items: [
+    {k:"fn", n:"build_context", s:"(symptom=None, suspected_cause=None, image_claimed=None, image_good=None, build_tree=None, platform=\"unknown\", offline=False, privacy=False) -> SessionContext", d:"Packs everything into one object. <code>offline</code> becomes <code>online=False</code>; <code>privacy</code> becomes <code>privacy_restricted=True</code>.", by:"cli.triage, eval run, tests"},
+    {k:"fn", n:"check_image_identity", s:"(ctx, kernel_banner) -> str | None", d:"No claim → nothing to check. No banner → says it could not verify. If either string contains the other → fine. Otherwise returns the MISMATCH warning you saw in the demo: a wrong A/B slot or a failed flash is a root cause in itself.", by:"Orchestrator.run_triage"},
+  ]
+},
+{
+  path: "agent/config.py", layer: 4, kind: "asm",
+  role: "Settings and the model factory. Reads your <code>.env</code>, decides which models to use, and hands out the right client for each tier.",
+  imports: ["agent/schemas.py","agent/llm/mock_client.py","agent/llm/anthropic_client.py","agent/llm/ollama_client.py"], usedBy: ["agent/cli.py","eval/run_eval.py"],
+  items: [
+    {k:"const", n:"ROOT", s:"Path(__file__).resolve().parent.parent", d:"The repository folder, so paths work no matter where you run from.", by:"Settings defaults"},
+    {k:"class", n:"Settings", s:"(BaseModel)", d:"<code>cloud_model</code> (<code>EDA_CLOUD_MODEL</code>), <code>local_model</code> (<code>EDA_LOCAL_MODEL</code>, default <code>llama3.1:8b</code>), <code>ollama_host</code>, <code>capability_map</code>, <code>memory_path</code> (<code>runs/memory.json</code>), <code>runs_dir</code>, <code>prompts_dir</code>, <code>triage_prompt</code> (<code>EDA_TRIAGE_PROMPT</code>, default <code>v1</code>). <code>load_dotenv()</code> runs when the file is imported, so values in <code>.env</code> are already in the environment.", by:"cli, eval, tests"},
+    {k:"fn", n:"make_llm_factory", s:"(settings, mock=False, mock_fail_first=False) -> (tier -> LLMClient)", d:"Returns a function. With <code>mock=True</code> it returns the same <code>MockClient</code> for every tier, which is why the demo prints <code>tier=local model=mock-triage-v1</code>. Otherwise cloud gets an <code>AnthropicClient</code> and everything else an <code>OllamaClient</code>.", by:"cli._orchestrator, eval run, tests", py:"<b>A function that returns a function.</b> The sub-agent does not know which models exist; it only calls <code>llm_factory(tier)</code>. Swapping models for the deployment study means changing one place."},
+  ]
+},
+{
+  path: "agent/transports/base.py", layer: 1, kind: "stub",
+  role: "How the agent will talk to a real board. The interface is fixed now; serial, ADB, SSH and power control are placeholders that raise <code>NotImplementedError</code> until Phase 2 and 3.",
+  imports: [], usedBy: [],
+  items: [
+    {k:"class", n:"Transport", s:"(Protocol)", d:"Required methods: <code>capabilities()</code>, <code>read_boot_log()</code>, <code>run_readonly(script)</code>. Only T1 scripts may reach <code>run_readonly</code>, after the gate.", by:"Phase 2"},
+    {k:"class", n:"SerialTransport", s:"(device, baud=115200)  stub", d:"Will use pyserial on <code>/dev/cu.*</code> on your Mac.", by:"Phase 2"},
+    {k:"class", n:"AdbTransport", s:"(serial=None)  stub", d:"Will wrap <code>adb push / shell / pull</code>.", by:"Phase 2"},
+    {k:"class", n:"SshTransport", s:"(host, user=\"root\")  stub", d:"Will use paramiko, for boards without ADB.", by:"Phase 2"},
+    {k:"class", n:"PowerControl", s:"(backend)  stub", d:"Will reset or power-cycle the board. Required before any T2 test is allowed.", by:"Phase 3"},
+  ]
+},
+{
+  path: "agent/transports/replay.py", layer: 1, kind: "det",
+  role: "A captured log file pretending to be a board. Ready for Phase 2 wiring; today the CLI and eval read logs directly with <code>load_log</code>.",
+  imports: ["agent/observe/logs.py"], usedBy: [],
+  items: [
+    {k:"class", n:"ReplayTransport", s:"(log_path)", d:"<code>capabilities()</code> returns <code>{\"boot_log\"}</code>; <code>read_boot_log()</code> loads the file; <code>run_readonly()</code> raises, because a file cannot run probes.", by:"Phase 2 orchestrator"},
+  ]
+},
+{
+  path: "agent/orchestrator.py", layer: 4, kind: "asm",
+  role: "The conductor. Plain Python that runs the steps in order: read the log, consult memory, decide, ask Triage, check the citations, remember, save a report. The One run page walks through it line by line.",
+  imports: ["agent/decision.py","agent/intake.py","agent/llm/base.py","agent/memory.py","agent/observe/logs.py","agent/observe/rules.py","agent/observe/evidence.py","agent/schemas.py","agent/subagents/triage.py"], usedBy: ["agent/cli.py","eval/run_eval.py"],
+  items: [
+    {k:"class", n:"Orchestrator", s:"(llm_factory, decision, memory, prompts_dir=\"prompts\", runs_dir=\"runs\", triage_prompt=None)", d:"Stores what it is given and builds a <code>TriageAgent</code> with the chosen prompt version.", by:"cli._orchestrator, eval run, tests"},
+    {k:"method", n:"Orchestrator.run_triage", s:"(lines, ctx, source=\"replay\") -> dict", d:"The whole Phase 1 pipeline. Banner, evidence, features, rule hint, signature, memory lookup. Trusted hit: build the answer from memory, no model. Otherwise: excerpt, payload, <code>triage.run</code>, then add a provisional memory entry. Always: check evidence, check image identity, assemble the report, save it.", by:"cli.triage, eval run, tests"},
+    {k:"method", n:"Orchestrator._save", s:"(report) -> Path", d:"Writes <code>runs/triage_&lt;UTC timestamp&gt;.json</code> and records the path in the report.", by:"run_triage"},
+  ]
+},
+{
+  path: "agent/cli.py", layer: 5, kind: "entry",
+  role: "What runs when you type <code>eda</code>. Turns flags into Python arguments, wires the pieces together, and prints the result with colors and tables.",
+  imports: ["agent/intake.py","agent/config.py","agent/decision.py","agent/memory.py","agent/observe/logs.py","agent/observe/rules.py","agent/orchestrator.py"], usedBy: [],
+  py: "<b>Typer.</b> <code>@app.command()</code> above a function turns it into a sub-command; each parameter becomes a flag (<code>good_image</code> becomes <code>--good-image</code>). <code>typer.Option(None, help=…)</code> sets the default and the help text you see in <code>eda triage --help</code>.",
+  items: [
+    {k:"fn", n:"_orchestrator", s:"(settings, ctx, tier, prompt=None) -> Orchestrator", d:"Loads the capability map. <code>--tier local</code> or <code>cloud</code> overwrites every entry with that tier. <code>--tier mock</code> keeps the map but makes the factory return the mock. <code>--tier auto</code> uses the map as is, which today means local for Triage.", by:"triage"},
+    {k:"fn", n:"triage", s:"(log, --symptom, --suspect, --image, --good-image, --build-tree, --platform, --tier, --offline, --privacy, --prompt)", d:"<code>eda triage</code>. Builds the context, the orchestrator, runs <code>run_triage</code> on the loaded log, and renders the report. <code>--build-tree</code> is accepted and stored but not used until Phase 2.", by:"you"},
+    {k:"fn", n:"baseline", s:"(log)", d:"<code>eda baseline</code>. Regex verdict and evidence lines only, no model.", by:"you, make baseline"},
+    {k:"fn", n:"memory_list", s:"()", d:"<code>eda memory list</code>. Table of stored entries with signature, platform, class, confidence, provenance, trusted.", by:"you"},
+    {k:"fn", n:"memory_promote", s:"(signature, platform)", d:"<code>eda memory promote</code>. The human-validation step.", by:"you"},
+    {k:"fn", n:"_render", s:"(report)", d:"Prints the panel (class, confidence, tier, model, attempts, latency, tokens), the summary, the evidence table, the baseline and prompt version, the evidence-fidelity line with each bad citation, notes, the image warning, and where the report was saved.", by:"triage"},
+  ]
+},
+{
+  path: "eval/run_eval.py", layer: 5, kind: "entry",
+  role: "The batch harness. Runs Triage over every scenario in <code>eval/scenarios.yaml</code>, for each tier and repeat, with and without a misleading prior, writes one CSV row per run, and prints a summary.",
+  imports: ["agent/intake.py","agent/config.py","agent/decision.py","agent/memory.py","agent/observe/logs.py","agent/orchestrator.py"], usedBy: [],
+  items: [
+    {k:"fn", n:"run", s:"(scenarios_path, tiers, repeats, out_dir, mock, prompt=None) -> dict", d:"Four nested loops: tier × scenario × repeat × prior. Scenarios with a <code>misleading_symptom</code> run twice per repeat (honest prior, then misleading), which is why 7 scenarios give n = 10 per repeat. A fresh decision model and orchestrator per run; one memory file per tier so arms do not share hits. Writes <code>eval/results/results_&lt;timestamp&gt;.csv</code>.", by:"the <code>__main__</code> block when you run the script"},
+    {k:"fn", n:"summarize", s:"(rows) -> dict", d:"Per tier: n, accuracy and baseline accuracy (honest-prior rows only), accuracy with the misleading prior, the anchoring gap between them, mean latency, mean tokens, mean evidence fidelity, prompt versions, escalation count.", by:"run"},
+  ]
+},
+{
+  path: "tests/test_logs.py", layer: 9, kind: "test",
+  role: "Checks the deterministic layer on all six sample logs.",
+  imports: ["agent/observe/logs.py","agent/observe/rules.py"], usedBy: [],
+  items: [
+    {k:"test", n:"test_rule_baseline_matches_label", s:"(name, label)  ×6", d:"The regex baseline classifies each sample correctly. Parametrized: one test per log.", by:"make test"},
+    {k:"test", n:"test_banner_and_features", s:"()", d:"Banner is <code>6.6.30-yocto-standard</code>; features report a banner, a stack trace and the oom tag.", by:"make test"},
+    {k:"test", n:"test_excerpt_is_numbered_and_compact", s:"()", d:"Excerpt starts with <code>L0</code>, contains the oops line, stays under 120 lines.", by:"make test"},
+    {k:"test", n:"test_signature_stable_across_addresses", s:"()", d:"Two OOM lines with different PIDs and sizes give the same signature.", by:"make test"},
+  ]
+},
+{
+  path: "tests/test_decision.py", layer: 9, kind: "test",
+  role: "Checks every routing rule in <code>DecisionModel.route</code>.",
+  imports: ["agent/decision.py","agent/schemas.py"], usedBy: [],
+  items: [
+    {k:"test", n:"test_defaults_follow_capability_map", s:"()", d:"Triage goes local, hypothesis goes cloud.", by:"make test"},
+    {k:"test", n:"test_privacy_flag_bars_cloud", s:"()", d:"With privacy on, hypothesis falls back to local, and a local failure goes to human instead of cloud.", by:"make test"},
+    {k:"test", n:"test_offline_bars_cloud", s:"()", d:"Offline sends regression to local.", by:"make test"},
+    {k:"test", n:"test_local_failure_escalates_when_allowed", s:"()", d:"A local failure goes to cloud when cloud is allowed.", by:"make test"},
+    {k:"test", n:"test_trusted_memory_hit_skips_llm", s:"()", d:"A trusted memory hit routes to none.", by:"make test"},
+    {k:"test", n:"test_cloud_budget", s:"()", d:"With a budget of one, the second cloud request falls back to local; both decisions are logged.", by:"make test"},
+  ]
+},
+{
+  path: "tests/test_gate.py", layer: 9, kind: "test",
+  role: "Checks the risk gate.",
+  imports: ["agent/gate.py","agent/schemas.py"], usedBy: [],
+  items: [
+    {k:"test", n:"test_t1_runs_without_approval", s:"()", d:"<code>cat /proc/meminfo</code> at T1 runs.", by:"make test"},
+    {k:"test", n:"test_write_in_declared_t1_is_reclassified_to_t2", s:"()", d:"An <code>echo … &gt;</code> declared T1 becomes T2 and is refused for an incomplete statement.", by:"make test"},
+    {k:"test", n:"test_t2_requires_full_statement_then_human", s:"()", d:"A complete T2 statement still waits for the human: declined is refused, approved runs.", by:"make test"},
+    {k:"test", n:"test_t3_never_executes", s:"()", d:"T3 is refused even when the human says yes.", by:"make test"},
+  ]
+},
+{
+  path: "tests/test_evidence.py", layer: 9, kind: "test", added: "iteration 2",
+  role: "Checks the citation checker, including the exact failure llama3.1:8b produced.",
+  imports: ["agent/observe/logs.py","agent/observe/evidence.py","agent/schemas.py"], usedBy: [],
+  items: [
+    {k:"test", n:"test_verbatim_citation_is_ok", s:"()", d:"Line 42 quoted exactly scores 1.0.", by:"make test"},
+    {k:"test", n:"test_mangled_line_number_is_relocated", s:"()", d:"What the model did: line 2042 with a shortened quote. Verdict <code>wrong_line_no</code>, text found at 42.", by:"make test"},
+    {k:"test", n:"test_out_of_range_with_no_matching_text", s:"()", d:"Line 9999 with invented text is <code>line_out_of_range</code>.", by:"make test"},
+    {k:"test", n:"test_right_text_wrong_line_in_range", s:"()", d:"Real quote, real-but-wrong line number: <code>wrong_line_no</code>.", by:"make test"},
+    {k:"test", n:"test_invented_text_is_flagged", s:"()", d:"A USB error that is nowhere in the log: <code>not_in_log</code>.", by:"make test"},
+  ]
+},
+{
+  path: "tests/test_triage_mock.py", layer: 9, kind: "test",
+  role: "End-to-end runs of the whole pipeline with the mock model.",
+  imports: ["agent/intake.py","agent/config.py","agent/decision.py","agent/llm/mock_client.py","agent/memory.py","agent/observe/logs.py","agent/orchestrator.py","agent/schemas.py"], usedBy: [],
+  items: [
+    {k:"fn", n:"make", s:"(tmp_path, **kw) -> Orchestrator", d:"Test helper: an orchestrator wired to the mock, with memory and runs in a temporary folder.", by:"the tests below", py:"<b>tmp_path.</b> A pytest fixture: name a parameter <code>tmp_path</code> and pytest passes in a fresh empty folder that is deleted afterwards."},
+    {k:"test", n:"test_end_to_end_mock_triage", s:"(tmp_path, name, label)  ×6", d:"Each sample: right class, local tier, one attempt, positive line numbers, report file written.", by:"make test"},
+    {k:"test", n:"test_malformed_first_reply_is_retried", s:"(tmp_path)", d:"First reply is not JSON; the second attempt succeeds; attempts = 2.", by:"make test"},
+    {k:"test", n:"test_image_mismatch_is_reported", s:"(tmp_path)", d:"Claiming image2 on a 6.6.30 log produces the MISMATCH note.", by:"make test"},
+    {k:"test", n:"test_second_run_hits_memory_and_trusted_entry_skips_llm", s:"(tmp_path)", d:"First run stores a provisional entry; after <code>promote</code>, the second run uses tier none and no model.", by:"make test"},
+    {k:"test", n:"test_memory_is_platform_scoped", s:"(tmp_path)", d:"A trusted Qualcomm entry is not used for an NXP board.", by:"make test"},
+    {k:"test", n:"test_mock_client_handles_empty_excerpt", s:"()", d:"With no numbered lines, the mock answers unknown.", by:"make test"},
+  ]
+},
+];
+
+const OTHER_FILES = [
+  {g:"Prompts and config", p:"prompts/triage/v1.md", what:"The first Triage system prompt: output schema, six rules, class definitions.", reads:"SubAgent.system_prompt when the version is v1", edit:"Never again: it has been used in an evaluation, so it is frozen."},
+  {g:"Prompts and config", p:"prompts/triage/v2.md", what:"v1 plus a worked citation example (<code>L0042</code> → 42) and a ban on shortening quotes. Took fidelity from 0.26 to 1.0.", reads:"SubAgent.system_prompt when the version is v2", edit:"Frozen once you report results from it; the next change is v3."},
+  {g:"Prompts and config", p:"prompts/CHANGELOG.md", what:"Why each prompt version exists, naming the test failure behind it. This becomes the graded Prompt and Testing Appendix.", reads:"You, the grader", edit:"Every new prompt version."},
+  {g:"Prompts and config", p:"prompts/README.md", what:"The versioning rule and which sub-agent uses which schema.", reads:"Team", edit:"When a sub-agent is added."},
+  {g:"Prompts and config", p:"config/capability_map.yaml", what:"Decision model v1: the default tier for each sub-agent.", reads:"DecisionModel.from_yaml", edit:"After the deployment study shows where local is good enough."},
+  {g:"Prompts and config", p:"eval/scenarios.yaml", what:"The labeled test cases: which log, the right answer, an honest symptom, a misleading one, a claimed image.", reads:"eval/run_eval.py", edit:"When you add a sample or a fault-corpus capture."},
+  {g:"Data", p:"samples/*.log (6 files)", what:"Synthetic ARM64 serial logs, one per failure class: oom_kill, panic_early, failed_unit, crash_loop, no_boot, hang. None came from a real board.", reads:"Tests, eval, demos", edit:"Replaced by real qemuarm64 captures in Phase 2."},
+  {g:"Data", p:"samples/README.md", what:"What each sample contains and its label.", reads:"Team, grader", edit:"With the samples."},
+  {g:"Data", p:"probes/t1_meminfo.sh", what:"The one board-side script so far. POSIX sh, read-only: memory, OOM counters, failed units, banner, os-release.", reads:"Phase 2 transports", edit:"Add new probes as new files with a tier header."},
+  {g:"Data", p:"probes/README.md", what:"Probe rules: POSIX only, tier header, the gate re-checks.", reads:"Team", edit:"Rarely."},
+  {g:"Data", p:"faults/README.md, faults/manifest.example.yaml", what:"The plan for the fault corpus and the record format for each injected fault.", reads:"Phase 2", edit:"When the injectors are written."},
+  {g:"Docs", p:"README.md", what:"First thing the grader reads: purpose, status, structure, setup, usage, limitations, responsible use.", reads:"Grader, teammates", edit:"Each iteration’s status and limitations."},
+  {g:"Docs", p:"docs/architecture.md, .pdf", what:"The full design document.", reads:"Grader, team", edit:"When the design changes."},
+  {g:"Docs", p:"docs/code_map.md", what:"Mermaid diagrams of the code; GitHub renders them.", reads:"Team", edit:"With every structural code change."},
+  {g:"Docs", p:"docs/diagrams/*.svg, docs/pdf.css, docs/README.md", what:"Figures, the PDF stylesheet, and the docs index.", reads:"The PDF build, team", edit:"Rarely."},
+  {g:"Docs", p:"eval/README.md", what:"How to run the harness and what each metric means.", reads:"Team", edit:"When a metric is added."},
+  {g:"Project", p:"requirements.txt", what:"Dependencies with minimum versions.", reads:"make setup, pip", edit:"When a library is added. Run make lock after installing to pin exact versions."},
+  {g:"Project", p:"pyproject.toml", what:"Package name, dependencies, the <code>eda</code> command, and ruff and pytest settings.", reads:"pip install -e ., ruff, pytest", edit:"Rarely."},
+  {g:"Project", p:"Makefile", what:"Shortcuts: setup, test, lint, demo, baseline, eval, lock.", reads:"make", edit:"When a common command deserves a shortcut."},
+  {g:"Project", p:".env.example", what:"The names of every environment variable, no real values. Copy to .env.", reads:"You", edit:"When a new setting is added."},
+  {g:"Project", p:".gitignore", what:"Keeps .env, runs/, eval/results/, .venv/ and Yocto artifacts out of git.", reads:"git", edit:"Rarely."},
+];
+
+const GENERATED = [
+  {p:".venv/", what:"Your private Python with every library installed. Created by make setup.", badge:"generated"},
+  {p:".venv/bin/eda", what:"The eda command: an 8-line launcher that imports agent/cli.py. Created by pip install -e .", badge:"generated"},
+  {p:"embedded_debug_agent.egg-info/", what:"Bookkeeping for the editable install.", badge:"generated"},
+  {p:".env", what:"Your API key and model choices. Never commit it.", badge:"secret"},
+  {p:"runs/triage_<timestamp>.json", what:"One full report per eda triage run.", badge:"generated"},
+  {p:"runs/memory.json", what:"Case memory: provisional and trusted entries.", badge:"generated"},
+  {p:"eval/results/results_<timestamp>.csv", what:"One row per eval run.", badge:"generated"},
+  {p:"eval/results/memory_<tier>.json, eval/results/runs/", what:"Memory and per-run reports from eval batches.", badge:"generated"},
+];
+
+const OOM_LINES = ["U-Boot 2024.01 (Oct 07 2026 - 09:02:11 +0000)", "CPU:   ARM64 generic virt", "DRAM:  2 GiB", "Loading Image from mmc 0:1 ... 28.4 MiB", "Starting kernel ...", "[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]", "[    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026", "[    0.000000] Machine model: linux,dummy-virt", "[    0.000000] Memory: 1987456K/2097152K available (14528K kernel code, 2968K rwdata, 7108K rodata, 6208K init, 625K bss, 109696K reserved, 0K cma-reserved)", "[    0.812345] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)", "[    0.818902] systemd[1]: Detected architecture arm64.", "[    1.102331] systemd[1]: Started Journal Service.", "[    1.420118] systemd[1]: Reached target Basic System.", "[    1.588204] systemd[1]: Starting Telemetry Collector...", "[    1.600915] systemd[1]: Starting GNSS daemon...", "[    1.734500] systemd[1]: Started GNSS daemon.", "[    1.802117] systemd[1]: Started Telemetry Collector.", "[    2.010442] systemd[1]: Reached target Multi-User System.", "[   18.223019] telemetryd[812]: upload backlog 1240 records, allocating batch buffers", "[   31.907720] telemetryd[812]: upload backlog 9870 records, allocating batch buffers", "[   44.118205] telemetryd invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=0", "[   44.118399] CPU: 1 PID: 812 Comm: telemetryd Not tainted 6.6.30-yocto-standard #1", "[   44.118501] Hardware name: linux,dummy-virt (DT)", "[   44.118602] Call trace:", "[   44.118703]  dump_backtrace+0x9c/0x128", "[   44.118801]  show_stack+0x20/0x38", "[   44.118899]  dump_stack_lvl+0x48/0x60", "[   44.119001]  dump_header+0x4c/0x1f0", "[   44.119100]  oom_kill_process+0x254/0x2b8", "[   44.119201]  out_of_memory+0x128/0x3b8", "[   44.119300]  __alloc_pages+0xa50/0xd20", "[   44.119401] Mem-Info:", "[   44.119500] active_anon:402311 inactive_anon:51022 isolated_anon:0", "[   44.119601]  active_file:112 inactive_file:208 isolated_file:0", "[   44.119700]  unevictable:0 dirty:0 writeback:0", "[   44.119801]  slab_reclaimable:4111 slab_unreclaimable:6902", "[   44.119900] Tasks state (memory values in pages):", "[   44.120001] [  pid  ]   uid  tgid total_vm      rss pgtables_bytes swapents oom_score_adj name", "[   44.120100] [    701]     0   701     4210      910    61440        0             0 gnssd", "[   44.120201] [    812]     0   812   460800   403085  3391488        0             0 telemetryd", "[   44.120300] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/system.slice/telemetryd.service,task=telemetryd,pid=812,uid=0", "[   44.120401] Out of memory: Killed process 812 (telemetryd) total-vm:1843200kB, anon-rss:1612340kB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:3312kB oom_score_adj:0", "[   44.188902] systemd[1]: telemetryd.service: A process of this unit has been killed by the OOM killer.", "[   44.190115] systemd[1]: telemetryd.service: Main process exited, code=killed, status=9/KILL", "[   44.190302] systemd[1]: telemetryd.service: Failed with result 'oom-kill'.", "[   44.190450] systemd[1]: telemetryd.service: Consumed 12.804s CPU time."];
+const EXCERPT = "L0007: [    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026\n...\nL0018: [    2.010442] systemd[1]: Reached target Multi-User System.\nL0019: [   18.223019] telemetryd[812]: upload backlog 1240 records, allocating batch buffers\nL0020: [   31.907720] telemetryd[812]: upload backlog 9870 records, allocating batch buffers\nL0021: [   44.118205] telemetryd invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=0\nL0022: [   44.118399] CPU: 1 PID: 812 Comm: telemetryd Not tainted 6.6.30-yocto-standard #1\nL0023: [   44.118501] Hardware name: linux,dummy-virt (DT)\nL0024: [   44.118602] Call trace:\n...\nL0032: [   44.119401] Mem-Info:\n...\nL0038: [   44.120001] [  pid  ]   uid  tgid total_vm      rss pgtables_bytes swapents oom_score_adj name\nL0039: [   44.120100] [    701]     0   701     4210      910    61440        0             0 gnssd\nL0040: [   44.120201] [    812]     0   812   460800   403085  3391488        0             0 telemetryd\nL0041: [   44.120300] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/system.slice/telemetryd.service,task=telemetryd,pid=812,uid=0\nL0042: [   44.120401] Out of memory: Killed process 812 (telemetryd) total-vm:1843200kB, anon-rss:1612340kB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:3312kB oom_score_adj:0\nL0043: [   44.188902] systemd[1]: telemetryd.service: A process of this unit has been killed by the OOM killer.\nL0044: [   44.190115] systemd[1]: telemetryd.service: Main process exited, code=killed, status=9/KILL\nL0045: [   44.190302] systemd[1]: telemetryd.service: Failed with result 'oom-kill'.\nL0046: [   44.190450] systemd[1]: telemetryd.service: Consumed 12.804s CPU time.";
+const PAYLOAD = "# Session context\n- Platform: qemuarm64\n- Kernel banner from the log: 6.6.30-yocto-standard\n- Image the user says is flashed: not stated\n- User's stated symptom (a prior, not ground truth): telemetry dies a minute after boot\n- Deterministic pre-scan flagged: oom (a hint; the log decides)\n\n# Log excerpt (line numbers are authoritative; quote them)\nL0007: [    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026\n...\nL0018: [    2.010442] systemd[1]: Reached target Multi-User System.\nL0019: [   18.223019] telemetryd[812]: upload backlog 1240 records, allocating batch buffers\nL0020: [   31.907720] telemetryd[812]: upload backlog 9870 records, allocating batch buffers\nL0021: [   44.118205] telemetryd invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=0\nL0022: [   44.118399] CPU: 1 PID: 812 Comm: telemetryd Not tainted 6.6.30-yocto-standard #1\nL0023: [   44.118501] Hardware name: linux,dummy-virt (DT)\nL0024: [   44.118602] Call trace:\n...\nL0032: [   44.119401] Mem-Info:\n...\nL0038: [   44.120001] [  pid  ]   uid  tgid total_vm      rss pgtables_bytes swapents oom_score_adj name\nL0039: [   44.120100] [    701]     0   701     4210      910    61440        0             0 gnssd\nL0040: [   44.120201] [    812]     0   812   460800   403085  3391488        0             0 telemetryd\nL0041: [   44.120300] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/system.slice/telemetryd.service,task=telemetryd,pid=812,uid=0\nL0042: [   44.120401] Out of memory: Killed process 812 (telemetryd) total-vm:1843200kB, anon-rss:1612340kB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:3312kB oom_score_adj:0\nL0043: [   44.188902] systemd[1]: telemetryd.service: A process of this unit has been killed by the OOM killer.\nL0044: [   44.190115] systemd[1]: telemetryd.service: Main process exited, code=killed, status=9/KILL\nL0045: [   44.190302] systemd[1]: telemetryd.service: Failed with result 'oom-kill'.\nL0046: [   44.190450] systemd[1]: telemetryd.service: Consumed 12.804s CPU time.";
+const CTX_JSON = "{\n  \"symptom\": \"telemetry dies a minute after boot\",\n  \"suspected_cause\": null,\n  \"image_claimed\": null,\n  \"image_good\": null,\n  \"build_tree\": null,\n  \"platform\": \"qemuarm64\",\n  \"policy\": {\n    \"online\": true,\n    \"privacy_restricted\": true,\n    \"max_cloud_calls\": 20\n  }\n}";
+const FEATURES_JSON = "{\n  \"n_lines\": 46,\n  \"n_evidence\": 4,\n  \"evidence_ratio\": 0.087,\n  \"tags\": [\n    \"oom\"\n  ],\n  \"has_stack_trace\": true,\n  \"has_banner\": true\n}";
+const SIG_NORM = "[ #.#] telemetryd invoked oom-killer: gfp_mask=#(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=#, oom_score_adj=#";
+
+const SETUP = [
+  {t:"Go to the project folder", cmd:"cd /Users/mohitpalsingh/Documents/embedded-debug-agent",
+   what:"Every command below assumes you are here. The repository is a normal folder; nothing about it is special until git and Python are set up.",
+   disk:"Nothing new.", verify:"<code>ls</code> shows <code>agent/</code>, <code>prompts/</code>, <code>Makefile</code>, <code>README.md</code>."},
+  {t:"Save a first snapshot with git", cmd:"git init\ngit add .\ngit commit -m \"Phase 1: T0 triage MVP\"",
+   what:"Turns the folder into a git repository and records every file as the first commit. From now on git can show you exactly what changed.",
+   disk:"A hidden <code>.git/</code> folder holding the history.", verify:"<code>git log --oneline</code> shows one line.", done:true},
+  {t:"Publish to GitHub", cmd:"git branch -M main\ngit remote add origin https://github.com/<you>/embedded-debug-agent.git\ngit push -u origin main",
+   what:"Create an empty repository on github.com first, with “Add a README” unchecked. Then these lines connect your folder to it and upload the history.",
+   disk:"Nothing locally; the code now also lives on GitHub.", verify:"The repository page on GitHub shows your files and README.",
+   gotcha:"When it asks for a password, it wants a Personal Access Token, not your GitHub password. <code>brew install gh && gh auth login</code> once makes this go away."},
+  {t:"Create the Python environment", cmd:"make setup",
+   what:"Runs one line from the Makefile: create a private Python in <code>.venv/</code> (with uv if you have it, otherwise venv), install every library from <code>requirements.txt</code> into it, then install this project in editable mode with <code>-e .</code>. Editable means your code edits take effect immediately, and it is what creates the <code>eda</code> command.",
+   disk:"<code>.venv/</code> (a few hundred MB), <code>.venv/bin/eda</code>, an <code>.egg-info</code> folder. All gitignored.", verify:"<code>ls .venv/bin/eda</code> exists.", done:true},
+  {t:"Switch this terminal to that Python", cmd:"source .venv/bin/activate",
+   what:"Points <code>python</code>, <code>pytest</code> and <code>eda</code> at the ones inside <code>.venv</code>. It only lasts for this terminal window, so you repeat it in every new window and after every reboot.",
+   disk:"Nothing.", verify:"Your prompt starts with <code>(.venv)</code> and <code>which eda</code> prints a path inside <code>.venv/bin</code>.", done:true},
+  {t:"Add your settings", cmd:"cp .env.example .env\n# then edit .env:\n#   ANTHROPIC_API_KEY=sk-ant-...\n#   EDA_LOCAL_MODEL=llama3.1:8b\n#   EDA_TRIAGE_PROMPT=v2",
+   what:"<code>.env</code> holds your secrets and choices. <code>config.py</code> reads it every time the agent starts. Set <code>EDA_TRIAGE_PROMPT=v2</code> now that v2 is the better prompt.",
+   disk:"<code>.env</code>, which is gitignored and must never be committed.", verify:"<code>git status</code> does not list <code>.env</code>.", done:true},
+  {t:"Run the tests", cmd:"make test",
+   what:"Runs <code>pytest -q</code>: 35 checks against the mock model, so no key, server or network is needed. If these pass, the plumbing is intact.",
+   disk:"<code>.pytest_cache/</code>.", verify:"<code>35 passed</code>.", done:true},
+  {t:"Run the demo", cmd:"make demo",
+   what:"Runs <code>eda triage samples/oom_kill.log --tier mock …</code> with a claimed image that does not match, so you see the triage panel and the MISMATCH warning without any real model.",
+   disk:"A report in <code>runs/</code>.", verify:"The panel says <code>oom</code> and the red MISMATCH line appears.", done:true},
+  {t:"Get the local model", cmd:"ollama list\nollama pull llama3.1:8b",
+   what:"Downloads the open-weight model Ollama will serve. One time, about 4.7 GB. On an 8 GB Mac, use <code>llama3.2:3b</code> instead and set it in <code>.env</code>.",
+   disk:"Model files in Ollama’s own folder, not in your repository.", verify:"<code>ollama list</code> shows the model.", done:true},
+  {t:"One real triage", cmd:"eda triage samples/oom_kill.log --tier local --privacy \\\n    --platform qemuarm64 --symptom \"telemetry dies a minute after boot\"",
+   what:"The same pipeline, but a real model answers. <code>--privacy</code> bars the cloud, so you know it was local. The One run page walks through exactly this command.",
+   disk:"A report in <code>runs/</code>; a provisional entry in <code>runs/memory.json</code>.", verify:"<code>tier=local model=llama3.1:8b</code>, real token counts, and a green fidelity line with v2.", done:true},
+  {t:"A batch of runs", cmd:"python eval/run_eval.py --tiers local --repeats 3 --prompt v2",
+   what:"Runs every scenario three times and averages the results. This is how you get numbers for the report rather than impressions from one run.",
+   disk:"<code>eval/results/results_&lt;time&gt;.csv</code> and per-run reports.", verify:"A summary with <code>n: 30</code>.", done:true},
+  {t:"Apply a patch from the design chat", cmd:"git apply ~/Downloads/<name>.patch\nmake test\ngit add -A && git commit -m \"iteration N: …\"\ngit push",
+   what:"Each iteration arrives as a patch: a text file listing exactly which lines change. <code>git apply</code> makes the changes, the tests confirm nothing broke, the commit records it, the push publishes it.",
+   disk:"Changed and new files, as listed by <code>git status</code>.", verify:"<code>make test</code> passes and <code>git log</code> shows the new commit.",
+   gotcha:"If <code>git apply</code> refuses, run <code>git apply --check</code> to see which file differs, and paste the message into the chat."},
+  {t:"After a reboot", cmd:"cd /Users/mohitpalsingh/Documents/embedded-debug-agent\nsource .venv/bin/activate",
+   what:"Everything else survives a reboot: the environment, the libraries, the <code>eda</code> command, your <code>.env</code>, and Ollama, which starts by itself. Only the activation has to be repeated.",
+   disk:"Nothing.", verify:"<code>(.venv)</code> in your prompt."},
+];
+
+const MODS = [
+  {id:"cli", p:"agent/cli.py", kind:"entry", g:"Entry"},
+  {id:"config", p:"agent/config.py", kind:"orch", g:"Assembly"},
+  {id:"orch", p:"agent/orchestrator.py", kind:"orch", g:"Assembly"},
+  {id:"intake", p:"agent/intake.py", kind:"det", g:"No AI"},
+  {id:"logs", p:"agent/observe/logs.py", kind:"det", g:"No AI"},
+  {id:"rules", p:"agent/observe/rules.py", kind:"det", g:"No AI"},
+  {id:"memory", p:"agent/memory.py", kind:"det", g:"No AI"},
+  {id:"decision", p:"agent/decision.py", kind:"det", g:"No AI"},
+  {id:"evidence", p:"agent/observe/evidence.py", kind:"det", g:"No AI"},
+  {id:"triage", p:"agent/subagents/triage.py", kind:"orch", g:"Sub-agent"},
+  {id:"base", p:"agent/subagents/base.py", kind:"orch", g:"Sub-agent"},
+  {id:"prompt", p:"prompts/triage/v2.md", kind:"file", g:"Sub-agent"},
+  {id:"ollama", p:"agent/llm/ollama_client.py", kind:"llm", g:"Model"},
+  {id:"schemas", p:"agent/schemas.py", kind:"contract", g:"Contract"},
+  {id:"runs", p:"runs/triage_<time>.json", kind:"file", g:"Output"},
+];
+
+const PHASES = [
+  {n:"Start up", from:0}, {n:"Read the log, no AI", from:4}, {n:"Decide", from:10}, {n:"Ask the model", from:12}, {n:"Check and save", from:17},
+];
+
+const V2_REPLY = JSON.stringify({
+  fault_class: "oom", confidence: 0.95,
+  summary: "telemetryd grew until the kernel OOM killer killed it about 44 s after boot.",
+  evidence: [
+    {line_no: 21, text: OOM_LINES[20], why: "The OOM killer was invoked by telemetryd."},
+    {line_no: 42, text: OOM_LINES[41], why: "The kernel killed telemetryd for memory exhaustion."},
+    {line_no: 43, text: OOM_LINES[42], why: "systemd confirms the unit was killed by the OOM killer."},
+  ],
+  kernel_version: "6.6.30-yocto-standard", symptom_consistent: true, notes: null,
+}, null, 2);
+
+const FLOW = [
+  {mods:["cli"], fn:"agent/cli.py · triage()", t:"You type the command",
+   d:"The shell runs <code>.venv/bin/eda</code>, which imports <code>agent/cli.py</code> and calls Typer. Typer reads your flags and calls the <code>triage()</code> function with them as ordinary Python arguments.",
+   inp:"eda triage samples/oom_kill.log --tier local --privacy \\\n    --platform qemuarm64 --symptom \"telemetry dies a minute after boot\" --prompt v2",
+   out:"triage(log=Path(\"samples/oom_kill.log\"),\n       symptom=\"telemetry dies a minute after boot\",\n       suspect=None, image=None, good_image=None, build_tree=None,\n       platform=\"qemuarm64\", tier=\"local\",\n       offline=False, privacy=True, prompt=\"v2\")"},
+  {mods:["config"], fn:"agent/config.py · Settings()", t:"Load your settings",
+   d:"Importing <code>config.py</code> already ran <code>load_dotenv()</code>, so everything in your <code>.env</code> is in the environment. <code>Settings()</code> reads it. <code>--prompt v2</code> on the command line wins over <code>EDA_TRIAGE_PROMPT</code>.",
+   inp:".env  →  EDA_LOCAL_MODEL=llama3.1:8b, EDA_TRIAGE_PROMPT=v2, ANTHROPIC_API_KEY=…",
+   out:"Settings(cloud_model=\"claude-sonnet-5-5\",\n         local_model=\"llama3.1:8b\",\n         triage_prompt=\"v2\",\n         capability_map=\".../config/capability_map.yaml\",\n         memory_path=\".../runs/memory.json\",\n         runs_dir=\".../runs\")"},
+  {mods:["intake","schemas"], fn:"agent/intake.py · build_context()", t:"Package what you told it",
+   d:"Your flags become one <code>SessionContext</code>. <code>--privacy</code> becomes <code>privacy_restricted: true</code>, which will bar the cloud tier for the whole session. Pydantic checks every field as the object is created.",
+   inp:"build_context(symptom=\"telemetry dies a minute after boot\",\n              platform=\"qemuarm64\", offline=False, privacy=True)",
+   outLabel:"SessionContext (real output)", out:"__CTX__"},
+  {mods:["cli","decision","config","memory","orch","triage"], fn:"agent/cli.py · _orchestrator()", t:"Wire the pieces together",
+   d:"Four objects are built and handed to the orchestrator. Because you said <code>--tier local</code>, every sub-agent in the capability map is forced to local. The orchestrator builds a <code>TriageAgent</code> set to prompt v2.",
+   out:"decision = DecisionModel.from_yaml(\"config/capability_map.yaml\", ctx.policy)\ndecision.map = {sub_agent: \"local\" for every sub-agent}   # --tier local\nfactory  = make_llm_factory(settings)                    # real clients, not the mock\nmemory   = CaseMemory(\"runs/memory.json\")\norch     = Orchestrator(factory, decision, memory, triage_prompt=\"v2\")\n#          └── builds TriageAgent(prompt_version=\"v2\")\nreport   = orch.run_triage(load_log(\"samples/oom_kill.log\"), ctx)"},
+  {mods:["logs","orch"], fn:"agent/observe/logs.py · load_log()", t:"Read the log",
+   d:"From here on we are inside <code>Orchestrator.run_triage</code>. First, the file becomes a list of strings, one per line. Line numbers in everything that follows are 1-based, the way you read a file.",
+   inp:"load_log(\"samples/oom_kill.log\")", out:"__FIRSTLINES__"},
+  {mods:["logs","orch"], fn:"agent/observe/logs.py · parse_kernel_banner()", t:"Find the kernel version",
+   d:"The first line matching <code>Linux version (\\S+)</code> gives the version the board actually booted. This is later compared with the image you claim is flashed.",
+   inp:"L0007: [    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) …", out:"\"6.6.30-yocto-standard\""},
+  {mods:["logs","orch"], fn:"agent/observe/logs.py · extract_evidence()", t:"Pick out the evidence",
+   d:"Every line is tested against the pattern table in priority order and tagged with the first match. Four of the 46 lines match, all tagged <code>oom</code>. No AI has been involved yet.",
+   out:"[Evidence(line_no=21, tag=\"oom\", text=\"[   44.118205] telemetryd invoked oom-killer: …\"),\n Evidence(line_no=41, tag=\"oom\", text=\"[   44.120300] oom-kill:constraint=CONSTRAINT_NONE,…\"),\n Evidence(line_no=42, tag=\"oom\", text=\"[   44.120401] Out of memory: Killed process 812 (telemetryd) …\"),\n Evidence(line_no=45, tag=\"oom\", text=\"[   44.190302] systemd[1]: telemetryd.service: Failed with result 'oom-kill'.\")]"},
+  {mods:["logs","orch"], fn:"agent/observe/logs.py · features()", t:"Measure the log",
+   d:"Numbers the decision model can use before spending anything on a model call. The orchestrator then adds five more: whether memory matched, whether that match is trusted, the regex verdict, and whether you gave a symptom or a build tree.",
+   outLabel:"features() (real output)", out:"__FEATURES__"},
+  {mods:["rules","orch"], fn:"agent/observe/rules.py · classify()", t:"Get the regex verdict",
+   d:"The highest-priority tag present wins. This answer has two jobs: it goes into the message as a labeled hint, and it is the baseline the model is scored against. A model that cannot beat twelve regular expressions is not earning its 17 seconds.",
+   inp:"tags present: {\"oom\"}", out:"FaultClass.OOM"},
+  {mods:["logs","orch"], fn:"agent/observe/logs.py · signature()", t:"Fingerprint the failure",
+   d:"The first evidence line with every number and address blanked out, hashed. The same failure with a different PID or timestamp produces the same fingerprint, which is how memory recognizes a repeat.",
+   inp:"__SIGIN__", out:"\"aa9e8c5797089405\""},
+  {mods:["memory","orch"], fn:"agent/memory.py · CaseMemory.lookup()", t:"Ask memory first",
+   d:"Same fingerprint and same platform. On the first ever run there is nothing. On later runs it finds the entry the previous run stored, but that entry is provisional, so the model is still called. Only an entry a human has promoted could answer on its own.",
+   inp:"lookup(\"aa9e8c5797089405\", \"qemuarm64\")", out:"None                  # first run\n# later runs: MemoryEntry(trusted=False, …) → model still needed"},
+  {mods:["decision","orch"], fn:"agent/decision.py · DecisionModel.route()", t:"Decide who answers",
+   d:"Walking the rules: no trusted memory hit; no forced tier; the map says local (you forced it); the local model has not failed. Even if the map had said cloud, <code>--privacy</code> would have pushed it back to local. The decision and the features it saw are appended to the decision log.",
+   inp:"route(\"triage\", features)", out:"Tier.LOCAL"},
+  {mods:["logs","orch"], fn:"agent/observe/logs.py · excerpt()", t:"Cut the log down",
+   d:"The model does not get the whole log. It gets the evidence lines with three lines of context each, the stack-trace and memory-info lines, and the banner, each labeled <code>L0021:</code>, with <code>...</code> for skipped stretches. 21 of 46 lines here; on a real 5,000-line boot log this is the difference between affordable and not.",
+   outLabel:"What the model reads (real output)", out:"__EXCERPT__"},
+  {mods:["triage","orch"], fn:"agent/subagents/triage.py · build_payload()", t:"Write the message",
+   d:"A session-context block on top, the excerpt below. Notice the labels: the symptom is “a prior, not ground truth”, the regex verdict is “a hint”. That wording is how the design rule “user context is a prior” reaches the model.",
+   outLabel:"The user message (real output)", out:"__PAYLOAD__"},
+  {mods:["base","prompt"], fn:"agent/subagents/base.py · system_prompt()", t:"Load the instructions",
+   d:"The system prompt is a file, not a string in the code: <code>prompts/triage/v2.md</code>. That is what makes prompt versions comparable and the revision history gradeable. This is the section v2 added after your v1 run cited line 2021 for line 21:",
+   out:"## How to cite evidence (read this twice)\nEvery line in the excerpt starts with a label like `L0021:`. The number after `L`,\nwith leading zeros removed, is the line number. Worked example:\n\n    excerpt line:  L0042: [   44.120401] Out of memory: Killed process 812 ...\n    your JSON:     {\"line_no\": 42, \"text\": \"[   44.120401] Out of memory: ...\", ...}\n\n- `line_no` is 42, not 0042, not 2042, not 442.\n- `text` is the whole line, copied character for character. Never write `...`."},
+  {mods:["base","ollama"], fn:"agent/llm/ollama_client.py · complete()", t:"Call the model",
+   d:"<code>SubAgent.run</code> asks the factory for the local client and sends the system prompt plus the message to Ollama, at temperature 0 with JSON-only output. This is the only slow step: your v2 batch averaged 17.8 seconds and about 2,040 tokens per call on the MacBook Air.",
+   inp:"OllamaClient(\"llama3.1:8b\").complete(system=v2.md, user=payload)",
+   outLabel:"A reply that passes every check (the kind v2 produced)", out:"__V2REPLY__"},
+  {mods:["base","schemas"], fn:"agent/subagents/base.py · extract_json() + model_validate()", t:"Check the reply’s shape",
+   d:"Pull the JSON out of the reply and validate it against <code>TriageResult</code>: a known fault class, confidence between 0 and 1, one to ten evidence lines. It passed on the first attempt, so no retry and no escalation. If it had failed, the next attempt would carry the error message; the Try it page lets you step through that.",
+   out:"TriageResult(fault_class=\"oom\", confidence=0.95, evidence=[3 lines], …)\n\nCallRecord(subagent=\"triage\", tier=\"local\", model=\"llama3.1:8b\",\n           attempts=1, escalated=False,\n           latency_ms≈17838, tokens≈2037)      # your v2 batch means"},
+  {mods:["memory","orch"], fn:"agent/memory.py · CaseMemory.add()", t:"Remember it, provisionally",
+   d:"A memory entry is stored with how it was established (<code>inferred-from-logs</code>) and <code>trusted: false</code>. It stays provisional until you promote it with <code>eda memory promote</code>.",
+   out:"MemoryEntry(signature=\"aa9e8c5797089405\", fault_class=\"oom\",\n            root_cause=\"telemetryd grew until the kernel OOM killer killed it…\",\n            provenance=\"inferred-from-logs\", confidence=0.95,\n            platform=\"qemuarm64\",\n            stated_symptom=\"telemetry dies a minute after boot\",\n            trusted=False)"},
+  {mods:["evidence","orch"], fn:"agent/observe/evidence.py · check_evidence()", t:"Check the receipts",
+   d:"Every cited line is checked against the real log. This step exists because of your own v1 run: the class was right, but the citations pointed at lines that do not exist.",
+   out:"prompt v2 reply   →  3/3 ok                                fidelity 1.00\n\nyour real v1 reply →  L2021  wrong_line_no  (text actually at L0021)\n                      L2042  wrong_line_no  (text actually at L0042)\n                      L2043  wrong_line_no  (text actually at L0043)\n                                                            fidelity 0.00"},
+  {mods:["intake","orch"], fn:"agent/intake.py · check_image_identity()", t:"Check the image claim",
+   d:"You did not pass <code>--image</code>, so there is nothing to check. Had you claimed <code>6.6.52-yocto-standard-image2</code>, the banner from step 6 would not match, and the report would carry a warning to check the A/B slot before believing any diagnosis.",
+   out:"None\n\n# with --image 6.6.52-yocto-standard-image2:\n\"MISMATCH: user says image '6.6.52-yocto-standard-image2' is flashed, but the board\n booted kernel '6.6.30-yocto-standard'. Check the A/B slot and whether the flash\n completed before trusting any other hypothesis.\""},
+  {mods:["orch","runs"], fn:"agent/orchestrator.py · _save()", t:"Save the report",
+   d:"Everything from this run goes into one JSON file. The eval harness reads exactly these fields when it builds its CSV, so a single run and a batch speak the same language.",
+   out:"runs/triage_20261025T003935123456Z.json\n{\n  \"source\", \"prompt_version\": \"v2\", \"context\", \"kernel_banner\",\n  \"image_identity_note\", \"features\", \"baseline_rule_class\": \"oom\",\n  \"triage\", \"call\", \"evidence_check\", \"agrees_with_baseline\": true,\n  \"decision_log\", \"saved_to\"\n}"},
+  {mods:["cli"], fn:"agent/cli.py · _render()", t:"Show you the result",
+   d:"Back in the CLI, Rich draws the panel and tables you see in the terminal. Every number on screen came from one of the previous steps.",
+   out:"╭─ Triage ─────────────────────────────────────────────────────────╮\n│ oom  confidence 0.95  tier=local model=llama3.1:8b attempts=1 …  │\n╰──────────────────────────────────────────────────────────────────╯\ntelemetryd grew until the kernel OOM killer killed it …\n  L0021  [   44.118205] telemetryd invoked oom-killer: …\n  L0042  [   44.120401] Out of memory: Killed process 812 …\n  L0043  [   44.188902] systemd[1]: telemetryd.service: A process …\nbaseline (rules): oom  agrees=True   prompt=v2\nevidence fidelity: 3/3 cited lines are real and verbatim (1.00)\nsaved runs/triage_….json"},
+];
+
+const RUNS = [
+  {name:"First local batch", cmd:"--tiers local --repeats 1", prompt:"v1", n:10, acc:1.0, base:1.0, mis:1.0, gap:0.0, lat:14282.5, tok:1773.4, fid:null},
+  {name:"Prompt v1", cmd:"--tiers local --repeats 3 --prompt v1", prompt:"v1", n:30, acc:1.0, base:1.0, mis:1.0, gap:0.0, lat:15057.6, tok:1773.4, fid:0.26},
+  {name:"Prompt v2", cmd:"--tiers local --repeats 3 --prompt v2", prompt:"v2", n:30, acc:1.0, base:1.0, mis:1.0, gap:0.0, lat:17838.5, tok:2036.9, fid:1.0},
+];
+
+const SCENARIOS = [
+  {id:"oom_telemetryd", log:"oom_kill.log", label:"oom", mis:"I think the USB modem driver is crashing the board", img:""},
+  {id:"panic_dwc3_probe", log:"panic_early.log", label:"panic", mis:"probably ran out of memory, we added a big service last week", img:""},
+  {id:"failed_unit_modem_config", log:"failed_unit.log", label:"failed_unit", mis:"", img:""},
+  {id:"crash_loop_gnssd", log:"crash_loop.log", label:"crash_loop", mis:"the kernel must be panicking", img:""},
+  {id:"no_boot_wrong_root", log:"no_boot.log", label:"no_boot", mis:"", img:""},
+  {id:"hang_mmc", log:"hang.log", label:"hang", mis:"", img:""},
+  {id:"image_mismatch_oom", log:"oom_kill.log", label:"oom", mis:"", img:"6.6.52-yocto-standard-image2"},
+];
+
+const GLOSSARY = [
+  ["Anchoring gap", "Accuracy with an honest symptom minus accuracy with a misleading one. Zero means the agent read the board instead of agreeing with you.", "results"],
+  ["Baseline", "The regex classifier in <code>observe/rules.py</code>. The model has to beat it to justify its cost.", "file-agent~observe~rules.py"],
+  ["CallRecord", "The receipt for one model call: tier, model, latency, tokens, attempts, escalation. The raw material for cost analysis.", "file-agent~schemas.py"],
+  ["Capability map", "<code>config/capability_map.yaml</code>: which tier each sub-agent uses by default. Version 1 of the decision model.", "tryit"],
+  ["Case memory", "Remembered cases in <code>runs/memory.json</code>, keyed by signature and platform.", "file-agent~memory.py"],
+  ["Decision model", "Chooses compute for each call: none, local, cloud or human. Never chooses actions.", "tryit"],
+  ["Editable install", "<code>pip install -e .</code>: the project is installed by reference, so code edits take effect without reinstalling. It creates the <code>eda</code> command.", "setup"],
+  ["Escalation", "Retrying a call on the cloud tier after the local model returned invalid output twice.", "tryit"],
+  ["Evidence fidelity", "The share of cited lines that exist and contain the quoted text. Your v1 prompt scored 0.26, v2 scored 1.0.", "results"],
+  ["Excerpt", "The cut-down, line-numbered part of the log the model actually reads.", "step-13"],
+  ["Gate", "<code>gate.py</code>: decides whether an action may touch the board, by risk tier. Built, not yet wired.", "tryit"],
+  ["Mock client", "A fake model that applies the regex rules. Lets tests and demos run with no key or server.", "file-agent~llm~mock_client.py"],
+  ["Ollama", "The program on your Mac that serves open-weight models such as llama3.1:8b. The local tier.", "file-agent~llm~ollama_client.py"],
+  ["Orchestrator", "Plain Python that runs the steps in order. No AI of its own.", "run"],
+  ["Payload", "The user message sent to the model: session context plus excerpt.", "step-14"],
+  ["Policy flags", "Hard rules for a session: online, privacy, cloud budget. <code>--offline</code> and <code>--privacy</code> set them.", "tryit"],
+  ["Prior", "Something the user believes before the evidence is read: a symptom, a suspected cause, a claimed image. Useful, and allowed to be wrong.", "step-14"],
+  ["Prompt version", "A frozen system-prompt file such as <code>prompts/triage/v2.md</code>. Changes become a new version with a changelog entry.", "file-agent~subagents~base.py"],
+  ["Provenance", "How a memory entry was established: inferred from logs, confirmed by a test, or confirmed by bisection.", "file-agent~schemas.py"],
+  ["Provisional / trusted", "Every memory entry starts provisional. A human promotes it to trusted; only trusted entries can answer without a model.", "file-agent~memory.py"],
+  ["Pydantic", "The library that validates data shapes. It is how a model reply is accepted or rejected.", "file-agent~schemas.py"],
+  ["Risk tier (T0–T3)", "How risky an action on the board is: observe, read-only probe, controlled fault test, candidate fix.", "tryit"],
+  ["Schema", "The required shape of some data, defined in <code>schemas.py</code>.", "file-agent~schemas.py"],
+  ["Signature", "A fingerprint of a failure: first evidence line, numbers blanked, hashed.", "step-10"],
+  ["Sub-agent", "One narrow job with one prompt and one output schema. Triage is the first; five more are planned.", "file-agent~subagents~base.py"],
+  ["Tier", "Which compute answers a call: none, local, cloud, human. Different from risk tier.", "file-agent~schemas.py"],
+  ["Virtual environment", "<code>.venv/</code>: a private Python with this project’s libraries, separate from the system Python. Activate it per terminal.", "setup"],
+];
+
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const enc = (p) => p.replace(/\//g, "~");
+const dec = (t) => t.replace(/~/g, "/");
+const fileLink = (p, label) => FILES.some(f => f.path === p) ? `<a href="#file-${enc(p)}" class="mono">${esc(label || p)}</a>` : `<span class="mono">${esc(label || p)}</span>`;
+const KIND_COLOR = { entry: "var(--entry)", orch: "var(--trace)", det: "var(--det)", llm: "var(--local)", contract: "var(--muted)", file: "var(--muted)", stub: "var(--det)", asm: "var(--trace)", agent: "var(--trace)", test: "var(--human)" };
+const BADGE = { class: ["b-class", "class"], fn: ["b-fn", "function"], method: ["b-method", "method"], const: ["b-const", "constant"], test: ["b-test", "test"] };
+
+const TABS = [["start", "Start"], ["setup", "Setup"], ["run", "One run"], ["files", "Files"], ["functions", "Functions"], ["tryit", "Try it"], ["results", "Results"], ["glossary", "Glossary"]];
+let state = { view: "start", step: 0, file: null };
+let pendingOpen = null;
+
+function parseHash() {
+  const t = decodeURIComponent(location.hash.slice(1));
+  if (t.startsWith("file-")) return { view: "files", file: dec(t.slice(5)) };
+  if (t.startsWith("step-")) { const n = parseInt(t.slice(5), 10); return { view: "run", step: Math.min(Math.max((isNaN(n) ? 1 : n) - 1, 0), FLOW.length - 1) }; }
+  if (VIEWS[t]) return { view: t };
+  return { view: "start" };
+}
+
+/* ---------- Start ---------- */
+function vStart() {
+  const seg = (step, title, sub, color) => `<a href="#step-${step}"><i style="background:${color}"></i><b>${title}</b><span>${sub}</span></a>`;
+  return `
+  <h1>How the debug agent works, one piece at a time</h1>
+  <p class="lede">Your repository has 23 Python files, two prompt versions and a handful of config files. These pages show what each piece does, in the order things actually happen, using the real values from your own runs.</p>
+  <div class="pipe" aria-label="The pipeline of one run">
+    ${seg(1, "You run eda", "flags become a session", "var(--entry)")}
+    ${seg(5, "Read the log", "regex only, no AI", "var(--det)")}
+    ${seg(11, "Ask memory", "seen this before?", "var(--det)")}
+    ${seg(12, "Pick a tier", "none, local, cloud, human", "var(--trace)")}
+    ${seg(16, "Ask the model", "Ollama on your Mac", "var(--local)")}
+    ${seg(19, "Check and save", "receipts, report, memory", "var(--det)")}
+  </div>
+  <div class="prose"><p>Every segment above opens the matching step of the <a href="#run">One run</a> walkthrough. Grey means plain Python with no AI; teal is the only place a model is called.</p></div>
+
+  <h2>Three ways to run it, and when to use which</h2>
+  <div class="tbl"><table>
+    <tr><th>Command</th><th>What it is</th><th>Use it when</th></tr>
+    <tr><td><code>eda triage &lt;log&gt; …</code></td><td>The installed command. Identical to <code>python -m agent.cli triage …</code>; it lives in <code>.venv/bin/eda</code> and runs <code>agent/cli.py</code>.</td><td>You want to look at <b>one</b> log closely, try a flag, or debug a board.</td></tr>
+    <tr><td><code>python eval/run_eval.py …</code></td><td>The batch harness. Runs every scenario in <code>eval/scenarios.yaml</code>, per tier and repeat, and averages.</td><td>You want <b>numbers</b>: comparing prompts, models or tiers for the report.</td></tr>
+    <tr><td><code>make demo</code>, <code>make eval</code>, …</td><td>Shortcuts in the <code>Makefile</code> that run one of the two above with preset arguments.</td><td>You do not want to remember the arguments.</td></tr>
+    <tr><td><code>make test</code></td><td>Runs <code>pytest</code>: 35 automatic checks against the mock model.</td><td>After every change, before every commit.</td></tr>
+  </table></div>
+
+  <h2>Where to go next</h2>
+  <ul class="routes">
+    <li><a href="#setup">Setup</a><p>Every command from an empty folder to a batch of results, what each one creates, and how to check it worked.</p></li>
+    <li><a href="#run">One run</a><p>Follow one <code>eda triage</code> through 22 steps, with the real data at each step.</p></li>
+    <li><a href="#files">Files</a><p>Every file: what it is for, what it imports, who uses it, and each class and function in plain words.</p></li>
+    <li><a href="#functions">Functions</a><p>Searchable list of every function, method, class and test.</p></li>
+    <li><a href="#tryit">Try it</a><p>Flip the switches yourself: tier routing, retry and escalation, the risk gate, the citation check.</p></li>
+    <li><a href="#results">Results</a><p>Your three batches, what the numbers mean, and how a batch is built.</p></li>
+    <li><a href="#glossary">Glossary</a><p>Every term used here, with a link to where it lives.</p></li>
+  </ul>
+
+  <h2>Where the project stands</h2>
+  <div class="prose">
+    <p><b>Phase 1 is done:</b> triage from a captured log, with local and cloud tiers, a decision model, case memory and an evaluation harness. Nothing touches a board yet.</p>
+    <p><b>Iteration 2 is done:</b> your first real run showed the model citing line 2021 for line 21. A citation check now measures that, and prompt v2 fixed it: evidence fidelity went from 0.26 to 1.0 for 15% more tokens and 18% more latency. See <a href="#results">Results</a>.</p>
+    <p><b>Not built yet:</b> the Hypothesis, Probe, Verify, Regression and Skeptic sub-agents; the serial, ADB and SSH transports; using the build tree. Their places are already marked in the code.</p>
+  </div>`;
+}
+
+/* ---------- Setup ---------- */
+function vSetup() {
+  const steps = SETUP.map(s => `
+    <li><div></div><div>
+      <h3>${s.t} ${s.done ? '<span class="chip">you have done this</span>' : ""}</h3>
+      <pre><code>${esc(s.cmd)}</code></pre>
+      <dl class="kv"><dt>What happens</dt><dd>${s.what}</dd><dt>Creates</dt><dd>${s.disk}</dd><dt>Check</dt><dd>${s.verify}</dd></dl>
+      ${s.gotcha ? `<div class="note">${s.gotcha}</div>` : ""}
+    </div></li>`).join("");
+  const tracked = OTHER_FILES.map(f => `<tr><td><span class="badge b-tracked">in git</span></td><td class="mono small">${esc(f.p)}</td><td>${f.what}</td></tr>`).join("");
+  const gen = GENERATED.map(f => `<tr><td><span class="badge ${f.badge === "secret" ? "b-secret" : "b-generated"}">${f.badge === "secret" ? "secret" : "not in git"}</span></td><td class="mono small">${esc(f.p)}</td><td>${esc(f.what)}</td></tr>`).join("");
+  return `
+  <h1>Setting up and running, in order</h1>
+  <p class="lede">Thirteen steps from an empty folder to a batch of results. Steps you have already done are marked. After a reboot you only need the last one.</p>
+  <ol class="steps">${steps}</ol>
+  <h2>What is on disk</h2>
+  <div class="prose"><p>Python source files are listed on the <a href="#files">Files</a> page. Here is everything else: the files git tracks, and the files that are created on your machine and deliberately kept out of git.</p></div>
+  <div class="tbl"><table><tr><th></th><th>Path</th><th>What it is</th></tr>${tracked}${gen}</table></div>`;
+}
+
+/* ---------- One run ---------- */
+function fill(s) {
+  return s.replace("__CTX__", CTX_JSON).replace("__FEATURES__", FEATURES_JSON).replace("__EXCERPT__", EXCERPT).replace("__PAYLOAD__", PAYLOAD)
+    .replace("__V2REPLY__", V2_REPLY).replace("__SIGIN__", "first evidence line, numbers blanked:\n" + SIG_NORM)
+    .replace("__FIRSTLINES__", `46 lines\n[0] ${OOM_LINES[0]}\n[1] ${OOM_LINES[1]}\n[2] ${OOM_LINES[2]}\n…`);
+}
+function vRun() {
+  const i = state.step, s = FLOW[i];
+  const seen = new Set(FLOW.slice(0, i).flatMap(x => x.mods));
+  let lastG = "";
+  const map = MODS.map(m => {
+    const head = m.g !== lastG ? `<div class="lyr">${m.g}</div>` : ""; lastG = m.g;
+    const cls = s.mods.includes(m.id) ? "active" : (seen.has(m.id) ? "seen" : "");
+    return `${head}<div class="mod ${cls}" style="--kind:${KIND_COLOR[m.kind]}">${esc(m.p)}</div>`;
+  }).join("");
+  const phIdx = PHASES.reduce((a, p, k) => (i >= p.from ? k : a), 0);
+  const phases = PHASES.map((p, k) => `<button data-step="${p.from}" class="${k === phIdx ? "on" : (k < phIdx ? "done" : "")}"><i></i>${p.n}</button>`).join("");
+  const dots = FLOW.map((_, k) => `<button data-step="${k}" class="${k === i ? "on" : (k < i ? "done" : "")}" aria-label="Step ${k + 1}"></button>`).join("");
+  return `
+  <h1>One run, step by step</h1>
+  <p class="lede">The command from your setup, followed through every function it touches, using the real values from <code>samples/oom_kill.log</code>. Use the buttons or the arrow keys.</p>
+  <div class="flow">
+    <aside class="modmap" aria-label="Files involved">${map}
+      <div class="legend">
+        <span style="--k:var(--entry)">entry</span><span style="--k:var(--trace)">orchestration</span><span style="--k:var(--det)">no AI</span><span style="--k:var(--local)">calls the model</span><span style="--k:var(--muted)">file or contract</span>
+      </div>
+    </aside>
+    <section class="stepcard" aria-live="polite">
+      <div class="phases">${phases}</div>
+      <div class="stephead"><span>Step ${i + 1} of ${FLOW.length}</span><span class="chip mono">${esc(s.fn.split(" · ")[1])}</span><span class="mono small">in ${esc(s.fn.split(" · ")[0])}</span></div>
+      <h2>${s.t}</h2>
+      <div class="prose"><p>${s.d}</p></div>
+      <div class="io">
+        ${s.inp ? `<h4>Input</h4><pre><code>${esc(fill(s.inp))}</code></pre>` : ""}
+        <h4>${s.outLabel || "Output"}</h4><pre><code>${esc(fill(s.out))}</code></pre>
+      </div>
+      <div class="stepnav">
+        <button class="btn" id="prev" ${i === 0 ? "disabled" : ""}>Previous</button>
+        <button class="btn primary" id="next" ${i === FLOW.length - 1 ? "disabled" : ""}>Next step</button>
+        <div class="dots">${dots}</div>
+      </div>
+      <p class="small muted" style="margin-top:14px">Want the code? ${[...new Set(s.mods)].map(id => MODS.find(m => m.id === id)).filter(m => FILES.some(f => f.path === m.p)).map(m => fileLink(m.p)).join(", ") || "This step reads a file, not code."}</p>
+    </section>
+  </div>`;
+}
+function goStep(k) { location.hash = "step-" + (Math.min(Math.max(k, 0), FLOW.length - 1) + 1); }
+function mountRun() {
+  document.getElementById("prev")?.addEventListener("click", () => goStep(state.step - 1));
+  document.getElementById("next")?.addEventListener("click", () => goStep(state.step + 1));
+  document.querySelectorAll(".dots button, .phases button").forEach(b => b.addEventListener("click", () => goStep(+b.dataset.step)));
+}
+
+/* ---------- Files ---------- */
+const GROUPS = [["agent/", p => /^agent\/[^/]+\.py$/.test(p)], ["agent/observe/", p => p.startsWith("agent/observe/")], ["agent/llm/", p => p.startsWith("agent/llm/")],
+  ["agent/subagents/", p => p.startsWith("agent/subagents/")], ["agent/transports/", p => p.startsWith("agent/transports/")], ["eval/", p => p.startsWith("eval/")], ["tests/", p => p.startsWith("tests/")]];
+function fileList(q) {
+  const ql = (q || "").toLowerCase();
+  const match = f => !ql || f.path.toLowerCase().includes(ql) || f.items.some(it => it.n.toLowerCase().includes(ql));
+  return GROUPS.map(([g, fn]) => {
+    const fs = FILES.filter(f => fn(f.path) && match(f));
+    if (!fs.length) return "";
+    return `<h4>${g}</h4>` + fs.map(f => `<a href="#file-${enc(f.path)}" aria-current="${state.file === f.path}">${esc(f.path.replace(g, ""))}</a>`).join("");
+  }).join("") + `<h4>Not Python</h4><a href="#file-other" aria-current="${state.file === "other"}">prompts, config, data, docs…</a>`;
+}
+function vFiles() {
+  let detail;
+  const f = FILES.find(x => x.path === state.file);
+  if (state.file === "other") {
+    let lastG = "";
+    detail = `<div class="filehead"><h1 style="font-family:inherit">Files that are not Python</h1></div>
+      <p class="lede">What each one is, what reads it, and when you would edit it.</p>
+      <div class="tbl"><table><tr><th>File</th><th>What it is</th><th>Read by</th><th>Edit when</th></tr>${OTHER_FILES.map(o => {
+        const head = o.g !== lastG ? `<tr><th colspan="4">${o.g}</th></tr>` : ""; lastG = o.g;
+        return `${head}<tr><td class="mono small">${esc(o.p)}</td><td>${o.what}</td><td>${esc(o.reads)}</td><td>${o.edit}</td></tr>`; }).join("")}</table></div>
+      <h2>Created on your machine, never committed</h2>
+      <div class="tbl"><table><tr><th>Path</th><th>What it is</th></tr>${GENERATED.map(g => `<tr><td class="mono small">${esc(g.p)}</td><td>${esc(g.what)}</td></tr>`).join("")}</table></div>`;
+  } else if (f) {
+    const items = f.items.map(it => `
+      <details class="item" data-n="${esc(it.n)}">
+        <summary><span class="badge ${BADGE[it.k][0]}">${BADGE[it.k][1]}</span><span class="nm">${esc(it.n)}</span><span class="sig">${esc(it.s)}</span></summary>
+        <div class="body"><p>${it.d}</p>${it.py ? `<div class="py">${it.py}</div>` : ""}<p class="small muted"><b style="font-weight:500">Used by:</b> ${it.by}</p></div>
+      </details>`).join("");
+    detail = `<div class="filehead"><h1>${esc(f.path)}</h1></div>
+      <div class="meta"><span class="chip">${LAYERS[f.layer]}</span>${f.added ? `<span class="chip">added in ${f.added}</span>` : ""}${f.unwired ? '<span class="chip">built, not yet called</span>' : ""}${f.kind === "stub" ? '<span class="chip">mostly placeholders</span>' : ""}</div>
+      <div class="prose"><p>${f.role}</p></div>
+      ${f.py ? `<div class="py prose">${f.py}</div>` : ""}
+      <p class="links"><b>Imports</b>${f.imports.length ? f.imports.map(p => fileLink(p, p.split("/").pop())).join(", ") : "nothing from this project"}</p>
+      <p class="links"><b>Used by</b>${f.usedBy.length ? f.usedBy.map(p => fileLink(p, p.split("/").pop())).join(", ") : "nothing yet"}</p>
+      <h2 style="margin-top:1.4em">Inside this file</h2>
+      <p class="small muted">${f.items.length} item${f.items.length === 1 ? "" : "s"}. Open one to read what it does.</p>
+      ${items}
+      <p style="margin-top:14px"><button class="btn" id="openall">Open all</button></p>`;
+  } else {
+    detail = `<h1>Every file, by layer</h1><p class="lede">Each layer only uses the layers above it in this list, so reading top to bottom never refers to something you have not seen. Pick any file for its classes and functions.</p>
+      ${[0, 1, 2, 3, 4, 5, 9].map(l => `<h3>${LAYERS[l]}</h3><div class="tbl"><table>${FILES.filter(x => x.layer === l).map(x => `<tr><td style="width:36%">${fileLink(x.path)}</td><td>${x.role.split(". ")[0].replace(/<[^>]+>/g, "")}.</td></tr>`).join("")}</table></div>`).join("")}`;
+  }
+  return `<div class="split"><nav class="filelist" aria-label="Files"><input type="search" id="fq" placeholder="Filter files or names" value="${esc(state.fq || "")}" aria-label="Filter files"><div id="fl">${fileList(state.fq)}</div><p class="small" style="margin-top:12px"><a href="#files">Overview by layer</a></p></nav><section>${detail}</section></div>`;
+}
+function mountFiles() {
+  const q = document.getElementById("fq");
+  q?.addEventListener("input", () => { state.fq = q.value; document.getElementById("fl").innerHTML = fileList(q.value); });
+  document.getElementById("openall")?.addEventListener("click", (e) => {
+    const all = document.querySelectorAll("details.item"); const open = [...all].some(d => !d.open);
+    all.forEach(d => (d.open = open)); e.target.textContent = open ? "Close all" : "Open all";
+  });
+  if (pendingOpen) {
+    const d = [...document.querySelectorAll("details.item")].find(x => x.dataset.n === pendingOpen);
+    if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: "center" }), 30); }
+    pendingOpen = null;
+  }
+}
+
+/* ---------- Functions ---------- */
+function allItems() { return FILES.flatMap(f => f.items.map(it => ({ ...it, file: f.path }))); }
+function fnRows(q, kind) {
+  const ql = (q || "").toLowerCase();
+  const rows = allItems().filter(it => (kind === "all" || it.k === kind) && (!ql || it.n.toLowerCase().includes(ql) || it.file.toLowerCase().includes(ql) || it.d.toLowerCase().includes(ql)));
+  if (!rows.length) return `<p class="muted" style="padding:12px 4px">Nothing matches. Try part of a name, such as <code>route</code> or <code>memory</code>.</p>`;
+  return rows.map(it => `<div class="fnrow"><div><span class="badge ${BADGE[it.k][0]}">${BADGE[it.k][1]}</span> <a href="#file-${enc(it.file)}" data-open="${esc(it.n)}" class="nm">${esc(it.n)}</a></div><div class="fl muted">${esc(it.file)}</div><div>${it.d.split(/(?<=\.)\s/)[0]}</div></div>`).join("");
+}
+function vFunctions() {
+  const counts = allItems().reduce((a, it) => ((a[it.k] = (a[it.k] || 0) + 1), a), {});
+  const kinds = [["all", `All (${allItems().length})`], ["class", `Classes (${counts.class})`], ["fn", `Functions (${counts.fn})`], ["method", `Methods (${counts.method})`], ["const", `Constants (${counts.const})`], ["test", `Tests (${counts.test})`]];
+  state.fk = state.fk || "all";
+  return `<h1>Every function, method and class</h1>
+    <p class="lede">Search by name, file or what it does. Click a name to open it in its file.</p>
+    <input type="search" class="searchbox" id="sq" placeholder="Search, e.g. route, excerpt, promote" value="${esc(state.sq || "")}" aria-label="Search functions">
+    <div class="filters">${kinds.map(([k, l]) => `<button data-k="${k}" aria-pressed="${state.fk === k}">${l}</button>`).join("")}</div>
+    <div id="fnl">${fnRows(state.sq, state.fk)}</div>`;
+}
+function mountFunctions() {
+  const q = document.getElementById("sq"), list = document.getElementById("fnl");
+  const re = () => { list.innerHTML = fnRows(state.sq, state.fk); };
+  q.addEventListener("input", () => { state.sq = q.value; re(); });
+  document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+    state.fk = b.dataset.k; document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b)); re();
+  }));
+  list.addEventListener("click", (e) => { const a = e.target.closest("a[data-open]"); if (a) pendingOpen = a.dataset.open; });
+}
+
+/* ---------- Try it ---------- */
+const DEFAULT_MAP = { triage: "local", hypothesis: "cloud", probe: "local", verify: "local", regression: "cloud", skeptic: "cloud" };
+const pill = (t) => `<span class="tierpill t-${t}">${t}</span>`;
+function vTry() {
+  return `<h1>Try the rules yourself</h1>
+  <p class="lede">Four pieces of the agent make decisions you can flip a switch on. Each simulator below follows the same rules as the Python, line for line, so what you see here is what the code does.</p>
+
+  <h2>Which tier answers a call?</h2>
+  <div class="prose"><p><code>DecisionModel.route()</code> in <a href="#file-agent~decision.py">decision.py</a>, with the <code>--tier</code> override from <a href="#file-agent~cli.py">cli.py</a>.</p></div>
+  <div class="sim" id="simA"><div class="ctl">
+    <label class="col"><span>Sub-agent asking</span><select id="a_sub">${Object.keys(DEFAULT_MAP).map(k => `<option>${k}</option>`).join("")}</select></label>
+    <label class="col"><span>--tier flag</span><select id="a_flag"><option value="auto">auto (use the capability map)</option><option>local</option><option>cloud</option><option value="mock">mock</option></select></label>
+    <label><input type="checkbox" id="a_priv"> --privacy (logs may not leave the bench)</label>
+    <label><input type="checkbox" id="a_off"> --offline</label>
+    <label><input type="checkbox" id="a_trust"> Memory has a trusted match</label>
+    <label><input type="checkbox" id="a_fail"> The local model already failed twice</label>
+    <label class="col"><span>Cloud calls already used this session: <b id="a_usedv">0</b> of 20</span><input type="range" id="a_used" min="0" max="20" value="0"></label>
+  </div><div class="out" id="a_out"></div></div>
+
+  <h2>What happens when the model’s reply is bad?</h2>
+  <div class="prose"><p>The retry and escalation loop in <code>SubAgent.run()</code>, <a href="#file-agent~subagents~base.py">subagents/base.py</a>. Set whether each attempt’s reply would pass validation.</p></div>
+  <div class="sim" id="simB"><div class="ctl">
+    <label class="col"><span>Tier chosen for the first attempt</span><select id="b_tier"><option>local</option><option>cloud</option></select></label>
+    <label><input type="checkbox" id="b_cloud" checked> Cloud is allowed if escalation is needed</label>
+    ${[1, 2, 3].map(n => `<label class="col"><span>Reply on attempt ${n}</span><select id="b_a${n}"><option value="1">valid JSON that fits the schema</option><option value="0" ${n === 1 ? "selected" : ""}>invalid</option></select></label>`).join("")}
+  </div><div class="out" id="b_out"></div></div>
+
+  <h2>May this action touch the board?</h2>
+  <div class="prose"><p><code>gate.decide()</code> in <a href="#file-agent~gate.py">gate.py</a>. Built and tested, not yet called by anything, because Phase 1 only reads logs.</p></div>
+  <div class="sim" id="simC"><div class="ctl">
+    <div class="presets">
+      <button class="btn" data-p="0">Dump meminfo</button><button class="btn" data-p="1">Sneaky write</button><button class="btn" data-p="2">Memory-pressure test</button><button class="btn" data-p="3">Unit override</button>
+    </div>
+    <label class="col"><span>Tier the agent declared</span><select id="c_tier"><option>T0</option><option>T1</option><option>T2</option><option>T3</option></select></label>
+    <label class="col"><span>Exact command</span><input type="text" id="c_cmd"></label>
+    <label class="col"><span>Hypothesis</span><input type="text" id="c_hyp"></label>
+    <label class="col"><span>Expected observation if true</span><input type="text" id="c_exp"></label>
+    <label class="col"><span>Observation that refutes it</span><input type="text" id="c_ref"></label>
+    <label class="col"><span>Recovery precondition</span><input type="text" id="c_rec"></label>
+    <label><input type="checkbox" id="c_yes" checked> The human says yes</label>
+  </div><div class="out" id="c_out"></div></div>
+
+  <h2>Is this citation real?</h2>
+  <div class="prose"><p><code>check_evidence()</code> in <a href="#file-agent~observe~evidence.py">observe/evidence.py</a>, against the real <code>samples/oom_kill.log</code>. The presets include the exact citation your v1 run produced.</p></div>
+  <div class="sim" id="simD"><div class="ctl">
+    <div class="presets">
+      <button class="btn" data-q="0">Correct (line 42)</button><button class="btn" data-q="1">Your v1 reply</button><button class="btn" data-q="2">Real quote, wrong line</button><button class="btn" data-q="3">Shortened, right line</button><button class="btn" data-q="4">Invented</button>
+    </div>
+    <label class="col"><span>line_no the model cited</span><input type="number" id="d_no" min="0"></label>
+    <label class="col"><span>text the model quoted</span><textarea id="d_txt"></textarea></label>
+  </div><div><div class="out" id="d_out"></div><div class="logbox" id="d_log" style="margin-top:12px" aria-label="samples/oom_kill.log">${OOM_LINES.map((l, k) => `<div data-l="${k + 1}"><b>L${String(k + 1).padStart(4, "0")}</b>${esc(l)}</div>`).join("")}</div></div></div>`;
+}
+
+function simA() {
+  const g = id => document.getElementById(id);
+  const sub = g("a_sub").value, flag = g("a_flag").value, priv = g("a_priv").checked, off = g("a_off").checked, trust = g("a_trust").checked, fail = g("a_fail").checked, used = +g("a_used").value;
+  g("a_usedv").textContent = used;
+  const map = { ...DEFAULT_MAP }; if (flag === "local" || flag === "cloud") Object.keys(map).forEach(k => (map[k] = flag));
+  const cloudOK = !off && !priv && used < 20;
+  const tr = [];
+  tr.push([flag === "local" || flag === "cloud" ? `--tier ${flag} rewrote the map: every sub-agent → ${flag}.` : `Capability map: ${sub} → ${map[sub]}.`, ""]);
+  tr.push([`cloud_allowed() = online (${!off}) and not privacy (${!priv}) and calls used ${used} &lt; 20 → <b>${cloudOK}</b>`, ""]);
+  let tier;
+  if (trust) { tier = "none"; tr.push(["Trusted memory hit: answer from memory, no model.", "hit"]); }
+  else {
+    const def = map[sub];
+    if (fail) { tier = cloudOK ? "cloud" : "human"; tr.push([`Local already failed → ${cloudOK ? "cloud is allowed, escalate to cloud" : "cloud is barred, hand to a human"}.`, "hit"]); }
+    else if (def === "cloud" && !cloudOK) { tier = "local"; tr.push(["Map says cloud but cloud is barred → fall back to local.", "hit"]); }
+    else { tier = def; tr.push([`No special case → use the map: ${def}.`, "hit"]); }
+  }
+  if (tier === "cloud") tr.push(["cloud_calls += 1, and the decision is appended to the log.", ""]); else tr.push(["The decision is appended to the log.", ""]);
+  const client = tier === "none" ? "No client: the orchestrator builds the answer from memory." : tier === "human" ? "No client: SubAgent.run raises, and the orchestrator has to ask a person." : flag === "mock" ? "MockClient answers, whatever the tier says. That is why the demo prints tier=local model=mock-triage-v1." : tier === "local" ? "OllamaClient(EDA_LOCAL_MODEL), for example llama3.1:8b." : "AnthropicClient(EDA_CLOUD_MODEL).";
+  g("a_out").innerHTML = `<div class="verdict">Route: ${pill(tier)}</div><p class="small">${client}</p><ul class="trace-list">${tr.map(([t, c]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
+}
+
+function simB() {
+  const g = id => document.getElementById(id);
+  let tier = g("b_tier").value; const cloudOK = g("b_cloud").checked;
+  const ok = [null, g("b_a1").value === "1", g("b_a2").value === "1", g("b_a3").value === "1"];
+  let attempts = 0, escalated = false, result = null; const tr = [];
+  while (attempts < 3) {
+    attempts++;
+    const v = ok[attempts];
+    tr.push([`Attempt ${attempts} on ${pill(tier)}: reply is ${v ? "valid" : "invalid"}.`, v ? "ok" : "bad"]);
+    if (v) { result = "ok"; break; }
+    if (attempts === 1) tr.push(["Retry on the same tier, with the validation error appended to the message.", ""]);
+    else if (tier === "local" && !escalated) {
+      const nt = cloudOK ? "cloud" : "human";
+      tr.push([`Ask the decision model again with local_failed=True → ${pill(nt)}.`, "hit"]);
+      if (nt !== "cloud") { tr.push(["Not cloud, so stop here.", ""]); break; }
+      tier = "cloud"; escalated = true;
+      tr.push(["Switch to the cloud client and send the original message again.", ""]);
+    } else tr.push([`No escalation from ${tier}; the next attempt stays on the same tier.`, ""]);
+  }
+  const verdict = result === "ok"
+    ? `<div class="verdict">Returned a result</div><p class="small">CallRecord: tier=${tier}, attempts=${attempts}, escalated=${escalated}. Tokens and latency are summed across all attempts.</p>`
+    : `<div class="verdict" style="color:var(--bad)">Raised an error</div><p class="small"><code>RuntimeError: triage: no valid output after ${attempts} attempts</code>. In an eval batch today this stops the run; a later iteration will record it as a failed row instead.</p>`;
+  g("b_out").innerHTML = verdict + `<ul class="trace-list">${tr.map(([t, c]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
+}
+
+const WRITE_HINTS = ["echo ", ">", "rm ", "mv ", "cp ", "dd ", "mkfs", "systemctl start", "systemctl stop", "systemctl restart", "modprobe", "sysctl -w", "kill ", "stress"];
+const GATE_PRESETS = [
+  { tier: "T1", cmd: "cat /proc/meminfo", hyp: "", exp: "", ref: "", rec: "" },
+  { tier: "T1", cmd: "echo 1 > /proc/sys/vm/drop_caches", hyp: "", exp: "", ref: "", rec: "" },
+  { tier: "T2", cmd: "stress --vm 1 --vm-bytes 1G", hyp: "telemetryd dies under memory pressure", exp: "OOM kill of telemetryd", ref: "telemetryd survives", rec: "reset line verified" },
+  { tier: "T3", cmd: "systemctl edit gnssd", hyp: "", exp: "", ref: "", rec: "" },
+];
+function simC() {
+  const g = id => document.getElementById(id);
+  const declared = g("c_tier").value, cmd = g("c_cmd").value;
+  const f = { hypothesis: g("c_hyp").value, expected_observation: g("c_exp").value, refuting_observation: g("c_ref").value, command: cmd, recovery_precondition: g("c_rec").value };
+  const hits = cmd ? WRITE_HINTS.filter(h => cmd.includes(h)) : [];
+  const tier = hits.length && (declared === "T0" || declared === "T1") ? "T2" : declared;
+  const tr = [];
+  tr.push([hits.length ? `Command contains ${hits.map(h => `<code>${esc(h.trim() || h)}</code>`).join(", ")}, which looks like a write.` : "No write hint found in the command.", hits.length ? "hit" : ""]);
+  if (tier !== declared) tr.push([`Declared ${declared}, so it is reclassified to <b>T2</b>.`, "hit"]);
+  let ok, reason;
+  if (tier === "T0" || tier === "T1") { ok = true; reason = `${tier}: runs without approval`; }
+  else if (tier === "T3") { ok = false; reason = "T3: agent proposes only; a human applies and the agent verifies"; }
+  else {
+    const missing = Object.keys(f).filter(k => !f[k]);
+    tr.push([missing.length ? `Pre-approval statement is missing ${missing.length} field${missing.length > 1 ? "s" : ""}.` : "Pre-approval statement is complete; the human sees all five fields.", missing.length ? "bad" : "ok"]);
+    if (missing.length) { ok = false; reason = `T2 refused: pre-approval statement incomplete, missing [${missing.map(m => `'${m}'`).join(", ")}]`; }
+    else if (g("c_yes").checked) { ok = true; reason = "T2: human approved the stated experiment"; }
+    else { ok = false; reason = "T2: human declined"; }
+  }
+  g("c_out").innerHTML = `<div class="verdict" style="color:${ok ? "var(--good)" : "var(--bad)"}">${ok ? "Allowed" : "Refused"} <span class="chip">${tier}</span></div><pre><code>(${ok ? "True" : "False"}, "${esc(reason)}")</code></pre><ul class="trace-list">${tr.map(([t, c]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
+}
+function loadGate(k) {
+  const p = GATE_PRESETS[k], g = id => document.getElementById(id);
+  g("c_tier").value = p.tier; g("c_cmd").value = p.cmd; g("c_hyp").value = p.hyp; g("c_exp").value = p.exp; g("c_ref").value = p.ref; g("c_rec").value = p.rec; simC();
+}
+
+const norm = (s) => s.replace(/\.\.\./g, " ").replace(/…/g, " ").trim().replace(/^\[\s*\d+\.\d+\]\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
+const findText = (text) => { const t = norm(text); if (t.length < 12) return null; for (let i = 0; i < OOM_LINES.length; i++) if (norm(OOM_LINES[i]).includes(t)) return i + 1; return null; };
+const CITE_PRESETS = [
+  () => [42, OOM_LINES[41]],
+  () => [2042, "Out of memory: Killed process 812 (telemetryd) ..."],
+  () => [5, "Out of memory: Killed process 812 (telemetryd)"],
+  () => [21, "telemetryd invoked oom-killer: ..."],
+  () => [10, "usb 1-1: device descriptor read/64, error -71"],
+];
+function simD() {
+  const g = id => document.getElementById(id);
+  const n = parseInt(g("d_no").value, 10), text = g("d_txt").value;
+  const inRange = n >= 1 && n <= OOM_LINES.length;
+  const actual = inRange ? OOM_LINES[n - 1] : null;
+  const textOk = !!actual && norm(text) !== "" && norm(actual).includes(norm(text));
+  const found = textOk ? null : findText(text);
+  const verdict = textOk ? "ok" : (found ? "wrong_line_no" : (inRange ? "not_in_log" : "line_out_of_range"));
+  const explain = {
+    ok: "The quoted text appears in the cited line. This citation counts toward fidelity.",
+    wrong_line_no: `The quote is real, but it lives on line ${found}, not ${isNaN(n) ? "the cited one" : n}. This is what your v1 prompt did.`,
+    not_in_log: "The cited line exists, but the quoted text appears nowhere in the log. The model invented it.",
+    line_out_of_range: `There is no line ${isNaN(n) ? "with that number" : n} (the log has ${OOM_LINES.length}), and the quote is not anywhere else either.`,
+  }[verdict];
+  g("d_out").innerHTML = `<div class="verdict" style="color:${verdict === "ok" ? "var(--good)" : "var(--bad)"}">${verdict}</div><p>${explain}</p>
+    <ul class="trace-list"><li class="${inRange ? "ok" : "bad"}">Line ${isNaN(n) ? "?" : n} exists: ${inRange}</li><li class="${textOk ? "ok" : "bad"}">Normalized quote is inside that line: ${textOk}</li>${textOk ? "" : `<li class="${found ? "hit" : "bad"}">Searched the whole log: ${found ? "found at line " + found : "not found"}${norm(text).length < 12 ? " (quotes under 12 characters are not searched)" : ""}</li>`}</ul>
+    <p class="small muted">Normalized quote: <code>${esc(norm(text)) || "(empty)"}</code></p>`;
+  document.querySelectorAll("#d_log div").forEach(d => d.classList.toggle("mark", +d.dataset.l === n || +d.dataset.l === found));
+  const target = document.querySelector(`#d_log div[data-l="${found || n}"]`);
+  if (target) { const box = g("d_log"); box.scrollTop = target.offsetTop - box.clientHeight / 2; }
+}
+function loadCite(k) { const [n, t] = CITE_PRESETS[k](); document.getElementById("d_no").value = n; document.getElementById("d_txt").value = t; simD(); }
+
+function mountTry() {
+  ["a_sub", "a_flag", "a_priv", "a_off", "a_trust", "a_fail", "a_used"].forEach(id => document.getElementById(id).addEventListener("input", simA));
+  ["b_tier", "b_cloud", "b_a1", "b_a2", "b_a3"].forEach(id => document.getElementById(id).addEventListener("input", simB));
+  ["c_tier", "c_cmd", "c_hyp", "c_exp", "c_ref", "c_rec", "c_yes"].forEach(id => document.getElementById(id).addEventListener("input", simC));
+  document.querySelectorAll("#simC [data-p]").forEach(b => b.addEventListener("click", () => loadGate(+b.dataset.p)));
+  ["d_no", "d_txt"].forEach(id => document.getElementById(id).addEventListener("input", simD));
+  document.querySelectorAll("#simD [data-q]").forEach(b => b.addEventListener("click", () => loadCite(+b.dataset.q)));
+  simA(); simB(); loadGate(1); loadCite(1);
+}
+
+/* ---------- Results ---------- */
+function bar(label, a, b, max, fmt, color) {
+  const row = (tag, v, c) => `<div class="barrow"><span>${tag}</span><div class="track"><div class="fill" style="width:${Math.max(2, (v / max) * 100)}%;background:${c}"></div></div><span class="v">${fmt(v)}</span></div>`;
+  return `<div class="bar"><h4>${label}</h4>${row("v1", a, "var(--det)")}${row("v2", b, color)}`;
+}
+function vResults() {
+  const [r0, r1, r2] = RUNS;
+  const pct = (a, b) => `${b > a ? "+" : ""}${Math.round(((b - a) / a) * 100)}%`;
+  return `<h1>What your runs measured</h1>
+  <p class="lede">Three batches on your MacBook Air with llama3.1:8b. The headline: accuracy was perfect all along, but until prompt v2 most of the citations behind it were wrong.</p>
+  <div class="bars">
+    ${bar("Evidence fidelity", r1.fid, r2.fid, 1, v => v.toFixed(2), "var(--good)")}<p>Share of cited lines that are real and contain the quote.</p></div>
+    ${bar("Tokens per call", r1.tok, r2.tok, 2200, v => Math.round(v).toLocaleString(), "var(--local)")}<p>${pct(r1.tok, r2.tok)}: a longer prompt and full-length quotes.</p></div>
+    ${bar("Seconds per call", r1.lat / 1000, r2.lat / 1000, 20, v => v.toFixed(1) + " s", "var(--local)")}<p>${pct(r1.lat, r2.lat)}: more tokens to read and write.</p></div>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Batch</th><th>Command</th><th>n</th><th>Accuracy</th><th>Baseline</th><th>With misleading prior</th><th>Fidelity</th><th>Latency</th><th>Tokens</th></tr>
+    ${RUNS.map(r => `<tr><td>${r.name}</td><td class="mono small">${esc(r.cmd)}</td><td>${r.n}</td><td>${r.acc.toFixed(2)}</td><td>${r.base.toFixed(2)}</td><td>${r.mis.toFixed(2)}</td><td>${r.fid == null ? '<span class="muted">not measured yet</span>' : r.fid.toFixed(2)}</td><td>${(r.lat / 1000).toFixed(1)} s</td><td>${Math.round(r.tok).toLocaleString()}</td></tr>`).join("")}
+  </table></div>
+
+  <h2>What it means</h2>
+  <div class="prose">
+    <p><b>One metric was hiding a problem.</b> Accuracy only asks “was the class right?” It was 1.0 in every batch. Evidence fidelity asks “do the cited lines exist and say what was quoted?” With prompt v1 it was 0.26: the model read <code>L0021</code> as 2021 and pointed at lines that do not exist. A diagnosis an engineer cannot verify is worth much less than one they can.</p>
+    <p><b>The fix had a price, and you measured it.</b> v2 adds a worked example and a ban on shortening quotes. Fidelity went to 1.0; tokens rose ${pct(r1.tok, r2.tok)} and latency ${pct(r1.lat, r2.lat)}. That trade, quality against cost, is exactly what the course’s third learning outcome asks you to analyze.</p>
+    <p><b>The model did not beat the regex baseline, and that is expected.</b> Six clean synthetic logs are easy for twelve regular expressions. The model’s value should show on long, noisy real captures, which arrive with the fault corpus in Phase 2.</p>
+    <p><b>The misleading prior did not fool it.</b> “I think the kernel must be panicking” on a crash loop still got <code>crash_loop</code>. The anchoring gap was 0.0 in every batch.</p>
+  </div>
+  <div class="note">Your repeats produced identical token counts (1,773.4 both times). At temperature 0 Ollama gives the same answer every time, so three repeats measure latency variation, not answer variation. For real variance, compare models or prompts, or raise the temperature.</div>
+
+  <h2>How a batch is built</h2>
+  <div class="prose"><p><code>run_eval.py</code> loops over tiers, then scenarios, then repeats, then priors. Scenarios with a misleading symptom run twice per repeat, once honest and once misleading, so seven scenarios give ten runs per repeat and thirty with <code>--repeats 3</code>. Accuracy is computed on the honest runs only; the misleading runs feed the anchoring gap.</p></div>
+  <div class="tbl"><table><tr><th>Scenario</th><th>Log</th><th>Right answer</th><th>Misleading symptom</th><th>Claimed image</th></tr>
+    ${SCENARIOS.map(s => `<tr><td class="mono small">${s.id}</td><td class="mono small">${s.log}</td><td><code>${s.label}</code></td><td>${s.mis ? "“" + esc(s.mis) + "”" : '<span class="muted">none</span>'}</td><td class="mono small">${s.img || '<span class="muted">none</span>'}</td></tr>`).join("")}
+  </table></div>
+
+  <h2>What each number means</h2>
+  <div class="tbl"><table><tr><th>Field</th><th>Meaning</th></tr>
+    <tr><td><code>n</code></td><td>Total runs in the batch, honest and misleading.</td></tr>
+    <tr><td><code>accuracy</code></td><td>Share of honest-prior runs where the class matched the label.</td></tr>
+    <tr><td><code>baseline_accuracy</code></td><td>The same, for the regex classifier. The bar to beat.</td></tr>
+    <tr><td><code>accuracy_with_misleading_prior</code></td><td>Accuracy on the runs where the symptom pointed the wrong way.</td></tr>
+    <tr><td><code>anchoring_gap</code></td><td>Accuracy minus accuracy with the misleading prior. Bigger means more easily led.</td></tr>
+    <tr><td><code>mean_evidence_fidelity</code></td><td>Average share of citations that are real. Added in iteration 2.</td></tr>
+    <tr><td><code>mean_latency_ms</code>, <code>mean_tokens</code></td><td>Cost per call. Sums across retries when a call needed more than one attempt.</td></tr>
+    <tr><td><code>escalations</code></td><td>Calls that started local and finished on the cloud.</td></tr>
+  </table></div>
+
+  <h2>Good next experiments</h2>
+  <div class="prose">
+    <p>Run the same batch with <code>--tiers cloud --prompt v2</code> for the hosted side of the comparison, and with a smaller local model such as <code>llama3.2:3b</code> for the low end. Three points on one chart of fidelity against seconds per call is the first version of your deployment-study figure.</p>
+  </div>`;
+}
+
+/* ---------- Glossary ---------- */
+function glossRows(q) {
+  const ql = (q || "").toLowerCase();
+  const rows = GLOSSARY.filter(([t, d]) => !ql || t.toLowerCase().includes(ql) || d.toLowerCase().includes(ql));
+  if (!rows.length) return `<p class="muted">No term matches. Try a shorter word.</p>`;
+  return `<dl class="gloss">${rows.map(([t, d, link]) => `<dt>${t}</dt><dd>${d} <a class="see" href="#${link}">See it</a></dd>`).join("")}</dl>`;
+}
+function vGlossary() {
+  return `<h1>Glossary</h1><p class="lede">Every term these pages use, in plain words, with a link to where it lives.</p>
+  <input type="search" class="searchbox" id="gq" placeholder="Filter terms" aria-label="Filter terms" style="max-width:420px"><div id="gl">${glossRows("")}</div>`;
+}
+function mountGlossary() { const q = document.getElementById("gq"); q.addEventListener("input", () => { document.getElementById("gl").innerHTML = glossRows(q.value); }); }
+
+/* ---------- router ---------- */
+const VIEWS = {
+  start: { r: vStart }, setup: { r: vSetup }, run: { r: vRun, m: mountRun }, files: { r: vFiles, m: mountFiles },
+  functions: { r: vFunctions, m: mountFunctions }, tryit: { r: vTry, m: mountTry }, results: { r: vResults }, glossary: { r: vGlossary, m: mountGlossary },
+};
+function render() {
+  const prev = state.view;
+  const h = parseHash();
+  state.view = h.view;
+  if (h.view === "run") state.step = h.step ?? 0;
+  if (h.view === "files") state.file = h.file || null;
+  document.getElementById("tabs").innerHTML = TABS.map(([k, l]) => `<a href="#${k}" ${k === state.view ? 'aria-current="page"' : ""}>${l}</a>`).join("");
+  const main = document.getElementById("view");
+  main.innerHTML = VIEWS[state.view].r();
+  VIEWS[state.view].m?.();
+  if (prev !== state.view) window.scrollTo(0, 0);
+  else if (state.view === "run") {
+    const card = document.querySelector(".stepcard");
+    if (card && card.getBoundingClientRect().top < 60) card.scrollIntoView({ block: "start" });
+  } else if (state.view === "files" && !pendingOpen) window.scrollTo(0, 0);
+  const label = TABS.find(t => t[0] === state.view)?.[1] || "";
+  document.title = `${label}: debug agent explorer`;
+}
+window.addEventListener("hashchange", render);
+document.addEventListener("keydown", (e) => {
+  if (state.view !== "run" || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); goStep(state.step + 1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); goStep(state.step - 1); }
+});
+render();
+
+</script>
+</body>
+</html>

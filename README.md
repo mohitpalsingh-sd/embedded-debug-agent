@@ -88,6 +88,28 @@ python eval/run_eval.py --tiers local,cloud --repeats 3   # the deployment study
 Every run writes a JSON report to `runs/` (gitignored) with the decision log, token counts,
 latency, baseline agreement, and the image-identity check.
 
+## Deployment study
+
+The course question, hosted vs self-hosted, is answered by running the same scenarios under
+different models and publishing each batch:
+
+```bash
+python eval/run_eval.py --tiers local --repeats 3 --prompt v2 --label local-8b-v2 --publish
+python eval/run_eval.py --tiers local --local-model llama3.2:3b --repeats 3 --prompt v2 --label local-3b-v2 --publish
+python eval/run_eval.py --tiers cloud --repeats 3 --prompt v2 --label cloud-v2 --publish
+python eval/run_eval.py --tiers local --temperature 0.7 --repeats 5 --prompt v2 --label local-8b-t07 --publish
+python eval/plot.py      # docs/results/deployment.png and docs/results/README.md
+```
+
+`--publish` copies the batch to `docs/results/<label>.csv` and `.summary.json`, which is what the
+report and appendix cite. Each summary reports accuracy, the regex baseline, accuracy under a
+misleading prior, evidence fidelity, consistency across repeats, latency, tokens, errors, and
+dollar cost once you copy current rates into `config/pricing.yaml` (left empty on purpose).
+A run that fails is recorded as an error row; the batch carries on. Current results:
+[`docs/results/`](docs/results/README.md).
+
+To understand the code itself, open `docs/explorer.html` in a browser, or read `docs/code_map.md`.
+
 ## How the design decisions show up in code
 
 - **User context is a prior, not truth** — `prompts/triage/v1.md` rules 2–3; the misleading-prior
@@ -121,6 +143,8 @@ image-mismatch reporting, platform-scoped memory, and the trusted-memory no-LLM 
 - Only the replay transport works; serial, ADB, SSH and power control are interface stubs.
 - Sample logs are synthetic. Real `qemuarm64` and board captures replace them in Phase 2.
 - The decision model is a static table (v1). The learned router needs the deployment study's labels.
+- Dollar costs need current rates in `config/pricing.yaml`; until then only tokens and latency are reported.
+- At temperature 0 repeated runs give identical answers, so consistency is measured with `--temperature`.
 - Memory lookup is exact-signature; similarity retrieval is planned.
 - No live-target claim is made yet. The architecture is designed for any ARM64 target; the
   project will claim only the boards it is actually tested on.

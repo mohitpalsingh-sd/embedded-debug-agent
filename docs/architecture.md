@@ -131,7 +131,7 @@ The agent gets better with each case through a case memory the orchestrator cons
 
 | Form | What is stored | Course scope | Why |
 | --- | --- | --- | --- |
-| Episodic case memory | Symptom signature → root cause → resolution, with provenance and platform tags | Core | Reuses the knowledge-graph memory pattern already built for the Investment Research Agent |
+| Episodic case memory | Symptom signature → root cause → resolution, with provenance and platform tags | Core | Built fresh for this project as a JSON store (`agent/memory.py`), following the memory pattern of the team's earlier Investment Research Agent; no code reused |
 | Skill library | Diagnostic procedures that worked, saved as named reusable probe sequences | Stretch | Voyager-style procedural learning; agent skills are a mainstream pattern in 2026 |
 | Fine-tuning the local model | Updated weights from accumulated sessions | Out | Needs data and compute beyond a course; honest future work |
 
@@ -271,7 +271,7 @@ The full vision is several semesters of work, so the course builds a chosen core
 | Session intake: optional symptom, image identity and build source path | Core | Cheap to build; it is requirement #4's user-provided background and structured inputs, verbatim |
 | T0 passive triage from serial and journal | Core | Works from captured logs alone; no live board needed to start |
 | T1 read-only probes over ADB or SSH | Core | First live-board capability |
-| Episodic case memory with provenance and platform tags | Core | Reuses existing knowledge-graph code |
+| Episodic case memory with provenance and platform tags | Core | Built fresh; JSON store in `agent/memory.py` |
 | Regression ranking from buildhistory diff | Core | Requires buildhistory enabled on the team's builds |
 | Deployment study across the routing configurations | Core | This is the course's own subject |
 | Decision model: capability-map table in v1, learned router in v2 | Core (v1), Stretch (v2) | v1 is a config file; v2 trains on labels the deployment study produces anyway |
@@ -329,7 +329,7 @@ The project splits cleanly along the host-target boundary: the target layer need
 
 **Two coordination rules.** The interface between layers is the transport abstraction and the sub-agent output schemas; agree those first so the layers can proceed in parallel. Every session on real hardware is logged to the repository so teammates without a board can replay and test against captured runs.
 
-**Open question for the instructor.** Case memory reuses code from the Investment Research Agent built in a prior course. Confirm that reusing that component with disclosure is acceptable before relying on it.
+**No prior-course code is reused.** Case memory follows a pattern from the team's earlier Investment Research Agent, but `agent/memory.py` was written fresh for this project, so no reuse disclosure is needed.
 
 ## Implementation stack and repository
 
@@ -393,7 +393,7 @@ The largest risk is scope, and the scope table already contains the answer. The 
 **Open questions to settle in the first two weeks.**
 
 - [ ] Which boards does the team actually have, and which offer ADB versus SSH only?
-- [ ] Is reuse of the knowledge-graph memory code from a prior course acceptable to the instructor with disclosure?
+- [x] Prior-course code reuse: none. Case memory was written fresh for this project.
 - [ ] Which open-weight model and quantization is the local baseline, and does the bench GPU hold it?
 - [ ] Is power or reset control available on the bench, which gates whether any T2 work is possible this term?
 - [ ] Which Yocto or LE release is the known-good base image for the fault corpus?
@@ -414,4 +414,4 @@ The first three phases are the course deliverable, each gated by a condition the
 - Microsoft, [dotnet/perf-autofiling-issues](https://github.com/dotnet/perf-autofiling-issues): production LLM regression attribution with confidence scoring and adversarial re-analysis.
 - Yocto Project, [buildhistory class reference](https://docs.yoctoproject.org/ref-manual/classes.html).
 - Course: AAI-530 Large Language Model Engineering, University of San Diego. Texts: Alto, *Building LLM Powered Applications*; Iusztin, *LLM Engineer's Handbook*.
-- Prior team work: AAI-501 memory cost-benefit study for tool-use agents; NLP/GenAI Investment Research Agent (knowledge-graph memory reused here).
+- Prior team work: AAI-501 memory cost-benefit study for tool-use agents; NLP/GenAI Investment Research Agent (its memory pattern informed case memory here; no code reused).

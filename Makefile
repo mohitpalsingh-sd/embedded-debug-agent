@@ -1,4 +1,4 @@
-.PHONY: setup test lint demo baseline eval lock
+.PHONY: setup test lint demo baseline eval study plot lock
 setup:            ## create venv and install (uv if present, else pip)
 	@command -v uv >/dev/null && uv venv && uv pip install -r requirements.txt -e . || (python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -e .)
 test:
@@ -11,5 +11,10 @@ baseline:
 	python -m agent.cli baseline samples/oom_kill.log
 eval:             ## mock evaluation over all scenarios
 	python eval/run_eval.py --tiers mock --repeats 1
+study:            ## deployment-study batches on the local tier, published to docs/results/ (cloud: see README)
+	python eval/run_eval.py --tiers local --repeats 3 --prompt v2 --label local-8b-v2 --publish
+	python eval/run_eval.py --tiers local --local-model llama3.2:3b --repeats 3 --prompt v2 --label local-3b-v2 --publish
+plot:             ## charts and table from docs/results/*.summary.json
+	python eval/plot.py
 lock:             ## pin exact versions after the first install
 	pip freeze > requirements.lock.txt

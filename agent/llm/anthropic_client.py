@@ -12,17 +12,18 @@ from agent.llm.base import LLMResponse
 class AnthropicClient:
     name = "anthropic"
 
-    def __init__(self, model: str):
+    def __init__(self, model: str, temperature: float = 0.0):
         from anthropic import Anthropic  # imported lazily so tests need no SDK
 
         self.client = Anthropic()
         self.model = model
+        self.temperature = temperature
 
     def complete(self, system: str, user: str, max_tokens: int = 1500) -> LLMResponse:
         resp = self.client.messages.create(
             model=self.model,
             max_tokens=max_tokens,
-            temperature=0,
+            temperature=self.temperature,
             system=system,
             messages=[{"role": "user", "content": user}],
         )

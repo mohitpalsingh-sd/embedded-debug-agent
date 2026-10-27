@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 (T0 triage MVP).** Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2 and 3.** Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -21,6 +21,8 @@ flowchart TB
   subgraph L1["Layer 1 · deterministic, no LLM"]
     logs["agent/observe/logs.py<br/>Evidence · load_log · parse_kernel_banner<br/>extract_evidence · features · excerpt · signature"]
     rules["agent/observe/rules.py<br/>classify — regex baseline"]
+    evidence["agent/observe/evidence.py<br/>check_evidence — citation check"]
+    cost["agent/cost.py<br/>load_pricing · cost_usd"]
     gate["agent/gate.py<br/>Intervention · classify<br/>missing_pre_approval_fields · decide"]
     memory["agent/memory.py<br/>CaseMemory"]
     intake["agent/intake.py<br/>build_context · check_image_identity"]
@@ -69,6 +71,10 @@ flowchart TB
   orch --> intake
   orch --> logs
   orch --> rules
+  orch --> evidence
+  cli --> cost
+  evalrun --> cost
+  evalrun --> rules
   cli --> orch
   cli --> config
   cli --> intake
@@ -83,7 +89,7 @@ flowchart TB
 ```
 
 **Reading order that never references something you have not seen:**
-`schemas` → `observe/logs` → `observe/rules` → `llm/base` → `llm/mock_client` → `llm/anthropic_client` → `llm/ollama_client` → `decision` → `subagents/base` → `subagents/triage` → `memory` → `gate` → `intake` → `config` → `transports` → `orchestrator` → `cli` → `eval/run_eval`.
+`schemas` → `observe/logs` → `observe/rules` → `observe/evidence` → `cost` → `llm/base` → `llm/mock_client` → `llm/anthropic_client` → `llm/ollama_client` → `decision` → `subagents/base` → `subagents/triage` → `memory` → `gate` → `intake` → `config` → `transports` → `orchestrator` → `cli` → `eval/run_eval`.
 
 Two files are deliberately **not** on the hot path yet: `gate.py` is built and tested but the
 orchestrator only issues T0, so nothing calls `decide()` until Probe exists; `transports/base.py`
@@ -107,6 +113,7 @@ sequenceDiagram
   participant DM as DecisionModel
   participant TA as TriageAgent
   participant LLM as LLMClient (mock / Ollama / Anthropic)
+  participant EV as observe/evidence.py
   participant FS as runs/*.json
 
   U->>CLI: eda triage LOG --symptom --image --platform --tier
@@ -130,7 +137,7 @@ sequenceDiagram
     TA->>DM: route("triage", features) → LOCAL or CLOUD
     TA->>CFG: llm_factory(tier) → client
     loop up to 3 attempts (retry once, then escalate local→cloud if allowed)
-      TA->>LLM: complete(system prompt v1, payload)
+      TA->>LLM: complete(system prompt vN, payload)
       LLM-->>TA: LLMResponse(text, tokens)
       TA->>TA: extract_json → TriageResult.model_validate
     end
@@ -138,10 +145,11 @@ sequenceDiagram
     OR->>MEM: add(MemoryEntry provisional, provenance=inferred-from-logs)
   end
 
+  OR->>EV: check_evidence(lines, result.evidence) → fidelity
   OR->>IN: check_image_identity(ctx, banner) → note or None
   OR->>FS: write report JSON (features, baseline, call, decision log)
   OR-->>CLI: report dict
-  CLI-->>U: Rich panel: class, confidence, evidence lines, tier, tokens, mismatch note
+  CLI-->>U: Rich panel: class, confidence, tier, tokens, cost, evidence lines, fidelity, mismatch note
 ```
 
 The same path runs inside `eval/run_eval.py`, once per scenario × tier × repeat × prior, with a
@@ -391,7 +399,10 @@ flowchart TD
   F --> V2{valid?}
   V2 -- ok --> R
   V2 -- fail --> G{tier LOCAL and not yet escalated?}
-  G -- no --> X2[raise after attempts]
+  G -- no --> K[attempt 3 on the same tier]
+  K --> V4{valid?}
+  V4 -- ok --> R
+  V4 -- fail --> X2[raise after attempts]
   G -- yes --> H[features.local_failed = True<br/>tier = decision.route]
   H --> I{tier is CLOUD?}
   I -- no --> X2
@@ -400,6 +411,9 @@ flowchart TD
   V3 -- ok --> R
   V3 -- fail --> X2
 ```
+
+A call that starts on cloud, or has already escalated, gets its third attempt on the same tier.
+Only a local call whose escalation is refused (policy bars cloud) stops after two attempts.
 
 ### 4c. `gate.decide()` — may an intervention touch the board? *(built, not yet wired)*
 
@@ -445,16 +459,26 @@ flowchart TD
 | `agent/transports/replay.py` | `ReplayTransport` — a captured log as the board | Phase 2 orchestrator wiring |
 | `agent/orchestrator.py` | `Orchestrator.run_triage` (section 2) | cli, eval |
 | `agent/cli.py` | Typer app: `triage`, `baseline`, `memory list`, `memory promote`; `_render` | you |
-| `eval/run_eval.py` | `run`, `summarize`; argparse entry point | you, `make eval` |
+| `agent/observe/evidence.py` | `_norm`, `_find`, `check_evidence` — are cited lines real and verbatim? | orchestrator |
+| `agent/cost.py` | `load_pricing`, `cost_usd` — dollar cost from `config/pricing.yaml` | cli, eval |
+| `eval/run_eval.py` | `run` (failed runs become rows; `--local-model`, `--temperature`, `--label`, `--publish`), `summarize` (adds consistency, errors, cost) | you, `make eval`, `make study` |
+| `eval/plot.py` | `load`, `table`, `chart` — `docs/results/deployment.png` and `docs/results/README.md` from published batches | you, `make plot` |
 | `tests/test_logs.py` | banner, evidence, excerpt, signature, rule baseline on all six samples | `make test` |
 | `tests/test_decision.py` | routing under policy flags, budget, escalation, trusted-memory route | `make test` |
 | `tests/test_gate.py` | T1 runs, write reclassified to T2, T2 statement + human, T3 refused | `make test` |
+| `tests/test_evidence.py` | each citation verdict, including the real v1 failure (line 2042 for 42) | `make test` |
+| `tests/test_cost.py` | unpriced, cloud per-million rates, local per-hour, free no-LLM route | `make test` |
+| `tests/test_eval.py` | batch counts, consistency, failed runs as rows, publish, overrides | `make test` |
 | `tests/test_triage_mock.py` | end-to-end triage per sample, retry, image mismatch, memory promotion, platform scoping | `make test` |
 
 ### Not Python
 
 | File | What it is | Who reads it |
 | --- | --- | --- |
+| `prompts/triage/v2.md` | v1 plus a worked citation example and a ban on shortened quotes; fidelity 0.26 → 1.00 | `SubAgent.system_prompt()` when the version is v2 |
+| `config/pricing.yaml` | Prices for dollar cost; empty until you copy current rates in | `agent/cost.py` |
+| `docs/results/` | Published batches (`<label>.csv`, `<label>.summary.json`), `deployment.png`, generated `README.md` | the report, the appendix, the grader |
+| `docs/explorer.html` | The interactive explorer; open it in a browser | you, teammates |
 | `prompts/triage/v1.md` | The Triage system prompt: schema, six rules, class definitions | `SubAgent.system_prompt()` at runtime; the grader, as the prompt appendix |
 | `prompts/README.md`, `prompts/CHANGELOG.md` | Versioning convention and the revision history | team; the appendix is built from the changelog |
 | `config/capability_map.yaml` | Decision model v1: default tier per sub-agent | `DecisionModel.from_yaml` |
@@ -479,7 +503,7 @@ flowchart TD
 | --- | --- | --- |
 | `runs/triage_<timestamp>.json` | `Orchestrator._save` | Full report per run: context, features, baseline, triage, call record, decision log |
 | `runs/memory.json` | `CaseMemory.save` | Provisional and trusted entries |
-| `eval/results/results_<timestamp>.csv` | `eval/run_eval.py` | One row per scenario × tier × repeat × prior |
+| `eval/results/results_<timestamp>[_label].csv`, `.summary.json` | `eval/run_eval.py` | One row per scenario × tier × repeat × prior, and its summary; publish the ones you report |
 
 ---
 

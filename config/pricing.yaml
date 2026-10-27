@@ -1,0 +1,13 @@
+# Prices for the deployment study. Left empty on purpose: rates change, so copy the current
+# ones from the provider's pricing page and record the date you checked before reporting costs.
+# With empty rates, reports show tokens and latency only and cost columns stay blank.
+checked_on: null          # e.g. 2026-10-26
+source: null              # the pricing page URL you copied from
+
+cloud:                    # USD per million tokens, keyed by the exact model ID in EDA_CLOUD_MODEL
+  claude-sonnet-5-5:
+    input_per_mtok: null
+    output_per_mtok: null
+
+local:                    # optional: what one hour of the local host costs you (power + hardware)
+  usd_per_hour: null

@@ -11,18 +11,19 @@ from agent.llm.base import LLMResponse
 class OllamaClient:
     name = "ollama"
 
-    def __init__(self, model: str, host: str | None = None):
+    def __init__(self, model: str, host: str | None = None, temperature: float = 0.0):
         import ollama  # imported lazily so tests need no server
 
         self.client = ollama.Client(host=host) if host else ollama.Client()
         self.model = model
+        self.temperature = temperature
 
     def complete(self, system: str, user: str, max_tokens: int = 1500) -> LLMResponse:
         r = self.client.chat(
             model=self.model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
             format="json",
-            options={"temperature": 0, "num_predict": max_tokens},
+            options={"temperature": self.temperature, "num_predict": max_tokens},
         )
         msg = r["message"] if isinstance(r, dict) else r.message
         text = msg["content"] if isinstance(msg, dict) else msg.content

@@ -1,15 +1,27 @@
 # Evaluation
 
 `run_eval.py` runs Triage over every labeled scenario in `scenarios.yaml`, per tier, with repeats,
-and writes a CSV plus a summary. Metrics implemented now: top-1 accuracy, rule-baseline accuracy,
-anchoring resistance (accuracy with a misleading prior vs. none), mean latency, mean tokens,
-escalation count. Overclaim rate and regression ranking arrive with the Skeptic and Regression
-sub-agents.
+and writes one CSV row per run plus a summary per tier to `eval/results/` (gitignored).
+
+| Metric | Meaning |
+| --- | --- |
+| `accuracy` | Share of honest-prior runs whose class matches the label (errors count as wrong) |
+| `baseline_accuracy` | The same for the regex classifier: the bar to beat |
+| `accuracy_with_misleading_prior`, `anchoring_gap` | Accuracy when the symptom points the wrong way, and the drop |
+| `mean_evidence_fidelity` | Share of cited lines that exist and contain the quote |
+| `consistency` | Share of scenario-and-prior groups whose repeats all agree (needs repeats > 1; use `--temperature` > 0) |
+| `mean_latency_ms`, `mean_tokens` | Cost per call, summed over retries |
+| `mean_cost_usd`, `total_cost_usd` | Dollar cost, only when `config/pricing.yaml` has rates for every run |
+| `errors` | Runs that produced no valid output; recorded as rows, never crash the batch |
+| `escalations` | Calls that started local and finished on cloud |
 
 ```
-python eval/run_eval.py --tiers mock                 # offline, no model
-python eval/run_eval.py --tiers local --repeats 3    # Ollama on the host
-python eval/run_eval.py --tiers local,cloud,auto --repeats 3   # the deployment study
+python eval/run_eval.py --tiers mock                                   # offline, no model
+python eval/run_eval.py --tiers local --repeats 3 --prompt v2          # Ollama on the host
+python eval/run_eval.py --tiers local --local-model llama3.2:3b ...    # another local model
+python eval/run_eval.py --tiers cloud --repeats 3 --prompt v2          # hosted model
+python eval/run_eval.py ... --label NAME --publish                     # keep it in docs/results/
+python eval/plot.py                                                     # chart + table from published batches
 ```
 
-Results land in `eval/results/` (gitignored). Copy the summaries you report into `docs/`.
+Overclaim rate and regression ranking arrive with the Skeptic and Regression sub-agents.
