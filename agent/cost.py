@@ -14,16 +14,31 @@ attempts and priced at the final tier's rate, which slightly overstates its cost
 """
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import yaml
 
 
+def _check(name: str, value) -> None:
+    if value is not None and (isinstance(value, bool) or not isinstance(value, int | float)):
+        raise ValueError(f"pricing file: {name} must be a number or left empty (null), got {value!r}")
+
+
 def load_pricing(path: str | Path) -> dict:
+    """Reads the pricing file and rejects anything that is not a number or empty, so a typo such
+    as `null.` stops the batch at the start instead of crashing it halfway through."""
     p = Path(path)
     if not p.exists():
         return {}
-    return yaml.safe_load(p.read_text()) or {}
+    data = yaml.safe_load(p.read_text()) or {}
+    for model, rates in (data.get("cloud") or {}).items():
+        for key in ("input_per_mtok", "output_per_mtok"):
+            _check(f"cloud.{model}.{key}", (rates or {}).get(key))
+    _check("local.usd_per_hour", (data.get("local") or {}).get("usd_per_hour"))
+    if isinstance(data.get("checked_on"), date):  # YAML turns an unquoted 2026-10-26 into a date object
+        data["checked_on"] = data["checked_on"].isoformat()
+    return data
 
 
 def cost_usd(call: dict, pricing: dict) -> float | None:

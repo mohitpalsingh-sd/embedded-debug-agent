@@ -67,7 +67,8 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                     mem = CaseMemory(out_dir / f"memory_{tier}.json")  # one memory per tier so hits do not leak across arms
                     llm = factory or make_llm_factory(settings, mock=mock or tier == "mock")
                     orch = Orchestrator(llm, decision, mem, settings.prompts_dir, out_dir / "runs", triage_prompt=settings.triage_prompt)
-                    row = {"tier": tier, "prompt": settings.triage_prompt, "temperature": settings.temperature, "scenario": sc["id"],
+                    row = {"tier": tier, "prompt": settings.triage_prompt,
+                           "temperature": "provider default" if tier == "cloud" else settings.temperature, "scenario": sc["id"],
                            "repeat": rep, "prior": prior, "label": sc["label"], "baseline": baseline,
                            "baseline_correct": int(baseline == sc["label"]), "error": ""}
                     try:
@@ -98,12 +99,15 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
     summary = {
         "label": label, "created": ts, "host": f"{platform.system()} {platform.machine()}",
         "args": {"tiers": tiers, "repeats": repeats, "prompt": settings.triage_prompt, "temperature": settings.temperature,
-                 "local_model": settings.local_model, "cloud_model": settings.cloud_model, "scenarios": str(scenarios_path.name)},
+                 "local_model": settings.local_model, "cloud_model": settings.cloud_model, "scenarios": str(scenarios_path.name),
+                 "cloud_max_tokens": settings.cloud_max_tokens, "cloud_effort": settings.cloud_effort or "provider default"},
+        "notes": (["temperature applies to the local tier only: the cloud API no longer accepts sampling parameters, "
+                   "so cloud runs use the provider's default sampling"] if "cloud" in tiers else []),
         "pricing_checked_on": pricing.get("checked_on"),
         "tiers": summarize(rows),
     }
     summary_path = out_dir / f"{stem}.summary.json"
-    summary_path.write_text(json.dumps(summary, indent=2))
+    summary_path.write_text(json.dumps(summary, indent=2, default=str))
     published = None
     if publish:
         if not label:

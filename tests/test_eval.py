@@ -49,3 +49,18 @@ def test_consistency_detects_disagreement():
     base = {"tier": "local", "prior": "none", "scenario": "s", "label": "oom", "baseline_correct": 1, "error": "", "prompt": "v2"}
     rows = [{**base, "predicted": "oom", "correct": 1}, {**base, "predicted": "panic", "correct": 0}]
     assert summarize(rows)["local"]["consistency"] == 0.0
+
+
+def test_summary_survives_a_dated_pricing_file(tmp_path, monkeypatch):
+    priced = tmp_path / "pricing.yaml"
+    priced.write_text("checked_on: 2026-10-26\nsource: https://example.com\ncloud:\n  claude-sonnet-5-5:\n"
+                      "    input_per_mtok: 2.0\n    output_per_mtok: 10.0\nlocal:\n  usd_per_hour: null\n")
+    monkeypatch.setenv("EDA_PRICING", str(priced))
+    import importlib
+
+    import agent.config
+    import eval.run_eval
+    importlib.reload(agent.config)
+    importlib.reload(eval.run_eval)
+    res = eval.run_eval.run(SCEN, ["mock"], repeats=1, out_dir=tmp_path / "out", mock=True)
+    assert json.loads(Path(res["summary_path"]).read_text())["pricing_checked_on"] == "2026-10-26"

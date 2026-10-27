@@ -9,7 +9,7 @@ and writes one CSV row per run plus a summary per tier to `eval/results/` (gitig
 | `baseline_accuracy` | The same for the regex classifier: the bar to beat |
 | `accuracy_with_misleading_prior`, `anchoring_gap` | Accuracy when the symptom points the wrong way, and the drop |
 | `mean_evidence_fidelity` | Share of cited lines that exist and contain the quote |
-| `consistency` | Share of scenario-and-prior groups whose repeats all agree (needs repeats > 1; use `--temperature` > 0) |
+| `consistency` | Share of scenario-and-prior groups whose repeats all agree (needs repeats > 1). Local: set `--temperature`. Cloud: always provider-default sampling |
 | `mean_latency_ms`, `mean_tokens` | Cost per call, summed over retries |
 | `mean_cost_usd`, `total_cost_usd` | Dollar cost, only when `config/pricing.yaml` has rates for every run |
 | `errors` | Runs that produced no valid output; recorded as rows, never crash the batch |

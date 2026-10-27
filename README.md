@@ -145,6 +145,8 @@ image-mismatch reporting, platform-scoped memory, and the trusted-memory no-LLM 
 - The decision model is a static table (v1). The learned router needs the deployment study's labels.
 - Dollar costs need current rates in `config/pricing.yaml`; until then only tokens and latency are reported.
 - At temperature 0 repeated runs give identical answers, so consistency is measured with `--temperature`.
+- Temperature applies to the local tier only. Anthropic's SDK and current API no longer accept sampling
+  parameters, so cloud runs use the provider's default sampling and cannot be made fully repeatable.
 - Memory lookup is exact-signature; similarity retrieval is planned.
 - No live-target claim is made yet. The architecture is designed for any ARM64 target; the
   project will claim only the boards it is actually tested on.
