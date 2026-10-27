@@ -21,9 +21,10 @@ def test_mock_batch_counts_and_consistency(tmp_path):
 
 def test_failed_runs_become_rows_not_crashes(tmp_path):
     failing = make_llm_factory(Settings(), mock=True, mock_fail_always=True)
-    res = run(SCEN, ["mock"], repeats=1, out_dir=tmp_path, factory=failing)
+    res = run(SCEN, ["mock"], repeats=1, out_dir=tmp_path, factory=failing, fail_fast=0)
     s = res["summary"]["tiers"]["mock"]
     assert s["n"] == 10 and s["errors"] == 10 and s["accuracy"] == 0.0
+    assert s["consistency"] is None and s["anchoring_gap"] is None   # identical "error" answers are not agreement
     assert s["mean_evidence_fidelity"] is None
     assert "RuntimeError" in Path(res["csv"]).read_text()
 
@@ -64,3 +65,53 @@ def test_summary_survives_a_dated_pricing_file(tmp_path, monkeypatch):
     importlib.reload(eval.run_eval)
     res = eval.run_eval.run(SCEN, ["mock"], repeats=1, out_dir=tmp_path / "out", mock=True)
     assert json.loads(Path(res["summary_path"]).read_text())["pricing_checked_on"] == "2026-10-26"
+
+
+def test_fail_fast_stops_before_publishing(tmp_path):
+    from eval.run_eval import BatchAborted
+
+    failing = make_llm_factory(Settings(), mock=True, mock_fail_always=True)
+    with pytest.raises(BatchAborted, match="first 3 runs"):
+        run(SCEN, ["mock"], repeats=1, out_dir=tmp_path, factory=failing, label="x", publish=True, publish_dir=tmp_path / "pub")
+    assert not (tmp_path / "pub").exists() and not list(tmp_path.glob("*.csv"))
+
+
+def _split_factory():
+    """Local always fails, cloud always answers: every call escalates."""
+    from agent.llm.mock_client import MockClient
+    from agent.schemas import Tier
+
+    bad, good = MockClient(fail_always=True), MockClient(model="mock-cloud")
+    return lambda tier: good if tier == Tier.CLOUD else bad
+
+
+def test_escalations_are_reported_separately(tmp_path):
+    res = run(SCEN, ["local"], repeats=1, out_dir=tmp_path, factory=_split_factory())
+    s = res["summary"]["tiers"]["local"]
+    assert s["errors"] == 0 and s["escalations"] == 10 and s["escalation_rate"] == 1.0
+    assert s["without_escalation"]["n"] == 0 and s["models"] == ["mock-cloud"]
+
+
+def test_no_escalation_keeps_local_failures_local(tmp_path):
+    res = run(SCEN, ["local"], repeats=1, out_dir=tmp_path, factory=_split_factory(), no_escalation=True, fail_fast=0)
+    s = res["summary"]["tiers"]["local"]
+    assert s["errors"] == 10 and s["escalations"] == 0 and res["summary"]["args"]["no_escalation"] is True
+
+
+def test_preflight_catches_a_missing_local_model(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    from eval.run_eval import BatchAborted
+
+    class Client:
+        def __init__(self, host=None):
+            pass
+
+        def show(self, model):
+            raise RuntimeError(f"model '{model}' not found")
+
+    monkeypatch.setitem(sys.modules, "ollama", types.SimpleNamespace(Client=Client))
+    with pytest.raises(BatchAborted, match="ollama pull llama3.2:3b"):
+        run(SCEN, ["local"], repeats=1, out_dir=tmp_path, local_model="llama3.2:3b")
+    assert not list(tmp_path.glob("*.csv"))

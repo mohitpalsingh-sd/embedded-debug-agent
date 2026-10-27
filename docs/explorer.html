@@ -255,17 +255,34 @@ dl.gloss dt { font-weight: 600; margin-top: 1em; }
 dl.gloss dd { margin: .15em 0 0; max-width: 72ch; color: var(--ink); }
 dl.gloss dd .see { color: var(--muted); font-size: .88rem; }
 
+/* progress timeline */
+.tl { list-style: none; padding: 0; margin: 1.2em 0; }
+.tl > li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 16px; position: relative; padding-bottom: 22px; }
+.tl > li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; margin-top: 6px; background: var(--dot, var(--line)); box-shadow: 0 0 0 4px var(--paper); z-index: 1; }
+.tl > li::after { content: ""; position: absolute; left: 6px; top: 22px; bottom: 0; width: 2px; background: var(--line); }
+.tl > li:last-child::after { display: none; }
+.tl h3 { margin: 2px 0 .3em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.tl h3 .id { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; color: var(--muted); font-weight: 400; }
+.tl .kv { grid-template-columns: 96px 1fr; }
+.tl .res { border-left: 3px solid var(--dot, var(--line)); background: var(--soft); padding: 6px 12px; border-radius: 0 6px 6px 0; margin-top: 8px; font-size: .92rem; }
+.st { font-size: .75rem; padding: 1px 9px; border-radius: 999px; color: #fff; font-weight: 500; }
+.growth { display: flex; align-items: flex-end; gap: 10px; height: 120px; margin: 10px 0 4px; padding: 0 2px; border-bottom: 1px solid var(--line); max-width: 520px; }
+.growth div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: .78rem; color: var(--muted); }
+.growth i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--trace); }
+.growth b { font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.growth-labels { display: flex; gap: 10px; max-width: 520px; font-size: .74rem; color: var(--muted); }
+.growth-labels span { flex: 1; text-align: center; }
 footer { max-width: 1160px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .84rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <header class="top"><div class="top-inner">
-  <div class="brand">Debug agent explorer<small>Phase 1 + iteration 2</small></div>
+  <div class="brand">Debug agent explorer<small>through iteration 3d</small></div>
   <nav class="tabs" aria-label="Views" id="tabs"></nav>
 </div></header>
 <main id="view" tabindex="-1"></main>
-<footer>Built from the code in <code>embedded-debug-agent</code> as of iteration 2; iteration 3 added temperature, cost and the deployment-study options, which these pages do not yet show. Every function on these pages exists in your repository; simulators re-implement the Python rules exactly so you can try them without a terminal.</footer>
+<footer>Built from the code in <code>embedded-debug-agent</code> through iteration 3d (3d is ready to apply). Every function on these pages exists in the repository; simulators re-implement the Python rules exactly so you can try them without a terminal.</footer>
 <script>
 const LAYERS = {
   0: "Layer 0: contracts",
@@ -350,17 +367,17 @@ const FILES = [
   imports: ["agent/llm/base.py","agent/observe/logs.py","agent/observe/rules.py"], usedBy: ["agent/config.py"],
   items: [
     {k:"const", n:"LINE_RE", s:"re.compile(r\"^L(\\d{4}): (.*)$\")", d:"Picks the <code>L0021: …</code> lines out of the payload.", by:"MockClient.complete"},
-    {k:"class", n:"MockClient", s:"(model=\"mock-triage-v1\", fail_first=False)", d:"With <code>fail_first=True</code>, its first reply is chatty non-JSON so the retry path can be tested. It always cites lines correctly, so its accuracy and fidelity are 1.0 by construction: it proves the plumbing, not intelligence.", by:"config.make_llm_factory when mock=True; tests"},
+    {k:"class", n:"MockClient", s:"(model=\"mock-triage-v1\", fail_first=False, fail_always=False)", d:"With <code>fail_first=True</code>, its first reply is chatty non-JSON so the retry path can be tested; with <code>fail_always=True</code> every reply is, which exercises escalation, fail-fast and error rows. It always cites lines correctly, so its accuracy and fidelity are 1.0 by construction: it proves the plumbing, not intelligence.", by:"config.make_llm_factory when mock=True; tests"},
     {k:"method", n:"MockClient.complete", s:"(system, user, max_tokens=1500) -> LLMResponse", d:"Parses the excerpt lines, tags them, picks a class by priority, and returns a JSON <code>TriageResult</code> with confidence 0.9 (0.2 for unknown) and made-up token counts.", by:"SubAgent.run"},
   ]
 },
 {
   path: "agent/llm/anthropic_client.py", layer: 2, kind: "llm",
-  role: "The hosted tier: calls the Anthropic Messages API. The key comes from <code>ANTHROPIC_API_KEY</code> in your <code>.env</code> and never appears in the repository.",
+  role: "The hosted tier: calls the Anthropic Messages API. The key comes from <code>ANTHROPIC_API_KEY</code> in your <code>.env</code> and never appears in the repository. Since iteration 3b it sends no sampling parameters at all: Anthropic’s SDK 1.0 removed <code>temperature</code>, <code>top_p</code> and <code>top_k</code>, so cloud runs always use the provider’s default sampling.", changed: "3b",
   imports: ["agent/llm/base.py"], usedBy: ["agent/config.py"],
   items: [
-    {k:"class", n:"AnthropicClient", s:"(model)", d:"Creates the SDK client on construction. The <code>import anthropic</code> sits inside <code>__init__</code> so tests never need the SDK installed.", by:"config.make_llm_factory for Tier.CLOUD", py:"<b>Lazy import.</b> Putting <code>import x</code> inside a function delays loading until that function runs. Useful for optional dependencies."},
-    {k:"method", n:"AnthropicClient.complete", s:"(system, user, max_tokens=1500) -> LLMResponse", d:"Sends one message at temperature 0 (most repeatable output), joins the text blocks of the reply, and copies the token usage into the response.", by:"SubAgent.run"},
+    {k:"class", n:"AnthropicClient", s:"(model, temperature=0.0, min_max_tokens=8000, effort=None)", d:"Creates the SDK client on construction. <code>temperature</code> is stored for the record but never sent. <code>min_max_tokens</code> leaves room for the model’s adaptive thinking, which counts against the token cap. <code>effort</code> (from <code>EDA_CLOUD_EFFORT</code>) is sent only if you set it. The <code>import anthropic</code> sits inside <code>__init__</code> so tests never need the SDK installed.", by:"config.make_llm_factory for Tier.CLOUD", py:"<b>Lazy import.</b> Putting <code>import x</code> inside a function delays loading until that function runs. Useful for optional dependencies."},
+    {k:"method", n:"AnthropicClient.complete", s:"(system, user, max_tokens=1500) -> LLMResponse", d:"Sends one message with <code>max_tokens</code> raised to at least 8,000 and no sampling parameters, adds <code>output_config.effort</code> only when set, keeps only the text blocks of the reply (thinking blocks are skipped), and copies the token usage, which includes thinking tokens, into the response.", by:"SubAgent.run"},
   ]
 },
 {
@@ -368,8 +385,8 @@ const FILES = [
   role: "The self-hosted tier: talks to Ollama on your Mac. Model from <code>EDA_LOCAL_MODEL</code> (default <code>llama3.1:8b</code>); set <code>OLLAMA_HOST</code> only if Ollama runs on another machine.",
   imports: ["agent/llm/base.py"], usedBy: ["agent/config.py"],
   items: [
-    {k:"class", n:"OllamaClient", s:"(model, host=None)", d:"Creates an <code>ollama.Client</code>, lazily imported like the Anthropic one.", by:"config.make_llm_factory for every tier except cloud"},
-    {k:"method", n:"OllamaClient.complete", s:"(system, user, max_tokens=1500) -> LLMResponse", d:"Calls <code>chat</code> with the system and user messages, <code>format=\"json\"</code> (Ollama then only emits JSON), temperature 0, and a token cap. Reads token counts from <code>prompt_eval_count</code> and <code>eval_count</code>, and copes with both the dictionary and object reply styles different library versions use.", by:"SubAgent.run"},
+    {k:"class", n:"OllamaClient", s:"(model, host=None, temperature=0.0)", d:"Creates an <code>ollama.Client</code>, lazily imported like the Anthropic one. Unlike the cloud tier, the local tier still honours a temperature: 0 by default, or whatever <code>--temperature</code> sets.", by:"config.make_llm_factory for every tier except cloud"},
+    {k:"method", n:"OllamaClient.complete", s:"(system, user, max_tokens=1500) -> LLMResponse", d:"Calls <code>chat</code> with the system and user messages, <code>format=\"json\"</code> (Ollama then only emits JSON), the configured temperature, and a token cap. Reads token counts from <code>prompt_eval_count</code> and <code>eval_count</code>, and copes with both the dictionary and object reply styles different library versions use.", by:"SubAgent.run"},
   ]
 },
 {
@@ -444,8 +461,18 @@ const FILES = [
   imports: ["agent/schemas.py","agent/llm/mock_client.py","agent/llm/anthropic_client.py","agent/llm/ollama_client.py"], usedBy: ["agent/cli.py","eval/run_eval.py"],
   items: [
     {k:"const", n:"ROOT", s:"Path(__file__).resolve().parent.parent", d:"The repository folder, so paths work no matter where you run from.", by:"Settings defaults"},
-    {k:"class", n:"Settings", s:"(BaseModel)", d:"<code>cloud_model</code> (<code>EDA_CLOUD_MODEL</code>), <code>local_model</code> (<code>EDA_LOCAL_MODEL</code>, default <code>llama3.1:8b</code>), <code>ollama_host</code>, <code>capability_map</code>, <code>memory_path</code> (<code>runs/memory.json</code>), <code>runs_dir</code>, <code>prompts_dir</code>, <code>triage_prompt</code> (<code>EDA_TRIAGE_PROMPT</code>, default <code>v1</code>). <code>load_dotenv()</code> runs when the file is imported, so values in <code>.env</code> are already in the environment.", by:"cli, eval, tests"},
-    {k:"fn", n:"make_llm_factory", s:"(settings, mock=False, mock_fail_first=False) -> (tier -> LLMClient)", d:"Returns a function. With <code>mock=True</code> it returns the same <code>MockClient</code> for every tier, which is why the demo prints <code>tier=local model=mock-triage-v1</code>. Otherwise cloud gets an <code>AnthropicClient</code> and everything else an <code>OllamaClient</code>.", by:"cli._orchestrator, eval run, tests", py:"<b>A function that returns a function.</b> The sub-agent does not know which models exist; it only calls <code>llm_factory(tier)</code>. Swapping models for the deployment study means changing one place."},
+    {k:"class", n:"Settings", s:"(BaseModel)", d:"<code>cloud_model</code> (<code>EDA_CLOUD_MODEL</code>), <code>local_model</code> (<code>EDA_LOCAL_MODEL</code>, default <code>llama3.1:8b</code>), <code>ollama_host</code>, <code>capability_map</code>, <code>memory_path</code> (<code>runs/memory.json</code>), <code>runs_dir</code>, <code>prompts_dir</code>, <code>triage_prompt</code> (<code>EDA_TRIAGE_PROMPT</code>, default <code>v1</code>), and since iteration 3: <code>temperature</code> (<code>EDA_TEMPERATURE</code>, local tier only), <code>cloud_max_tokens</code> (8,000), <code>cloud_effort</code>, and <code>pricing</code> (<code>config/pricing.yaml</code>). The eval harness overrides fields per batch with <code>settings.model_copy(update=…)</code>, so no <code>.env</code> edit is needed to compare models. <code>load_dotenv()</code> runs when the file is imported, so values in <code>.env</code> are already in the environment.", by:"cli, eval, tests"},
+    {k:"fn", n:"make_llm_factory", s:"(settings, mock=False, mock_fail_first=False, mock_fail_always=False) -> (tier -> LLMClient)", d:"Returns a function. With <code>mock=True</code> it returns the same <code>MockClient</code> for every tier, which is why the demo prints <code>tier=local model=mock-triage-v1</code>. Otherwise cloud gets an <code>AnthropicClient</code> (with the token floor and effort from settings) and everything else an <code>OllamaClient</code> (with the temperature from settings).", by:"cli._orchestrator, eval run, tests", py:"<b>A function that returns a function.</b> The sub-agent does not know which models exist; it only calls <code>llm_factory(tier)</code>. Swapping models for the deployment study means changing one place."},
+  ]
+},
+{
+  path: "agent/cost.py", layer: 1, kind: "det", added: "iteration 3",
+  role: "Turns a call’s tokens or seconds into dollars, using rates you copy into <code>config/pricing.yaml</code>. With no rates it returns nothing and reports fall back to tokens and latency, so a stale price can never sneak into the results.",
+  imports: [], usedBy: ["agent/cli.py","eval/run_eval.py"],
+  items: [
+    {k:"fn", n:"_check", s:"(name, value)", d:"Raises a clear error if a rate is anything other than a number or empty. Added in 3b after a stray period turned <code>null</code> into the text <code>null.</code>.", by:"load_pricing"},
+    {k:"fn", n:"load_pricing", s:"(path) -> dict", d:"Reads the pricing file, checks every rate, and turns an unquoted date such as <code>2026-10-26</code> into text (YAML reads it as a date object, which crashed the summary writer: iteration 3c).", by:"cli.triage, eval run"},
+    {k:"fn", n:"cost_usd", s:"(call, pricing) -> float | None", d:"No-model route: free. Cloud: input tokens × input rate + output tokens × output rate, per million. Local: seconds × (cost per hour ÷ 3,600), if you set one. Anything unpriced returns <code>None</code>. An escalated call is priced at the cloud rate for all its tokens, which slightly overstates it.", by:"cli.triage, eval run"},
   ]
 },
 {
@@ -481,24 +508,42 @@ const FILES = [
 {
   path: "agent/cli.py", layer: 5, kind: "entry",
   role: "What runs when you type <code>eda</code>. Turns flags into Python arguments, wires the pieces together, and prints the result with colors and tables.",
-  imports: ["agent/intake.py","agent/config.py","agent/decision.py","agent/memory.py","agent/observe/logs.py","agent/observe/rules.py","agent/orchestrator.py"], usedBy: [],
+  imports: ["agent/intake.py","agent/config.py","agent/cost.py","agent/decision.py","agent/memory.py","agent/observe/logs.py","agent/observe/rules.py","agent/orchestrator.py"], usedBy: [],
   py: "<b>Typer.</b> <code>@app.command()</code> above a function turns it into a sub-command; each parameter becomes a flag (<code>good_image</code> becomes <code>--good-image</code>). <code>typer.Option(None, help=…)</code> sets the default and the help text you see in <code>eda triage --help</code>.",
   items: [
     {k:"fn", n:"_orchestrator", s:"(settings, ctx, tier, prompt=None) -> Orchestrator", d:"Loads the capability map. <code>--tier local</code> or <code>cloud</code> overwrites every entry with that tier. <code>--tier mock</code> keeps the map but makes the factory return the mock. <code>--tier auto</code> uses the map as is, which today means local for Triage.", by:"triage"},
-    {k:"fn", n:"triage", s:"(log, --symptom, --suspect, --image, --good-image, --build-tree, --platform, --tier, --offline, --privacy, --prompt)", d:"<code>eda triage</code>. Builds the context, the orchestrator, runs <code>run_triage</code> on the loaded log, and renders the report. <code>--build-tree</code> is accepted and stored but not used until Phase 2.", by:"you"},
+    {k:"fn", n:"triage", s:"(log, --symptom, --suspect, --image, --good-image, --build-tree, --platform, --tier, --offline, --privacy, --prompt, --temperature)", d:"<code>eda triage</code>. Builds the context, the orchestrator, runs <code>run_triage</code> on the loaded log, prices the call with <code>cost_usd</code>, and renders the report. <code>--build-tree</code> is accepted and stored but not used until Phase 2.", by:"you"},
     {k:"fn", n:"baseline", s:"(log)", d:"<code>eda baseline</code>. Regex verdict and evidence lines only, no model.", by:"you, make baseline"},
     {k:"fn", n:"memory_list", s:"()", d:"<code>eda memory list</code>. Table of stored entries with signature, platform, class, confidence, provenance, trusted.", by:"you"},
     {k:"fn", n:"memory_promote", s:"(signature, platform)", d:"<code>eda memory promote</code>. The human-validation step.", by:"you"},
-    {k:"fn", n:"_render", s:"(report)", d:"Prints the panel (class, confidence, tier, model, attempts, latency, tokens), the summary, the evidence table, the baseline and prompt version, the evidence-fidelity line with each bad citation, notes, the image warning, and where the report was saved.", by:"triage"},
+    {k:"fn", n:"_render", s:"(report)", d:"Prints the panel (class, confidence, tier, model, attempts, latency, tokens, and the cost when <code>config/pricing.yaml</code> has a rate for that tier), the summary, the evidence table, the baseline and prompt version, the evidence-fidelity line with each bad citation, notes, the image warning, and where the report was saved.", by:"triage"},
   ]
 },
 {
-  path: "eval/run_eval.py", layer: 5, kind: "entry",
-  role: "The batch harness. Runs Triage over every scenario in <code>eval/scenarios.yaml</code>, for each tier and repeat, with and without a misleading prior, writes one CSV row per run, and prints a summary.",
-  imports: ["agent/intake.py","agent/config.py","agent/decision.py","agent/memory.py","agent/observe/logs.py","agent/orchestrator.py"], usedBy: [],
+  path: "eval/run_eval.py", layer: 5, kind: "entry", changed: "3, 3b, 3c, 3d",
+  role: "The batch harness. Checks the model and key, runs Triage over every scenario in <code>eval/scenarios.yaml</code> for each tier and repeat, with and without a misleading prior, writes one CSV row per run and a summary, and can publish both to <code>docs/results/</code>. A run that fails becomes a row; a batch whose first three runs fail the same way stops and publishes nothing.",
+  imports: ["agent/intake.py","agent/config.py","agent/cost.py","agent/decision.py","agent/memory.py","agent/observe/logs.py","agent/observe/rules.py","agent/orchestrator.py"], usedBy: [],
   items: [
-    {k:"fn", n:"run", s:"(scenarios_path, tiers, repeats, out_dir, mock, prompt=None) -> dict", d:"Four nested loops: tier × scenario × repeat × prior. Scenarios with a <code>misleading_symptom</code> run twice per repeat (honest prior, then misleading), which is why 7 scenarios give n = 10 per repeat. A fresh decision model and orchestrator per run; one memory file per tier so arms do not share hits. Writes <code>eval/results/results_&lt;timestamp&gt;.csv</code>.", by:"the <code>__main__</code> block when you run the script"},
-    {k:"fn", n:"summarize", s:"(rows) -> dict", d:"Per tier: n, accuracy and baseline accuracy (honest-prior rows only), accuracy with the misleading prior, the anchoring gap between them, mean latency, mean tokens, mean evidence fidelity, prompt versions, escalation count.", by:"run"},
+    {k:"class", n:"BatchAborted", s:"(RuntimeError)", d:"Raised when a batch is stopped before it writes anything: a preflight problem, or identical failures at the start. The command prints the message and exits with code 2.", by:"preflight via run, _maybe_abort"},
+    {k:"fn", n:"preflight", s:"(tiers, settings) -> list[str]", d:"Before any run: asks Ollama whether it can serve the local model, and for the cloud tier checks that a key is set and that the API accepts it for the cloud model. Returns a list of problems in plain words, such as “Try: ollama pull llama3.2:3b”. Added in 3d after a batch failed 30 times because the model was never pulled.", by:"run (skipped for mock runs, injected factories, and --skip-preflight)"},
+    {k:"const", n:"FIELDS", s:"[\"tier\", \"model\", \"prompt\", \"temperature\", …, \"error\"]", d:"The CSV columns, one row per run. Cloud rows record temperature as “provider default”, because the API no longer accepts one.", by:"run"},
+    {k:"fn", n:"run", s:"(scenarios_path, tiers, repeats, out_dir, mock, prompt, temperature, local_model, cloud_model, label, publish, publish_dir, factory, no_escalation, fail_fast=3, check=True) -> dict", d:"Preflight, then tier × scenario × repeat × prior. Each run gets a fresh decision model and orchestrator; memory is one file per tier. With <code>no_escalation</code>, local runs get a cloud budget of zero, so a local failure stays an error instead of becoming a cloud answer. Failed runs become rows with the error text. Writes <code>results_&lt;time&gt;_&lt;label&gt;.csv</code> and <code>.summary.json</code>; with <code>publish</code> also copies them to <code>docs/results/&lt;label&gt;.*</code>.", by:"the command line, tests"},
+    {k:"fn", n:"_maybe_abort", s:"(tier, tier_rows, fail_fast)", d:"After the first <code>fail_fast</code> runs of a tier (3 by default), if all of them failed with the same kind of error, raises <code>BatchAborted</code>. Thirty identical failures would prove nothing.", by:"run"},
+    {k:"fn", n:"_pct", s:"(xs, q) -> float | None", d:"Nearest-rank percentile, used for 95th-percentile latency: the slow tail an engineer actually waits through.", by:"summarize"},
+    {k:"fn", n:"_mean", s:"(xs) -> float | None", d:"Mean that ignores blanks, so failed runs do not distort averages.", by:"summarize"},
+    {k:"fn", n:"summarize", s:"(rows) -> dict", d:"Per tier: n, errors, escalations and their rate; accuracy and baseline accuracy (a failed run counts as wrong); accuracy with the misleading prior; and, from answered runs only, the anchoring gap, consistency across repeats, evidence fidelity, mean and p95 latency, tokens, and cost when every run is priced. When some calls escalated, <code>without_escalation</code> repeats the answer metrics for the calls that stayed local.", by:"run, tests"},
+  ]
+},
+{
+  path: "eval/plot.py", layer: 5, kind: "entry", added: "iteration 3",
+  role: "Reads every published batch in <code>docs/results/*.summary.json</code> and regenerates the deployment chart and the results table. Run it after each <code>--publish</code>.",
+  imports: [], usedBy: [],
+  items: [
+    {k:"fn", n:"load", s:"(results_dir) -> list[dict]", d:"One entry per batch and tier, with the model, prompt and temperature pulled from the summary.", by:"main"},
+    {k:"fn", n:"fmt", s:"(v, kind) -> str", d:"Formats numbers for the table, or a dash when a metric did not exist yet.", by:"table, main"},
+    {k:"fn", n:"table", s:"(entries) -> str", d:"The Markdown results table, including a “finished on cloud” column for batches that escalated.", by:"main"},
+    {k:"fn", n:"chart", s:"(entries, out)", d:"Two panels: accuracy and fidelity per batch; fidelity against seconds per call, with marker size for tokens, teal for local and violet for cloud. The time axis starts at zero so differences are not exaggerated.", by:"main"},
+    {k:"fn", n:"main", s:"(results_dir) -> int", d:"Writes <code>docs/results/deployment.png</code> and <code>docs/results/README.md</code>, adding a note for every batch with escalations.", by:"make plot"},
   ]
 },
 {
@@ -562,6 +607,49 @@ const FILES = [
     {k:"test", n:"test_mock_client_handles_empty_excerpt", s:"()", d:"With no numbered lines, the mock answers unknown.", by:"make test"},
   ]
 },
+{
+  path: "tests/test_cost.py", layer: 9, kind: "test", added: "iteration 3",
+  role: "Checks pricing and cost.",
+  imports: ["agent/cost.py"], usedBy: [],
+  items: [
+    {k:"test", n:"test_unpriced_is_none", s:"()", d:"No rates, no cost.", by:"make test"},
+    {k:"test", n:"test_cloud_cost_uses_per_million_rates", s:"()", d:"1M input and 100k output tokens at $3 and $15 per million cost $4.50.", by:"make test"},
+    {k:"test", n:"test_unknown_cloud_model_is_none", s:"()", d:"A model with no rates is not priced.", by:"make test"},
+    {k:"test", n:"test_local_cost_from_wall_clock", s:"()", d:"10 seconds at $0.36 an hour is $0.001.", by:"make test"},
+    {k:"test", n:"test_no_llm_route_is_free", s:"()", d:"A trusted-memory answer costs nothing.", by:"make test"},
+    {k:"test", n:"test_typo_in_pricing_file_fails_fast", s:"()", d:"<code>null.</code> is rejected with the field named.", by:"make test"},
+    {k:"test", n:"test_valid_pricing_file_loads", s:"()", d:"A correct file loads.", by:"make test"},
+    {k:"test", n:"test_unquoted_date_becomes_text", s:"()", d:"<code>checked_on: 2026-10-26</code> comes back as text.", by:"make test"},
+  ]
+},
+{
+  path: "tests/test_eval.py", layer: 9, kind: "test", added: "iteration 3",
+  role: "Checks the batch harness end to end with the mock model.",
+  imports: ["agent/config.py","eval/run_eval.py"], usedBy: [],
+  items: [
+    {k:"test", n:"test_mock_batch_counts_and_consistency", s:"(tmp_path)", d:"Seven scenarios, two repeats: 20 runs, no errors, consistency 1.0.", by:"make test"},
+    {k:"test", n:"test_failed_runs_become_rows_not_crashes", s:"(tmp_path)", d:"Every run fails: 10 error rows, accuracy 0, and consistency and anchoring left empty.", by:"make test"},
+    {k:"test", n:"test_publish_requires_label", s:"(tmp_path)", d:"Publishing needs a name.", by:"make test"},
+    {k:"test", n:"test_publish_copies_csv_and_summary", s:"(tmp_path)", d:"Both files land in the publish folder.", by:"make test"},
+    {k:"test", n:"test_overrides_reach_the_settings", s:"(tmp_path)", d:"Prompt, temperature and model overrides are recorded in the summary.", by:"make test"},
+    {k:"test", n:"test_consistency_detects_disagreement", s:"()", d:"Two repeats with different answers give consistency 0.", by:"make test"},
+    {k:"test", n:"test_summary_survives_a_dated_pricing_file", s:"(tmp_path, monkeypatch)", d:"The exact situation that broke iteration 3.", by:"make test"},
+    {k:"test", n:"test_fail_fast_stops_before_publishing", s:"(tmp_path)", d:"Three identical failures stop the batch; no CSV, nothing published.", by:"make test"},
+    {k:"fn", n:"_split_factory", s:"()", d:"Test helper: a local model that always fails and a cloud model that always answers.", by:"the two escalation tests"},
+    {k:"test", n:"test_escalations_are_reported_separately", s:"(tmp_path)", d:"Every call escalates: 10 escalations, rate 1.0, the cloud model listed.", by:"make test"},
+    {k:"test", n:"test_no_escalation_keeps_local_failures_local", s:"(tmp_path)", d:"With <code>no_escalation</code>, the same failures stay errors.", by:"make test"},
+    {k:"test", n:"test_preflight_catches_a_missing_local_model", s:"(tmp_path, monkeypatch)", d:"A fake Ollama without the model stops the batch with “ollama pull”.", by:"make test"},
+  ]
+},
+{
+  path: "tests/test_anthropic_client.py", layer: 9, kind: "test", added: "iteration 3b",
+  role: "Guards the hosted client against the SDK change that broke the first cloud call.",
+  imports: ["agent/llm/anthropic_client.py"], usedBy: [],
+  items: [
+    {k:"test", n:"test_no_sampling_parameters_and_token_floor", s:"(monkeypatch)", d:"No temperature, top_p or top_k is ever sent; the token cap is at least 8,000; thinking blocks are skipped in the text.", by:"make test"},
+    {k:"test", n:"test_effort_is_sent_only_when_set", s:"(monkeypatch)", d:"<code>output_config.effort</code> appears only when configured.", by:"make test"},
+  ]
+},
 ];
 
 const OTHER_FILES = [
@@ -570,6 +658,7 @@ const OTHER_FILES = [
   {g:"Prompts and config", p:"prompts/CHANGELOG.md", what:"Why each prompt version exists, naming the test failure behind it. This becomes the graded Prompt and Testing Appendix.", reads:"You, the grader", edit:"Every new prompt version."},
   {g:"Prompts and config", p:"prompts/README.md", what:"The versioning rule and which sub-agent uses which schema.", reads:"Team", edit:"When a sub-agent is added."},
   {g:"Prompts and config", p:"config/capability_map.yaml", what:"Decision model v1: the default tier for each sub-agent.", reads:"DecisionModel.from_yaml", edit:"After the deployment study shows where local is good enough."},
+  {g:"Prompts and config", p:"config/pricing.yaml", what:"Rates for dollar cost: per million tokens for each cloud model, optionally per hour for the local host, with the date you checked and the source page.", reads:"agent/cost.py", edit:"When the provider changes prices; the loader rejects anything that is not a number."},
   {g:"Prompts and config", p:"eval/scenarios.yaml", what:"The labeled test cases: which log, the right answer, an honest symptom, a misleading one, a claimed image.", reads:"eval/run_eval.py", edit:"When you add a sample or a fault-corpus capture."},
   {g:"Data", p:"samples/*.log (6 files)", what:"Synthetic ARM64 serial logs, one per failure class: oom_kill, panic_early, failed_unit, crash_loop, no_boot, hang. None came from a real board.", reads:"Tests, eval, demos", edit:"Replaced by real qemuarm64 captures in Phase 2."},
   {g:"Data", p:"samples/README.md", what:"What each sample contains and its label.", reads:"Team, grader", edit:"With the samples."},
@@ -580,6 +669,8 @@ const OTHER_FILES = [
   {g:"Docs", p:"docs/architecture.md, .pdf", what:"The full design document.", reads:"Grader, team", edit:"When the design changes."},
   {g:"Docs", p:"docs/code_map.md", what:"Mermaid diagrams of the code; GitHub renders them.", reads:"Team", edit:"With every structural code change."},
   {g:"Docs", p:"docs/diagrams/*.svg, docs/pdf.css, docs/README.md", what:"Figures, the PDF stylesheet, and the docs index.", reads:"The PDF build, team", edit:"Rarely."},
+  {g:"Docs", p:"docs/results/", what:"Published batches (<code>&lt;label&gt;.csv</code>, <code>&lt;label&gt;.summary.json</code>), <code>deployment.png</code> and a generated <code>README.md</code> table. This is what the report cites.", reads:"eval/plot.py, the report, the grader", edit:"Never by hand: publish with <code>--publish</code>, then run <code>eval/plot.py</code>."},
+  {g:"Docs", p:"docs/explorer.html", what:"These pages, as a file you can open in any browser.", reads:"You, teammates", edit:"With each iteration."},
   {g:"Docs", p:"eval/README.md", what:"How to run the harness and what each metric means.", reads:"Team", edit:"When a metric is added."},
   {g:"Project", p:"requirements.txt", what:"Dependencies with minimum versions.", reads:"make setup, pip", edit:"When a library is added. Run make lock after installing to pin exact versions."},
   {g:"Project", p:"pyproject.toml", what:"Package name, dependencies, the <code>eda</code> command, and ruff and pytest settings.", reads:"pip install -e ., ruff, pytest", edit:"Rarely."},
@@ -595,7 +686,7 @@ const GENERATED = [
   {p:".env", what:"Your API key and model choices. Never commit it.", badge:"secret"},
   {p:"runs/triage_<timestamp>.json", what:"One full report per eda triage run.", badge:"generated"},
   {p:"runs/memory.json", what:"Case memory: provisional and trusted entries.", badge:"generated"},
-  {p:"eval/results/results_<timestamp>.csv", what:"One row per eval run.", badge:"generated"},
+  {p:"eval/results/results_<time>_<label>.csv, .summary.json", what:"Every batch, published or not. Publish the ones you report.", badge:"generated"},
   {p:"eval/results/memory_<tier>.json, eval/results/runs/", what:"Memory and per-run reports from eval batches.", badge:"generated"},
 ];
 
@@ -612,7 +703,8 @@ const SETUP = [
    disk:"Nothing new.", verify:"<code>ls</code> shows <code>agent/</code>, <code>prompts/</code>, <code>Makefile</code>, <code>README.md</code>."},
   {t:"Save a first snapshot with git", cmd:"git init\ngit add .\ngit commit -m \"Phase 1: T0 triage MVP\"",
    what:"Turns the folder into a git repository and records every file as the first commit. From now on git can show you exactly what changed.",
-   disk:"A hidden <code>.git/</code> folder holding the history.", verify:"<code>git log --oneline</code> shows one line.", done:true},
+   disk:"A hidden <code>.git/</code> folder holding the history.", verify:"<code>git log --oneline</code> shows one line.", done:true,
+   gotcha:"If git says your identity was “configured automatically”, set it once with <code>git config --global user.name</code> and <code>user.email</code>: it is the name GitHub shows on every commit."},
   {t:"Publish to GitHub", cmd:"git branch -M main\ngit remote add origin https://github.com/<you>/embedded-debug-agent.git\ngit push -u origin main",
    what:"Create an empty repository on github.com first, with “Add a README” unchecked. Then these lines connect your folder to it and upload the history.",
    disk:"Nothing locally; the code now also lives on GitHub.", verify:"The repository page on GitHub shows your files and README.",
@@ -638,9 +730,18 @@ const SETUP = [
   {t:"One real triage", cmd:"eda triage samples/oom_kill.log --tier local --privacy \\\n    --platform qemuarm64 --symptom \"telemetry dies a minute after boot\"",
    what:"The same pipeline, but a real model answers. <code>--privacy</code> bars the cloud, so you know it was local. The One run page walks through exactly this command.",
    disk:"A report in <code>runs/</code>; a provisional entry in <code>runs/memory.json</code>.", verify:"<code>tier=local model=llama3.1:8b</code>, real token counts, and a green fidelity line with v2.", done:true},
-  {t:"A batch of runs", cmd:"python eval/run_eval.py --tiers local --repeats 3 --prompt v2",
-   what:"Runs every scenario three times and averages the results. This is how you get numbers for the report rather than impressions from one run.",
-   disk:"<code>eval/results/results_&lt;time&gt;.csv</code> and per-run reports.", verify:"A summary with <code>n: 30</code>.", done:true},
+  {t:"Fill in the prices", cmd:"open config/pricing.yaml",
+   what:"Copy the current per-million-token rates for your cloud model from the provider’s pricing page, with the date and the page address. Rates are left empty in the repository on purpose, so no stale price reaches a report. The loader rejects anything that is not a number.",
+   disk:"Your edited <code>config/pricing.yaml</code>.", verify:"<code>eda triage … --tier cloud</code> ends its first line with <code>cost=$0.0…</code>.", done:true,
+   gotcha:"Write <code>null</code>, not <code>null.</code>: a stray period turns it into text."},
+  {t:"Check the cloud tier once", cmd:"eda triage samples/oom_kill.log --tier cloud --prompt v2",
+   what:"One hosted call before a whole batch. It proves the SDK, the key, the model ID and the pricing in under a minute. Your first try found the SDK change (iteration 3b) and then a key problem.",
+   disk:"A report in <code>runs/</code>.", verify:"<code>tier=cloud model=claude-sonnet-5-5 … cost=$0.0161</code> on your run.", done:true,
+   gotcha:"A 401 “invalid x-api-key” means the key in <code>.env</code> is a placeholder or wrong, or an older key exported in your shell is overriding it: <code>load_dotenv()</code> never replaces a variable that is already set."},
+  {t:"Run the deployment study", cmd:"make study\npython eval/run_eval.py --tiers cloud --repeats 3 --prompt v2 --label cloud-v2 --publish\npython eval/run_eval.py --tiers local --local-model llama3.2:3b --repeats 3 --prompt v2 --label tiered-3b-cloud-v2 --publish\npython eval/plot.py",
+   what:"Each batch runs every scenario three times on one configuration and, with <code>--publish</code>, lands in <code>docs/results/</code>. <code>make study</code> runs the two pure local models with <code>--no-escalation</code> (needs iteration 3d). <code>plot.py</code> redraws the chart and the table from everything published.",
+   disk:"<code>eval/results/*.csv</code> and <code>.summary.json</code>; published copies and <code>deployment.png</code> in <code>docs/results/</code>.", verify:"Each summary says <code>\"errors\": 0</code>.",
+   gotcha:"zsh does not treat <code>#</code> as a comment when you paste a command, so never paste command lines with comments on them. Pull a model before its batch; from iteration 3d, a preflight check stops the batch if you forget."},
   {t:"Apply a patch from the design chat", cmd:"git apply ~/Downloads/<name>.patch\nmake test\ngit add -A && git commit -m \"iteration N: …\"\ngit push",
    what:"Each iteration arrives as a patch: a text file listing exactly which lines change. <code>git apply</code> makes the changes, the tests confirm nothing broke, the commit records it, the push publishes it.",
    disk:"Changed and new files, as listed by <code>git status</code>.", verify:"<code>make test</code> passes and <code>git log</code> shows the new commit.",
@@ -691,7 +792,7 @@ const FLOW = [
   {mods:["config"], fn:"agent/config.py · Settings()", t:"Load your settings",
    d:"Importing <code>config.py</code> already ran <code>load_dotenv()</code>, so everything in your <code>.env</code> is in the environment. <code>Settings()</code> reads it. <code>--prompt v2</code> on the command line wins over <code>EDA_TRIAGE_PROMPT</code>.",
    inp:".env  →  EDA_LOCAL_MODEL=llama3.1:8b, EDA_TRIAGE_PROMPT=v2, ANTHROPIC_API_KEY=…",
-   out:"Settings(cloud_model=\"claude-sonnet-5-5\",\n         local_model=\"llama3.1:8b\",\n         triage_prompt=\"v2\",\n         capability_map=\".../config/capability_map.yaml\",\n         memory_path=\".../runs/memory.json\",\n         runs_dir=\".../runs\")"},
+   out:"Settings(cloud_model=\"claude-sonnet-5-5\",\n         local_model=\"llama3.1:8b\",\n         triage_prompt=\"v2\",\n         temperature=0.0,              # local tier only\n         cloud_max_tokens=8000,        # room for the cloud model's thinking\n         cloud_effort=None,            # provider default\n         pricing=\".../config/pricing.yaml\",\n         capability_map=\".../config/capability_map.yaml\",\n         memory_path=\".../runs/memory.json\",\n         runs_dir=\".../runs\")"},
   {mods:["intake","schemas"], fn:"agent/intake.py · build_context()", t:"Package what you told it",
    d:"Your flags become one <code>SessionContext</code>. <code>--privacy</code> becomes <code>privacy_restricted: true</code>, which will bar the cloud tier for the whole session. Pydantic checks every field as the object is created.",
    inp:"build_context(symptom=\"telemetry dies a minute after boot\",\n              platform=\"qemuarm64\", offline=False, privacy=True)",
@@ -733,7 +834,7 @@ const FLOW = [
    d:"The system prompt is a file, not a string in the code: <code>prompts/triage/v2.md</code>. That is what makes prompt versions comparable and the revision history gradeable. This is the section v2 added after your v1 run cited line 2021 for line 21:",
    out:"## How to cite evidence (read this twice)\nEvery line in the excerpt starts with a label like `L0021:`. The number after `L`,\nwith leading zeros removed, is the line number. Worked example:\n\n    excerpt line:  L0042: [   44.120401] Out of memory: Killed process 812 ...\n    your JSON:     {\"line_no\": 42, \"text\": \"[   44.120401] Out of memory: ...\", ...}\n\n- `line_no` is 42, not 0042, not 2042, not 442.\n- `text` is the whole line, copied character for character. Never write `...`."},
   {mods:["base","ollama"], fn:"agent/llm/ollama_client.py · complete()", t:"Call the model",
-   d:"<code>SubAgent.run</code> asks the factory for the local client and sends the system prompt plus the message to Ollama, at temperature 0 with JSON-only output. This is the only slow step: your v2 batch averaged 17.8 seconds and about 2,040 tokens per call on the MacBook Air.",
+   d:"<code>SubAgent.run</code> asks the factory for the local client and sends the system prompt plus the message to Ollama, at temperature 0 with JSON-only output. This is the only slow step: your local 8B batches averaged 16.8 to 17.8 seconds and about 2,040 tokens per call on the MacBook Air. With <code>--tier cloud</code> the factory returns an <code>AnthropicClient</code> instead, which sends no temperature (the SDK removed it) and allows up to 8,000 tokens for thinking: 11.2 seconds, 3,902 tokens and $0.020 per call in your cloud batch.",
    inp:"OllamaClient(\"llama3.1:8b\").complete(system=v2.md, user=payload)",
    outLabel:"A reply that passes every check (the kind v2 produced)", out:"__V2REPLY__"},
   {mods:["base","schemas"], fn:"agent/subagents/base.py · extract_json() + model_validate()", t:"Check the reply’s shape",
@@ -752,14 +853,61 @@ const FLOW = [
    d:"Everything from this run goes into one JSON file. The eval harness reads exactly these fields when it builds its CSV, so a single run and a batch speak the same language.",
    out:"runs/triage_20261025T003935123456Z.json\n{\n  \"source\", \"prompt_version\": \"v2\", \"context\", \"kernel_banner\",\n  \"image_identity_note\", \"features\", \"baseline_rule_class\": \"oom\",\n  \"triage\", \"call\", \"evidence_check\", \"agrees_with_baseline\": true,\n  \"decision_log\", \"saved_to\"\n}"},
   {mods:["cli"], fn:"agent/cli.py · _render()", t:"Show you the result",
-   d:"Back in the CLI, Rich draws the panel and tables you see in the terminal. Every number on screen came from one of the previous steps.",
+   d:"Back in the CLI, the call is priced with <code>cost_usd</code> and Rich draws the panel and tables you see in the terminal. Every number on screen came from one of the previous steps. The cost appears only for tiers with a rate in <code>config/pricing.yaml</code>, so this local run shows none; your cloud run showed <code>cost=$0.0161</code>.",
    out:"╭─ Triage ─────────────────────────────────────────────────────────╮\n│ oom  confidence 0.95  tier=local model=llama3.1:8b attempts=1 …  │\n╰──────────────────────────────────────────────────────────────────╯\ntelemetryd grew until the kernel OOM killer killed it …\n  L0021  [   44.118205] telemetryd invoked oom-killer: …\n  L0042  [   44.120401] Out of memory: Killed process 812 …\n  L0043  [   44.188902] systemd[1]: telemetryd.service: A process …\nbaseline (rules): oom  agrees=True   prompt=v2\nevidence fidelity: 3/3 cited lines are real and verbatim (1.00)\nsaved runs/triage_….json"},
 ];
 
-const RUNS = [
-  {name:"First local batch", cmd:"--tiers local --repeats 1", prompt:"v1", n:10, acc:1.0, base:1.0, mis:1.0, gap:0.0, lat:14282.5, tok:1773.4, fid:null},
-  {name:"Prompt v1", cmd:"--tiers local --repeats 3 --prompt v1", prompt:"v1", n:30, acc:1.0, base:1.0, mis:1.0, gap:0.0, lat:15057.6, tok:1773.4, fid:0.26},
-  {name:"Prompt v2", cmd:"--tiers local --repeats 3 --prompt v2", prompt:"v2", n:30, acc:1.0, base:1.0, mis:1.0, gap:0.0, lat:17838.5, tok:2036.9, fid:1.0},
+const PROMPT_RUNS = [
+  {name:"Prompt v1", cmd:"--tiers local --repeats 3 --prompt v1", prompt:"v1", n:30, acc:1.0, fid:0.26, lat:15057.6, tok:1773.4},
+  {name:"Prompt v2", cmd:"--tiers local --repeats 3 --prompt v2", prompt:"v2", n:30, acc:1.0, fid:1.0, lat:17838.5, tok:2036.9},
+];
+const DEPLOY_RUNS = [
+  {name:"Local llama3.1:8b", label:"local-8b-v2", n:30, err:0, esc:0, acc:1.0, cons:1.0, fid:1.0, lat:16762.3, tok:2036.9, cost:null, color:"var(--local)", note:"4-bit quantized, MacBook Air, temperature 0"},
+  {name:"Local llama3.2:3b with cloud fallback", label:"tiered-3b-cloud-v2", n:30, err:0, esc:3, acc:1.0, cons:1.0, fid:0.898, lat:15968.7, tok:3577.9, cost:null, color:"var(--human)", note:"3 of 30 calls failed twice on 3B and were answered by the cloud; published as local-3b-v2 before iteration 3d"},
+  {name:"Cloud claude-sonnet-5-5", label:"cloud-v2", n:30, err:0, esc:0, acc:1.0, cons:1.0, fid:1.0, lat:11189.3, tok:3901.8, cost:0.020174, total:0.6052, color:"var(--cloud)", note:"provider-default sampling, adaptive thinking on"},
+];
+
+const PROGRESS = [
+  {id:"S01", t:"Architecture vision", status:"done", tests:null,
+   why:"Choosing a project that is high-stakes, fits the rubric, and has a gap in the literature: no published debugging agent works on physical boards.",
+   what:"The design document: host-resident agent, six sub-agents, three model tiers with a decision model, the T0–T3 risk gate, case memory, evaluation plan and roadmap.",
+   files:"docs/architecture.md, docs/architecture.pdf"},
+  {id:"S02", t:"Phase 1: T0 triage", status:"done", tests:30,
+   why:"The smallest thing that works end to end without a board.",
+   what:"Triage from a captured log: deterministic parsing, regex baseline, Triage sub-agent with a schema, mock, Ollama and Anthropic clients, decision model v1, case memory, the gate (built, not wired), the eval harness, six sample logs.",
+   files:"agent/, prompts/triage/v1.md, eval/, samples/, tests/", result:"Your first real run: right class, but it cited line 2021 for line 21."},
+  {id:"S03", t:"Iteration 2: evidence fidelity", status:"done", tests:35,
+   why:"Accuracy said 1.0 while the citations behind it pointed at lines that do not exist.",
+   what:"A citation check that verifies every quoted line against the log, and prompt v2 with a worked example and a ban on shortened quotes.",
+   files:"agent/observe/evidence.py, prompts/triage/v2.md", result:"Fidelity 0.26 → 1.00, for 15% more tokens and 18% more latency."},
+  {id:"S04", t:"Explorer and code map", status:"done", tests:null,
+   why:"Understanding every file and function before building further.",
+   what:"These pages, and Mermaid diagrams GitHub renders. Building the simulators found a wrong retry diagram, later fixed.",
+   files:"docs/explorer.html, docs/code_map.md"},
+  {id:"S05", t:"Iteration 3: deployment-study harness", status:"done", tests:46,
+   why:"The course’s core question, hosted against self-hosted, had no numbers yet.",
+   what:"Per-batch model, prompt and temperature switches; failed runs recorded as rows; consistency; dollar cost from a pricing file; publishing to docs/results; the chart and table. Also the code-map fix and the memory-reuse wording.",
+   files:"eval/run_eval.py, eval/plot.py, agent/cost.py, config/pricing.yaml"},
+  {id:"3b", t:"Iteration 3b: cloud client", status:"done", tests:50,
+   why:"The first cloud call failed: Anthropic’s SDK 1.0 had removed temperature from the API call.",
+   what:"The cloud client sends no sampling parameters, leaves 8,000 tokens for thinking, and records cloud rows as provider-default sampling. The pricing file is checked at startup.",
+   files:"agent/llm/anthropic_client.py, agent/cost.py", result:"A finding for the report: the hosted tier can no longer be pinned to temperature 0."},
+  {id:"3c", t:"Iteration 3c: dated pricing file", status:"done", tests:52,
+   why:"After you filled in the prices, five tests failed: YAML read the date as a date object and the summary could not be saved.",
+   what:"Dates become text when the pricing file loads, and the summary writer accepts any value.",
+   files:"agent/cost.py, eval/run_eval.py"},
+  {id:"S06", t:"Deployment batches", status:"progress", tests:null,
+   why:"Measure each configuration on the same 30 runs.",
+   what:"Local 8B, cloud Sonnet 5.5, and local 3B (which quietly escalated 3 calls to the cloud). Still to run: pure local 3B, 8-bit 8B, a temperature batch.",
+   files:"docs/results/", result:"Cloud is faster than the MacBook Air (11.2 s against 16.8 s) for 2 cents a call; all configurations score 1.00 on accuracy, so the scenarios are too easy."},
+  {id:"3d", t:"Iteration 3d: preflight and pure local", status:"ready", tests:56,
+   why:"A batch failed 30 times in one second because the model had never been pulled, and the 3B numbers hid 3 cloud answers.",
+   what:"A preflight check of the model and key; fail-fast after three identical failures; --no-escalation for pure local numbers; an escalation split and 95th-percentile latency in every summary.",
+   files:"eval/run_eval.py, eval/plot.py"},
+  {id:"S07", t:"Next: hard scenarios", status:"next", tests:null,
+   why:"Accuracy is 1.00 everywhere, so the test set cannot show whether a model beats the regex baseline.",
+   what:"Eight to ten logs where regex goes wrong, tagged easy or hard, with accuracy reported by difficulty.",
+   files:"samples/hard/, eval/scenarios.yaml"},
 ];
 
 const SCENARIOS = [
@@ -799,6 +947,16 @@ const GLOSSARY = [
   ["Signature", "A fingerprint of a failure: first evidence line, numbers blanked, hashed.", "step-10"],
   ["Sub-agent", "One narrow job with one prompt and one output schema. Triage is the first; five more are planned.", "file-agent~subagents~base.py"],
   ["Tier", "Which compute answers a call: none, local, cloud, human. Different from risk tier.", "file-agent~schemas.py"],
+  ["Consistency", "Share of scenario-and-prior groups whose repeats all gave the same answer. Counts answered runs only.", "results"],
+  ["Escalation rate", "Share of answered calls that failed twice on the local model and were finished by the cloud.", "results"],
+  ["Fail-fast", "A batch whose first three runs fail the same way stops and publishes nothing.", "tryit"],
+  ["p95 latency", "The time 95% of calls finish within: the slow tail an engineer actually waits through.", "results"],
+  ["Preflight", "Checks before a batch starts: can Ollama serve the local model, is the API key set and accepted.", "tryit"],
+  ["Pricing file", "<code>config/pricing.yaml</code>: rates you copy from the provider, with the date checked. Empty means no dollar figures.", "file-agent~cost.py"],
+  ["Provider-default sampling", "Cloud calls send no temperature, because Anthropic’s SDK removed the parameter; the provider decides how random sampling is.", "file-agent~llm~anthropic_client.py"],
+  ["Publish", "<code>--publish</code> copies a batch’s CSV and summary to <code>docs/results/</code> under its label, where the report cites it.", "setup"],
+  ["Pure local", "A local batch run with <code>--no-escalation</code>: a local failure stays an error instead of becoming a cloud answer.", "results"],
+  ["Tiered configuration", "A small local model with the cloud as fallback: the decision model’s escalation rule at work. Your 3B batch was one.", "results"],
   ["Virtual environment", "<code>.venv/</code>: a private Python with this project’s libraries, separate from the system Python. Activate it per terminal.", "setup"],
 ];
 
@@ -809,7 +967,7 @@ const fileLink = (p, label) => FILES.some(f => f.path === p) ? `<a href="#file-$
 const KIND_COLOR = { entry: "var(--entry)", orch: "var(--trace)", det: "var(--det)", llm: "var(--local)", contract: "var(--muted)", file: "var(--muted)", stub: "var(--det)", asm: "var(--trace)", agent: "var(--trace)", test: "var(--human)" };
 const BADGE = { class: ["b-class", "class"], fn: ["b-fn", "function"], method: ["b-method", "method"], const: ["b-const", "constant"], test: ["b-test", "test"] };
 
-const TABS = [["start", "Start"], ["setup", "Setup"], ["run", "One run"], ["files", "Files"], ["functions", "Functions"], ["tryit", "Try it"], ["results", "Results"], ["glossary", "Glossary"]];
+const TABS = [["start", "Start"], ["progress", "Progress"], ["setup", "Setup"], ["run", "One run"], ["files", "Files"], ["functions", "Functions"], ["tryit", "Try it"], ["results", "Results"], ["glossary", "Glossary"]];
 let state = { view: "start", step: 0, file: null };
 let pendingOpen = null;
 
@@ -826,7 +984,7 @@ function vStart() {
   const seg = (step, title, sub, color) => `<a href="#step-${step}"><i style="background:${color}"></i><b>${title}</b><span>${sub}</span></a>`;
   return `
   <h1>How the debug agent works, one piece at a time</h1>
-  <p class="lede">Your repository has 23 Python files, two prompt versions and a handful of config files. These pages show what each piece does, in the order things actually happen, using the real values from your own runs.</p>
+  <p class="lede">Your repository has 30 Python files, two prompt versions and a handful of config files. These pages show what each piece does, in the order things actually happen, using the real values from your own runs.</p>
   <div class="pipe" aria-label="The pipeline of one run">
     ${seg(1, "You run eda", "flags become a session", "var(--entry)")}
     ${seg(5, "Read the log", "regex only, no AI", "var(--det)")}
@@ -843,11 +1001,12 @@ function vStart() {
     <tr><td><code>eda triage &lt;log&gt; …</code></td><td>The installed command. Identical to <code>python -m agent.cli triage …</code>; it lives in <code>.venv/bin/eda</code> and runs <code>agent/cli.py</code>.</td><td>You want to look at <b>one</b> log closely, try a flag, or debug a board.</td></tr>
     <tr><td><code>python eval/run_eval.py …</code></td><td>The batch harness. Runs every scenario in <code>eval/scenarios.yaml</code>, per tier and repeat, and averages.</td><td>You want <b>numbers</b>: comparing prompts, models or tiers for the report.</td></tr>
     <tr><td><code>make demo</code>, <code>make eval</code>, …</td><td>Shortcuts in the <code>Makefile</code> that run one of the two above with preset arguments.</td><td>You do not want to remember the arguments.</td></tr>
-    <tr><td><code>make test</code></td><td>Runs <code>pytest</code>: 35 automatic checks against the mock model.</td><td>After every change, before every commit.</td></tr>
+    <tr><td><code>make test</code></td><td>Runs <code>pytest</code>: 56 automatic checks against the mock model, once iteration 3d is applied.</td><td>After every change, before every commit.</td></tr>
   </table></div>
 
   <h2>Where to go next</h2>
   <ul class="routes">
+    <li><a href="#progress">Progress</a><p>Every iteration so far: what triggered it, what changed, what it measured.</p></li>
     <li><a href="#setup">Setup</a><p>Every command from an empty folder to a batch of results, what each one creates, and how to check it worked.</p></li>
     <li><a href="#run">One run</a><p>Follow one <code>eda triage</code> through 22 steps, with the real data at each step.</p></li>
     <li><a href="#files">Files</a><p>Every file: what it is for, what it imports, who uses it, and each class and function in plain words.</p></li>
@@ -859,10 +1018,43 @@ function vStart() {
 
   <h2>Where the project stands</h2>
   <div class="prose">
-    <p><b>Phase 1 is done:</b> triage from a captured log, with local and cloud tiers, a decision model, case memory and an evaluation harness. Nothing touches a board yet.</p>
-    <p><b>Iteration 2 is done:</b> your first real run showed the model citing line 2021 for line 21. A citation check now measures that, and prompt v2 fixed it: evidence fidelity went from 0.26 to 1.0 for 15% more tokens and 18% more latency. See <a href="#results">Results</a>.</p>
-    <p><b>Not built yet:</b> the Hypothesis, Probe, Verify, Regression and Skeptic sub-agents; the serial, ADB and SSH transports; using the build tree. Their places are already marked in the code.</p>
+    <p><b>Built:</b> triage from a captured log on three model tiers, a citation check, and a deployment-study harness that has measured local and hosted models side by side. Iterations 3b and 3c fixed what the first cloud call and the first filled-in pricing file broke. Iteration 3d (preflight, fail-fast, pure-local mode) is ready to apply.</p>
+    <p><b>Measured:</b> the cloud model answers faster than the MacBook Air for about 2 cents a call, and every configuration scores 1.00 on accuracy, which says the test scenarios are too easy. See <a href="#results">Results</a>.</p>
+    <p><b>Next:</b> harder scenarios, then the Hypothesis and Skeptic sub-agents, then the Raspberry Pi. The <a href="#progress">Progress</a> page has the whole history.</p>
   </div>`;
+}
+
+/* ---------- Progress ---------- */
+const ST = { done: ["done", "var(--good)"], progress: ["in progress", "var(--human)"], ready: ["ready to apply", "var(--trace)"], next: ["next", "var(--det)"] };
+function vProgress() {
+  const counts = PROGRESS.filter(p => p.tests);
+  const max = Math.max(...counts.map(p => p.tests));
+  const growth = counts.map(p => `<div><b>${p.tests}</b><i style="height:${(p.tests / max) * 90}%"></i></div>`).join("");
+  const glabels = counts.map(p => `<span>${p.id}</span>`).join("");
+  const items = PROGRESS.map(p => {
+    const [label, color] = ST[p.status];
+    return `<li style="--dot:${color}"><div></div><div>
+      <h3><span class="id">${p.id}</span>${p.t}<span class="st" style="background:${color}">${label}</span>${p.tests ? `<span class="chip">${p.tests} tests</span>` : ""}</h3>
+      <dl class="kv"><dt>Why</dt><dd>${p.why}</dd><dt>What changed</dt><dd>${p.what}</dd><dt>Files</dt><dd class="mono small">${esc(p.files)}</dd></dl>
+      ${p.result ? `<div class="res">${p.result}</div>` : ""}
+    </div></li>`;
+  }).join("");
+  return `<h1>What we have built so far</h1>
+  <p class="lede">Every iteration after the first began with something a real run exposed: a fabricated citation, a changed SDK, a date the summary could not save, a batch that failed thirty times in a second. That pattern is the story the appendix needs to tell.</p>
+  <h2 style="margin-top:1em">Automatic checks, by iteration</h2>
+  <div class="growth" aria-label="Test count by iteration">${growth}</div><div class="growth-labels">${glabels}</div>
+  <p class="small muted">Each fix arrived with the test that would have caught the problem.</p>
+  <h2>Timeline</h2>
+  <ol class="tl">${items}</ol>
+  <h2>Failures that drove the work</h2>
+  <div class="tbl"><table>
+    <tr><th>What a run showed</th><th>What changed</th><th>How we know it is fixed</th></tr>
+    <tr><td>Right class, citations on lines that do not exist (L2021 for line 21)</td><td>Citation check; prompt v2</td><td>Fidelity 0.26 → 1.00 over 30 runs; <code>test_mangled_line_number_is_relocated</code></td></tr>
+    <tr><td><code>Messages.create() got an unexpected keyword argument 'temperature'</code></td><td>Cloud client sends no sampling parameters</td><td>Your cloud call and the 30-run cloud batch; <code>test_no_sampling_parameters_and_token_floor</code></td></tr>
+    <tr><td>Five tests failed after you filled in a dated pricing file</td><td>Dates read as text; summary writer accepts anything</td><td><code>test_summary_survives_a_dated_pricing_file</code></td></tr>
+    <tr><td>A 3B batch “ran” 30 times in one second: the model was never pulled</td><td>Preflight and fail-fast</td><td><code>test_preflight_catches_a_missing_local_model</code>, <code>test_fail_fast_stops_before_publishing</code></td></tr>
+    <tr><td>The 3B numbers silently included 3 cloud answers</td><td><code>--no-escalation</code>; escalation split in summaries</td><td><code>test_no_escalation_keeps_local_failures_local</code></td></tr>
+  </table></div>`;
 }
 
 /* ---------- Setup ---------- */
@@ -878,7 +1070,7 @@ function vSetup() {
   const gen = GENERATED.map(f => `<tr><td><span class="badge ${f.badge === "secret" ? "b-secret" : "b-generated"}">${f.badge === "secret" ? "secret" : "not in git"}</span></td><td class="mono small">${esc(f.p)}</td><td>${esc(f.what)}</td></tr>`).join("");
   return `
   <h1>Setting up and running, in order</h1>
-  <p class="lede">Thirteen steps from an empty folder to a batch of results. Steps you have already done are marked. After a reboot you only need the last one.</p>
+  <p class="lede">${SETUP.length} steps from an empty folder to published results. Steps you have already done are marked. After a reboot you only need the last one.</p>
   <ol class="steps">${steps}</ol>
   <h2>What is on disk</h2>
   <div class="prose"><p>Python source files are listed on the <a href="#files">Files</a> page. Here is everything else: the files git tracks, and the files that are created on your machine and deliberately kept out of git.</p></div>
@@ -1030,7 +1222,7 @@ const DEFAULT_MAP = { triage: "local", hypothesis: "cloud", probe: "local", veri
 const pill = (t) => `<span class="tierpill t-${t}">${t}</span>`;
 function vTry() {
   return `<h1>Try the rules yourself</h1>
-  <p class="lede">Four pieces of the agent make decisions you can flip a switch on. Each simulator below follows the same rules as the Python, line for line, so what you see here is what the code does.</p>
+  <p class="lede">Five pieces of the agent make decisions you can flip a switch on. Each simulator below follows the same rules as the Python, line for line, so what you see here is what the code does.</p>
 
   <h2>Which tier answers a call?</h2>
   <div class="prose"><p><code>DecisionModel.route()</code> in <a href="#file-agent~decision.py">decision.py</a>, with the <code>--tier</code> override from <a href="#file-agent~cli.py">cli.py</a>.</p></div>
@@ -1039,6 +1231,7 @@ function vTry() {
     <label class="col"><span>--tier flag</span><select id="a_flag"><option value="auto">auto (use the capability map)</option><option>local</option><option>cloud</option><option value="mock">mock</option></select></label>
     <label><input type="checkbox" id="a_priv"> --privacy (logs may not leave the bench)</label>
     <label><input type="checkbox" id="a_off"> --offline</label>
+    <label><input type="checkbox" id="a_noesc"> --no-escalation (eval, local batches: cloud budget 0)</label>
     <label><input type="checkbox" id="a_trust"> Memory has a trusted match</label>
     <label><input type="checkbox" id="a_fail"> The local model already failed twice</label>
     <label class="col"><span>Cloud calls already used this session: <b id="a_usedv">0</b> of 20</span><input type="range" id="a_used" min="0" max="20" value="0"></label>
@@ -1075,18 +1268,33 @@ function vTry() {
     </div>
     <label class="col"><span>line_no the model cited</span><input type="number" id="d_no" min="0"></label>
     <label class="col"><span>text the model quoted</span><textarea id="d_txt"></textarea></label>
-  </div><div><div class="out" id="d_out"></div><div class="logbox" id="d_log" style="margin-top:12px" aria-label="samples/oom_kill.log">${OOM_LINES.map((l, k) => `<div data-l="${k + 1}"><b>L${String(k + 1).padStart(4, "0")}</b>${esc(l)}</div>`).join("")}</div></div></div>`;
+  </div><div><div class="out" id="d_out"></div><div class="logbox" id="d_log" style="margin-top:12px" aria-label="samples/oom_kill.log">${OOM_LINES.map((l, k) => `<div data-l="${k + 1}"><b>L${String(k + 1).padStart(4, "0")}</b>${esc(l)}</div>`).join("")}</div></div></div>
+
+  <h2>Will this batch run, or stop?</h2>
+  <div class="prose"><p><code>preflight()</code> and <code>_maybe_abort()</code> in <a href="#file-eval~run_eval.py">eval/run_eval.py</a>, from iteration 3d (ready to apply). The presets replay what actually happened to you.</p></div>
+  <div class="sim" id="simE"><div class="ctl">
+    <div class="presets"><button class="btn" data-e="0">Your 3B batch</button><button class="btn" data-e="1">Your 401</button><button class="btn" data-e="2">Healthy</button></div>
+    <label class="col"><span>--tiers</span><select id="e_tiers"><option value="local">local</option><option value="cloud">cloud</option><option value="local,cloud">local,cloud</option></select></label>
+    <label class="col"><span>--local-model</span><input type="text" id="e_model" value="llama3.2:3b"></label>
+    <label><input type="checkbox" id="e_pulled" checked> Ollama is running and the model is pulled</label>
+    <label><input type="checkbox" id="e_key" checked> ANTHROPIC_API_KEY is set</label>
+    <label><input type="checkbox" id="e_valid" checked> The API accepts that key for claude-sonnet-5-5</label>
+    <label class="col"><span>The first three runs</span><select id="e_first"><option value="ok">answer normally</option><option value="same">all fail the same way</option><option value="mixed">fail in different ways</option></select></label>
+    <label><input type="checkbox" id="e_skip"> --skip-preflight</label>
+    <label><input type="checkbox" id="e_ff0"> --fail-fast 0</label>
+  </div><div class="out" id="e_out"></div></div>`;
 }
 
 function simA() {
   const g = id => document.getElementById(id);
-  const sub = g("a_sub").value, flag = g("a_flag").value, priv = g("a_priv").checked, off = g("a_off").checked, trust = g("a_trust").checked, fail = g("a_fail").checked, used = +g("a_used").value;
+  const sub = g("a_sub").value, flag = g("a_flag").value, priv = g("a_priv").checked, off = g("a_off").checked, trust = g("a_trust").checked, fail = g("a_fail").checked, used = +g("a_used").value, noesc = g("a_noesc").checked;
   g("a_usedv").textContent = used;
   const map = { ...DEFAULT_MAP }; if (flag === "local" || flag === "cloud") Object.keys(map).forEach(k => (map[k] = flag));
-  const cloudOK = !off && !priv && used < 20;
+  const budget = noesc ? 0 : 20;
+  const cloudOK = !off && !priv && used < budget;
   const tr = [];
   tr.push([flag === "local" || flag === "cloud" ? `--tier ${flag} rewrote the map: every sub-agent → ${flag}.` : `Capability map: ${sub} → ${map[sub]}.`, ""]);
-  tr.push([`cloud_allowed() = online (${!off}) and not privacy (${!priv}) and calls used ${used} &lt; 20 → <b>${cloudOK}</b>`, ""]);
+  tr.push([`cloud_allowed() = online (${!off}) and not privacy (${!priv}) and calls used ${used} &lt; budget ${budget} → <b>${cloudOK}</b>`, ""]);
   let tier;
   if (trust) { tier = "none"; tr.push(["Trusted memory hit: answer from memory, no model.", "hit"]); }
   else {
@@ -1121,7 +1329,7 @@ function simB() {
   }
   const verdict = result === "ok"
     ? `<div class="verdict">Returned a result</div><p class="small">CallRecord: tier=${tier}, attempts=${attempts}, escalated=${escalated}. Tokens and latency are summed across all attempts.</p>`
-    : `<div class="verdict" style="color:var(--bad)">Raised an error</div><p class="small"><code>RuntimeError: triage: no valid output after ${attempts} attempts</code>. In an eval batch today this stops the run; a later iteration will record it as a failed row instead.</p>`;
+    : `<div class="verdict" style="color:var(--bad)">Raised an error</div><p class="small"><code>RuntimeError: triage: no valid output after ${attempts} attempts</code>. In an eval batch this run becomes an error row and the batch carries on (iteration 3).</p>`;
   g("b_out").innerHTML = verdict + `<ul class="trace-list">${tr.map(([t, c]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
 }
 
@@ -1190,14 +1398,68 @@ function simD() {
 }
 function loadCite(k) { const [n, t] = CITE_PRESETS[k](); document.getElementById("d_no").value = n; document.getElementById("d_txt").value = t; simD(); }
 
+const BATCH_PRESETS = [
+  { tiers: "local", model: "llama3.2:3b", pulled: false, key: true, valid: true, first: "ok", skip: false, ff0: false },
+  { tiers: "cloud", model: "llama3.2:3b", pulled: true, key: true, valid: false, first: "ok", skip: false, ff0: false },
+  { tiers: "local,cloud", model: "llama3.1:8b", pulled: true, key: true, valid: true, first: "ok", skip: false, ff0: false },
+];
+function simE() {
+  const g = id => document.getElementById(id);
+  const tiers = g("e_tiers").value.split(","), model = g("e_model").value || "llama3.2:3b";
+  const pulled = g("e_pulled").checked, key = g("e_key").checked, valid = g("e_valid").checked, skip = g("e_skip").checked, ff0 = g("e_ff0").checked;
+  let first = g("e_first").value;
+  const problems = [];
+  if (tiers.includes("local") && !pulled) problems.push(`Ollama cannot serve '${model}' (…). Is Ollama running, and has the model been pulled? Try: ollama pull ${model}`);
+  if (tiers.includes("cloud")) {
+    if (!key) problems.push("ANTHROPIC_API_KEY is not set. Add it to .env (never to the repository).");
+    else if (!valid) problems.push("The cloud check failed for 'claude-sonnet-5-5' (AuthenticationError: …).");
+  }
+  const tr = [];
+  let verdict, color = "var(--bad)", body = "";
+  if (!skip && problems.length) {
+    verdict = "Stopped at preflight";
+    tr.push(["Preflight asked Ollama and the API before running anything.", "hit"]);
+    body = `<pre><code>${esc("Preflight failed, nothing was run:\n- " + problems.join("\n- "))}</code></pre>`;
+  } else {
+    if (skip) tr.push(["Preflight skipped.", ""]); else tr.push(["Preflight passed.", "ok"]);
+    if (skip && problems.length) { first = "same"; tr.push(["The problem preflight would have caught makes every run fail the same way.", "bad"]); }
+    const failTier = tiers.includes("local") && !pulled ? "local" : tiers[0];
+    if (first === "same" && !ff0) {
+      verdict = "Stopped after three runs";
+      tr.push([`Runs 1–3 of the ${failTier} batch failed with the same error.`, "bad"]);
+      body = `<pre><code>${esc(`Stopped the ${failTier} batch: its first 3 runs all failed the same way, so nothing was written or published.`)}</code></pre>`;
+    } else if (first === "same") {
+      verdict = "Ran, and published 30 failures"; color = "var(--human)";
+      tr.push(["--fail-fast 0: the batch kept going.", "bad"]);
+      body = "<p class=\"small\">Every run became an error row and the summary says <code>\"errors\": 30</code>. This is what your first 3B batch did before iteration 3d.</p>";
+    } else if (first === "mixed") {
+      verdict = "Runs to the end"; color = "var(--human)";
+      tr.push(["Different errors are not a pattern, so the batch carries on.", "hit"]);
+      body = "<p class=\"small\">Failed runs become error rows with their messages; the summary counts them under <code>errors</code> and they count as wrong for accuracy.</p>";
+    } else {
+      verdict = "Runs to the end"; color = "var(--good)";
+      tr.push(["Runs answer normally.", "ok"]);
+      body = "<p class=\"small\">Writes <code>results_&lt;time&gt;_&lt;label&gt;.csv</code> and <code>.summary.json</code>; with <code>--publish</code>, copies them to <code>docs/results/</code>.</p>";
+    }
+  }
+  g("e_out").innerHTML = `<div class="verdict" style="color:${color}">${verdict}</div>${body}<ul class="trace-list">${tr.map(([t, c]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
+}
+function loadBatch(k) {
+  const p = BATCH_PRESETS[k], g = id => document.getElementById(id);
+  g("e_tiers").value = p.tiers; g("e_model").value = p.model; g("e_pulled").checked = p.pulled; g("e_key").checked = p.key;
+  g("e_valid").checked = p.valid; g("e_first").value = p.first; g("e_skip").checked = p.skip; g("e_ff0").checked = p.ff0; simE();
+}
+
 function mountTry() {
-  ["a_sub", "a_flag", "a_priv", "a_off", "a_trust", "a_fail", "a_used"].forEach(id => document.getElementById(id).addEventListener("input", simA));
+  ["a_sub", "a_flag", "a_priv", "a_off", "a_noesc", "a_trust", "a_fail", "a_used"].forEach(id => document.getElementById(id).addEventListener("input", simA));
   ["b_tier", "b_cloud", "b_a1", "b_a2", "b_a3"].forEach(id => document.getElementById(id).addEventListener("input", simB));
   ["c_tier", "c_cmd", "c_hyp", "c_exp", "c_ref", "c_rec", "c_yes"].forEach(id => document.getElementById(id).addEventListener("input", simC));
   document.querySelectorAll("#simC [data-p]").forEach(b => b.addEventListener("click", () => loadGate(+b.dataset.p)));
   ["d_no", "d_txt"].forEach(id => document.getElementById(id).addEventListener("input", simD));
   document.querySelectorAll("#simD [data-q]").forEach(b => b.addEventListener("click", () => loadCite(+b.dataset.q)));
-  simA(); simB(); loadGate(1); loadCite(1);
+  ["e_tiers", "e_model", "e_pulled", "e_key", "e_valid", "e_first", "e_skip", "e_ff0"].forEach(id => document.getElementById(id).addEventListener("input", simE));
+  document.querySelectorAll("#simE [data-e]").forEach(b => b.addEventListener("click", () => loadBatch(+b.dataset.e)));
+  simA(); simB(); loadGate(1); loadCite(1); loadBatch(0);
 }
 
 /* ---------- Results ---------- */
@@ -1205,52 +1467,76 @@ function bar(label, a, b, max, fmt, color) {
   const row = (tag, v, c) => `<div class="barrow"><span>${tag}</span><div class="track"><div class="fill" style="width:${Math.max(2, (v / max) * 100)}%;background:${c}"></div></div><span class="v">${fmt(v)}</span></div>`;
   return `<div class="bar"><h4>${label}</h4>${row("v1", a, "var(--det)")}${row("v2", b, color)}`;
 }
+function barGroup(label, runs, key, max, fmt, note) {
+  const rows = runs.map(r => {
+    const v = r[key];
+    return `<div class="barrow" style="grid-template-columns:118px 1fr 74px"><span class="small">${r.short}</span><div class="track"><div class="fill" style="width:${v == null ? 0 : Math.max(2, (v / max) * 100)}%;background:${r.color}"></div></div><span class="v">${v == null ? "–" : fmt(v)}</span></div>`;
+  }).join("");
+  return `<div class="bar"><h4>${label}</h4>${rows}${note ? `<p>${note}</p>` : ""}</div>`;
+}
 function vResults() {
-  const [r0, r1, r2] = RUNS;
+  const [p1, p2] = PROMPT_RUNS;
   const pct = (a, b) => `${b > a ? "+" : ""}${Math.round(((b - a) / a) * 100)}%`;
+  const D = DEPLOY_RUNS.map((r, i) => ({ ...r, short: ["Local 8B", "Local 3B + cloud", "Cloud"][i], sec: r.lat / 1000 }));
   return `<h1>What your runs measured</h1>
-  <p class="lede">Three batches on your MacBook Air with llama3.1:8b. The headline: accuracy was perfect all along, but until prompt v2 most of the citations behind it were wrong.</p>
+  <p class="lede">Two experiments so far, 150 runs in total. The prompt revision fixed fabricated citations; the deployment study put local and hosted models side by side for the first time.</p>
+
+  <h2>Experiment 1: prompt v1 against v2 (local llama3.1:8b)</h2>
   <div class="bars">
-    ${bar("Evidence fidelity", r1.fid, r2.fid, 1, v => v.toFixed(2), "var(--good)")}<p>Share of cited lines that are real and contain the quote.</p></div>
-    ${bar("Tokens per call", r1.tok, r2.tok, 2200, v => Math.round(v).toLocaleString(), "var(--local)")}<p>${pct(r1.tok, r2.tok)}: a longer prompt and full-length quotes.</p></div>
-    ${bar("Seconds per call", r1.lat / 1000, r2.lat / 1000, 20, v => v.toFixed(1) + " s", "var(--local)")}<p>${pct(r1.lat, r2.lat)}: more tokens to read and write.</p></div>
+    ${bar("Evidence fidelity", p1.fid, p2.fid, 1, v => v.toFixed(2), "var(--good)")}<p>Share of cited lines that are real and contain the quote.</p></div>
+    ${bar("Tokens per call", p1.tok, p2.tok, 2200, v => Math.round(v).toLocaleString(), "var(--local)")}<p>${pct(p1.tok, p2.tok)}: a longer prompt and full-length quotes.</p></div>
+    ${bar("Seconds per call", p1.lat / 1000, p2.lat / 1000, 20, v => v.toFixed(1) + " s", "var(--local)")}<p>${pct(p1.lat, p2.lat)}: more tokens to read and write.</p></div>
+  </div>
+  <div class="prose"><p>Accuracy was 1.00 both times. Only the citation check showed that v1’s line numbers were wrong. This is the appendix’s clearest “revision based on testing”.</p></div>
+
+  <h2>Experiment 2: where the model runs (prompt v2, 30 runs each)</h2>
+  <div class="bars">
+    ${barGroup("Seconds per call", D, "sec", 20, v => v.toFixed(1) + " s", "Lower is better. The cloud figure includes network time and the model’s thinking.")}
+    ${barGroup("Tokens per call", D, "tok", 4200, v => Math.round(v).toLocaleString(), "Cloud tokens include adaptive thinking, billed as output.")}
+    ${barGroup("Evidence fidelity", D, "fid", 1, v => v.toFixed(2), "The 3B figure mixes 27 local answers with 3 cloud ones.")}
   </div>
   <div class="tbl"><table>
-    <tr><th>Batch</th><th>Command</th><th>n</th><th>Accuracy</th><th>Baseline</th><th>With misleading prior</th><th>Fidelity</th><th>Latency</th><th>Tokens</th></tr>
-    ${RUNS.map(r => `<tr><td>${r.name}</td><td class="mono small">${esc(r.cmd)}</td><td>${r.n}</td><td>${r.acc.toFixed(2)}</td><td>${r.base.toFixed(2)}</td><td>${r.mis.toFixed(2)}</td><td>${r.fid == null ? '<span class="muted">not measured yet</span>' : r.fid.toFixed(2)}</td><td>${(r.lat / 1000).toFixed(1)} s</td><td>${Math.round(r.tok).toLocaleString()}</td></tr>`).join("")}
+    <tr><th>Configuration</th><th>Label</th><th>n</th><th>Errors</th><th>Finished on cloud</th><th>Accuracy</th><th>Consistency</th><th>Fidelity</th><th>Latency</th><th>Tokens</th><th>Cost per call</th></tr>
+    ${DEPLOY_RUNS.map(r => `<tr><td>${r.name}<br><span class="small muted">${r.note}</span></td><td class="mono small">${r.label}</td><td>${r.n}</td><td>${r.err}</td><td>${r.esc ? r.esc + " of " + r.n : "–"}</td><td>${r.acc.toFixed(2)}</td><td>${r.cons.toFixed(2)}</td><td>${r.fid.toFixed(2)}</td><td>${(r.lat / 1000).toFixed(1)} s</td><td>${Math.round(r.tok).toLocaleString()}</td><td>${r.cost == null ? '<span class="muted">electricity</span>' : "$" + r.cost.toFixed(3)}</td></tr>`).join("")}
   </table></div>
 
   <h2>What it means</h2>
   <div class="prose">
-    <p><b>One metric was hiding a problem.</b> Accuracy only asks “was the class right?” It was 1.0 in every batch. Evidence fidelity asks “do the cited lines exist and say what was quoted?” With prompt v1 it was 0.26: the model read <code>L0021</code> as 2021 and pointed at lines that do not exist. A diagnosis an engineer cannot verify is worth much less than one they can.</p>
-    <p><b>The fix had a price, and you measured it.</b> v2 adds a worked example and a ban on shortening quotes. Fidelity went to 1.0; tokens rose ${pct(r1.tok, r2.tok)} and latency ${pct(r1.lat, r2.lat)}. That trade, quality against cost, is exactly what the course’s third learning outcome asks you to analyze.</p>
-    <p><b>The model did not beat the regex baseline, and that is expected.</b> Six clean synthetic logs are easy for twelve regular expressions. The model’s value should show on long, noisy real captures, which arrive with the fault corpus in Phase 2.</p>
-    <p><b>The misleading prior did not fool it.</b> “I think the kernel must be panicking” on a crash loop still got <code>crash_loop</code>. The anchoring gap was 0.0 in every batch.</p>
+    <p><b>The hosted model was faster than your MacBook Air:</b> 11.2 seconds against 16.8, for about 2 cents a diagnosis; the whole 30-run batch cost $0.61. At a hundred diagnoses a day that is roughly two dollars, against a laptop that is busy for almost half an hour.</p>
+    <p><b>A smaller local model is not automatically cheaper in time.</b> The 3B model failed the output format twice on 3 calls out of 30, and those calls went to the cloud: the tiered design working as intended, but it means the 3B numbers are not purely local. Iteration 3d adds <code>--no-escalation</code> to measure it alone.</p>
+    <p><b>Accuracy cannot tell these models apart.</b> Every configuration scored 1.00, as did the regex baseline. Fidelity, latency and cost separate them; accuracy will only start to matter once the scenarios get harder (step S07).</p>
+    <p><b>The hosted tier lost a control the local tier still has.</b> Anthropic’s SDK no longer accepts a temperature, so cloud runs use the provider’s default sampling. Its classes still agreed across repeats, but its exact wording and citations can vary, while the local model at temperature 0 repeats itself token for token.</p>
   </div>
-  <div class="note">Your repeats produced identical token counts (1,773.4 both times). At temperature 0 Ollama gives the same answer every time, so three repeats measure latency variation, not answer variation. For real variance, compare models or prompts, or raise the temperature.</div>
 
-  <h2>How a batch is built</h2>
-  <div class="prose"><p><code>run_eval.py</code> loops over tiers, then scenarios, then repeats, then priors. Scenarios with a misleading symptom run twice per repeat, once honest and once misleading, so seven scenarios give ten runs per repeat and thirty with <code>--repeats 3</code>. Accuracy is computed on the honest runs only; the misleading runs feed the anchoring gap.</p></div>
+  <h2>How a batch runs</h2>
+  <ol class="steps">
+    <li><div></div><div><h3>Preflight</h3><p class="small">Can Ollama serve the local model? Is the API key set and accepted for the cloud model? If not, stop before anything runs. <span class="chip">iteration 3d</span></p></div></li>
+    <li><div></div><div><h3>Tier × scenario × repeat × prior</h3><p class="small">Scenarios with a misleading symptom run twice per repeat, so seven scenarios give ten runs per repeat and thirty with <code>--repeats 3</code>. Each run is the full pipeline from the <a href="#run">One run</a> page.</p></div></li>
+    <li><div></div><div><h3>One row per run</h3><p class="small">Class, correctness, fidelity, tokens, latency, cost, the tier that answered, whether it escalated. A run that fails becomes a row with its error. <code>--no-escalation</code> keeps local failures local.</p></div></li>
+    <li><div></div><div><h3>Fail-fast</h3><p class="small">If the first three runs of a tier failed the same way, stop: nothing is written or published. <span class="chip">iteration 3d</span></p></div></li>
+    <li><div></div><div><h3>Summarize</h3><p class="small">Accuracy counts failures as wrong; everything describing answers uses answered runs only. Escalated calls are split out.</p></div></li>
+    <li><div></div><div><h3>Write, publish, plot</h3><p class="small"><code>eval/results/</code> always; <code>docs/results/&lt;label&gt;.*</code> with <code>--publish</code>; then <code>python eval/plot.py</code> redraws the chart and table.</p></div></li>
+  </ol>
+
+  <h2>The scenarios</h2>
   <div class="tbl"><table><tr><th>Scenario</th><th>Log</th><th>Right answer</th><th>Misleading symptom</th><th>Claimed image</th></tr>
     ${SCENARIOS.map(s => `<tr><td class="mono small">${s.id}</td><td class="mono small">${s.log}</td><td><code>${s.label}</code></td><td>${s.mis ? "“" + esc(s.mis) + "”" : '<span class="muted">none</span>'}</td><td class="mono small">${s.img || '<span class="muted">none</span>'}</td></tr>`).join("")}
   </table></div>
 
   <h2>What each number means</h2>
   <div class="tbl"><table><tr><th>Field</th><th>Meaning</th></tr>
-    <tr><td><code>n</code></td><td>Total runs in the batch, honest and misleading.</td></tr>
-    <tr><td><code>accuracy</code></td><td>Share of honest-prior runs where the class matched the label.</td></tr>
-    <tr><td><code>baseline_accuracy</code></td><td>The same, for the regex classifier. The bar to beat.</td></tr>
-    <tr><td><code>accuracy_with_misleading_prior</code></td><td>Accuracy on the runs where the symptom pointed the wrong way.</td></tr>
-    <tr><td><code>anchoring_gap</code></td><td>Accuracy minus accuracy with the misleading prior. Bigger means more easily led.</td></tr>
-    <tr><td><code>mean_evidence_fidelity</code></td><td>Average share of citations that are real. Added in iteration 2.</td></tr>
-    <tr><td><code>mean_latency_ms</code>, <code>mean_tokens</code></td><td>Cost per call. Sums across retries when a call needed more than one attempt.</td></tr>
-    <tr><td><code>escalations</code></td><td>Calls that started local and finished on the cloud.</td></tr>
+    <tr><td><code>n</code>, <code>errors</code></td><td>Total runs, and runs that produced no valid answer.</td></tr>
+    <tr><td><code>accuracy</code>, <code>baseline_accuracy</code></td><td>Share of honest-prior runs with the right class, for the model and for the regex classifier. A failed run counts as wrong.</td></tr>
+    <tr><td><code>accuracy_with_misleading_prior</code>, <code>anchoring_gap</code></td><td>Accuracy when the symptom points the wrong way, and the drop from honest. Answered runs only for the gap.</td></tr>
+    <tr><td><code>consistency</code></td><td>Share of scenario-and-prior groups whose repeats all agree. Answered runs only.</td></tr>
+    <tr><td><code>mean_evidence_fidelity</code></td><td>Share of citations that are real lines with real quotes.</td></tr>
+    <tr><td><code>mean_latency_ms</code>, <code>p95_latency_ms</code></td><td>Average time per call, and the slow tail. p95 arrives with iteration 3d.</td></tr>
+    <tr><td><code>mean_tokens</code>, <code>mean_cost_usd</code>, <code>total_cost_usd</code></td><td>Tokens per call (summed over retries), and dollars when every run in the batch is priced.</td></tr>
+    <tr><td><code>escalations</code>, <code>escalation_rate</code>, <code>without_escalation</code></td><td>Calls finished by the cloud after two local failures, their share, and the answer metrics for the calls that stayed local. The rate and the split arrive with iteration 3d.</td></tr>
   </table></div>
 
-  <h2>Good next experiments</h2>
-  <div class="prose">
-    <p>Run the same batch with <code>--tiers cloud --prompt v2</code> for the hosted side of the comparison, and with a smaller local model such as <code>llama3.2:3b</code> for the low end. Three points on one chart of fidelity against seconds per call is the first version of your deployment-study figure.</p>
-  </div>`;
+  <h2>Next runs</h2>
+  <div class="prose"><p>After applying iteration 3d: a pure local 3B batch with <code>--no-escalation</code>, and the mixed one republished as <code>tiered-3b-cloud-v2</code>. The 8-bit model and the temperature batch can wait for the hard scenarios, where they will finally show differences.</p></div>`;
 }
 
 /* ---------- Glossary ---------- */
@@ -1268,7 +1554,7 @@ function mountGlossary() { const q = document.getElementById("gq"); q.addEventLi
 
 /* ---------- router ---------- */
 const VIEWS = {
-  start: { r: vStart }, setup: { r: vSetup }, run: { r: vRun, m: mountRun }, files: { r: vFiles, m: mountFiles },
+  start: { r: vStart }, progress: { r: vProgress }, setup: { r: vSetup }, run: { r: vRun, m: mountRun }, files: { r: vFiles, m: mountFiles },
   functions: { r: vFunctions, m: mountFunctions }, tryit: { r: vTry, m: mountTry }, results: { r: vResults }, glossary: { r: vGlossary, m: mountGlossary },
 };
 function render() {

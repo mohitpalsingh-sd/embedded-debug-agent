@@ -95,7 +95,8 @@ different models and publishing each batch:
 
 ```bash
 python eval/run_eval.py --tiers local --repeats 3 --prompt v2 --label local-8b-v2 --publish
-python eval/run_eval.py --tiers local --local-model llama3.2:3b --repeats 3 --prompt v2 --label local-3b-v2 --publish
+python eval/run_eval.py --tiers local --local-model llama3.2:3b --repeats 3 --prompt v2 --no-escalation --label local-3b-v2 --publish
+python eval/run_eval.py --tiers local --local-model llama3.2:3b --repeats 3 --prompt v2 --label tiered-3b-cloud-v2 --publish
 python eval/run_eval.py --tiers cloud --repeats 3 --prompt v2 --label cloud-v2 --publish
 python eval/run_eval.py --tiers local --temperature 0.7 --repeats 5 --prompt v2 --label local-8b-t07 --publish
 python eval/plot.py      # docs/results/deployment.png and docs/results/README.md
@@ -105,7 +106,9 @@ python eval/plot.py      # docs/results/deployment.png and docs/results/README.m
 report and appendix cite. Each summary reports accuracy, the regex baseline, accuracy under a
 misleading prior, evidence fidelity, consistency across repeats, latency, tokens, errors, and
 dollar cost once you copy current rates into `config/pricing.yaml` (left empty on purpose).
-A run that fails is recorded as an error row; the batch carries on. Current results:
+A run that fails is recorded as an error row; the batch carries on. By default a local call that fails
+twice escalates to the cloud, which is the tiered design at work; `--no-escalation` gives pure local
+numbers instead. A preflight check catches a missing model or key before the batch starts. Current results:
 [`docs/results/`](docs/results/README.md).
 
 To understand the code itself, open `docs/explorer.html` in a browser, or read `docs/code_map.md`.

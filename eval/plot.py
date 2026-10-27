@@ -27,10 +27,10 @@ def load(results_dir: Path = RESULTS) -> list[dict]:
         tiers = s.get("tiers", {})
         for tier, m in tiers.items():
             name = s.get("label") or p.stem.replace(".summary", "")
-            entries.append({"name": name if len(tiers) == 1 else f"{name} ({tier})", "tier": tier, "file": p.name,
+            entries.append({**m, "name": name if len(tiers) == 1 else f"{name} ({tier})", "tier": tier, "file": p.name,
                             "model": ", ".join(m.get("models") or []) or s.get("args", {}).get("local_model", ""),
                             "prompt": ", ".join(m.get("prompt") or []), "temperature": s.get("args", {}).get("temperature"),
-                            "source": s.get("source"), **m})
+                            "source": s.get("source")})
     return entries
 
 
@@ -42,14 +42,15 @@ def fmt(v, kind="f2"):
 
 def table(entries: list[dict]) -> str:
     head = ("| Batch | Tier | Model | Prompt | n | Errors | Accuracy | Baseline | Misleading prior | Fidelity | "
-            "Consistency | Latency | Tokens | Cost per call |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+            "Consistency | Latency | Tokens | Cost per call | Finished on cloud |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
     rows = []
     for e in entries:
         rows.append(f"| {e['name']} | {e['tier']} | {e['model'] or '–'} | {e['prompt'] or '–'} | {e.get('n', '–')} | "
                     f"{e.get('errors', '–') if e.get('errors') is not None else '–'} | {fmt(e.get('accuracy'))} | "
                     f"{fmt(e.get('baseline_accuracy'))} | {fmt(e.get('accuracy_with_misleading_prior'))} | "
                     f"{fmt(e.get('mean_evidence_fidelity'))} | {fmt(e.get('consistency'))} | {fmt(e.get('mean_latency_ms'), 's')} | "
-                    f"{fmt(e.get('mean_tokens'), 'int')} | {fmt(e.get('mean_cost_usd'), 'usd')} |")
+                    f"{fmt(e.get('mean_tokens'), 'int')} | {fmt(e.get('mean_cost_usd'), 'usd')} | "
+                    f"{(str(e['escalations']) + ' of ' + str(e['n'] - (e.get('errors') or 0))) if e.get('escalations') else '–'} |")
     return head + "\n".join(rows) + "\n"
 
 
@@ -70,7 +71,8 @@ def chart(entries: list[dict], out: Path) -> None:
             continue
         a2.scatter(lat / 1000, fid, s=max(30, (e.get("mean_tokens") or 0) / 15), alpha=0.75,
                    color="#6b4fbb" if e["tier"] == "cloud" else "#1f8a70")
-        a2.annotate(e["name"], (lat / 1000, fid), textcoords="offset points", xytext=(6, 4), fontsize=8)
+        tag = f"{e['name']} (+{e['escalations']} on cloud)" if e.get("escalations") else e["name"]
+        a2.annotate(tag, (lat / 1000, fid), textcoords="offset points", xytext=(6, 4), fontsize=8)
     a2.set_xlabel("seconds per call (lower is better)")
     a2.set_ylabel("evidence fidelity")
     a2.set_ylim(0, 1.08)
@@ -88,6 +90,13 @@ def main(results_dir: Path = RESULTS) -> int:
         return 1
     chart(entries, results_dir / "deployment.png")
     notes = [f"- **{e['name']}**: {e['source']}" for e in entries if e.get("source")]
+    for e in entries:
+        w = e.get("without_escalation")
+        if w:
+            notes.append(f"- **{e['name']}**: {e['escalations']} call(s) failed twice locally and were answered by the cloud. "
+                         f"The {w['n']} calls that stayed local: fidelity {fmt(w.get('mean_evidence_fidelity'))}, "
+                         f"latency {fmt(w.get('mean_latency_ms'), 's')}, tokens {fmt(w.get('mean_tokens'), 'int')}. "
+                         "Rerun with --no-escalation for a pure local measurement.")
     (results_dir / "README.md").write_text(
         "# Results\n\nPublished evaluation batches. Regenerate with `python eval/plot.py` after "
         "`python eval/run_eval.py ... --label NAME --publish`. Dashes mean the metric did not exist yet "

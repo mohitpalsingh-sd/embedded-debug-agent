@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2 and 3.** Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c and 3d.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -49,7 +49,8 @@ flowchart TB
 
   subgraph L5["Layer 5 · entry points"]
     cli["agent/cli.py<br/>eda triage · baseline · memory"]
-    evalrun["eval/run_eval.py<br/>run · summarize"]
+    evalrun["eval/run_eval.py<br/>preflight · run · summarize"]
+    evalplot["eval/plot.py<br/>load · table · chart"]
   end
 
   rules --> logs
@@ -262,15 +263,19 @@ classDiagram
   }
   class MockClient {
     +fail_first: bool
+    +fail_always: bool
     +calls: int
     +complete() applies the rule table to the excerpt
   }
   class AnthropicClient {
     +model: str
-    +complete() Messages API, temperature 0
+    +min_max_tokens: int = 8000
+    +effort: str?
+    +complete() no sampling parameters, thinking allowed
   }
   class OllamaClient {
     +model: str
+    +temperature: float
     +complete() chat with format=json
   }
   LLMClient <|.. MockClient
@@ -433,6 +438,35 @@ flowchart TD
   E -- no --> R5([refuse: human declined])
 ```
 
+### 4d. `run_eval.run()` — one batch *(preflight and fail-fast from iteration 3d)*
+
+```mermaid
+flowchart TD
+  A([run tiers, repeats, label]) --> P{preflight<br/>model served? key accepted?}
+  P -- problem --> X1([BatchAborted: nothing run])
+  P -- ok --> L[for tier × scenario × repeat × prior]
+  L --> N{no_escalation<br/>and tier local?}
+  N -- yes --> N2[cloud budget = 0]
+  N -- no --> O
+  N2 --> O[orchestrator.run_triage]
+  O -- answer --> R[row: class, fidelity, tokens,<br/>latency, cost, escalated]
+  O -- exception --> E[row: error text]
+  E --> F{first 3 runs of the tier<br/>all failed the same way?}
+  F -- yes --> X2([BatchAborted: nothing written])
+  F -- no --> L
+  R --> L
+  L -- done --> S[summarize per tier]
+  S --> W[write CSV and summary to eval/results/]
+  W --> Q{--publish?}
+  Q -- yes --> PB[copy to docs/results/label.*]
+  Q -- no --> Z([return])
+  PB --> Z
+```
+
+Accuracy counts a failed run as wrong. Consistency, the anchoring gap, fidelity, latency, tokens
+and cost use answered runs only. When calls escalated, `without_escalation` repeats the answer
+metrics for the calls that stayed local. `eval/plot.py` then reads every published summary.
+
 ---
 
 ## 5. Every file in the repository
@@ -445,30 +479,31 @@ flowchart TD
 | `agent/observe/logs.py` | `Evidence` dataclass; `PATTERNS` regex table; `load_log`, `parse_kernel_banner`, `extract_evidence`, `features`, `excerpt`, `signature` | rules, mock client, orchestrator, cli, eval, replay transport |
 | `agent/observe/rules.py` | `PRIORITY`, `TO_CLASS`, `classify` — the no-LLM baseline | orchestrator (hint + baseline), mock client, cli `baseline` |
 | `agent/llm/base.py` | `LLMClient` protocol, `LLMResponse` | all clients, SubAgent |
-| `agent/llm/mock_client.py` | `MockClient` — deterministic, offline; `fail_first` for retry tests | config (mock factory), tests |
-| `agent/llm/anthropic_client.py` | `AnthropicClient` — hosted tier | config (cloud factory) |
-| `agent/llm/ollama_client.py` | `OllamaClient` — self-hosted tier | config (local factory) |
+| `agent/llm/mock_client.py` | `MockClient` — deterministic, offline; `fail_first` for retry tests, `fail_always` for escalation and fail-fast tests | config (mock factory), tests |
+| `agent/llm/anthropic_client.py` | `AnthropicClient` — hosted tier; never sends sampling parameters (SDK 1.0 removed them); token cap at least 8,000 for thinking; optional effort | config (cloud factory) |
+| `agent/llm/ollama_client.py` | `OllamaClient` — self-hosted tier; honours the configured temperature | config (local factory) |
 | `agent/decision.py` | `DecisionModel`, `DEFAULT_MAP` (section 4a) | SubAgent, orchestrator, cli, eval |
 | `agent/subagents/base.py` | `SubAgent`, `extract_json` (section 4b) | TriageAgent; later sub-agents subclass it |
 | `agent/subagents/triage.py` | `TriageAgent` with `build_payload` | orchestrator |
 | `agent/memory.py` | `CaseMemory` — JSON store, platform-scoped lookup, `promote` | orchestrator, cli `memory`, eval |
 | `agent/gate.py` | `Intervention`, `classify`, `missing_pre_approval_fields`, `decide` (section 4c) | tests only, until Probe exists |
 | `agent/intake.py` | `build_context`, `check_image_identity` | cli, eval, orchestrator |
-| `agent/config.py` | `Settings` (env-driven), `make_llm_factory` | cli, eval, tests |
+| `agent/config.py` | `Settings` (env-driven: models, prompt, temperature, cloud token cap and effort, pricing file), `make_llm_factory` | cli, eval, tests |
 | `agent/transports/base.py` | `Transport` protocol; Serial/ADB/SSH/Power stubs | Phase 2 |
 | `agent/transports/replay.py` | `ReplayTransport` — a captured log as the board | Phase 2 orchestrator wiring |
 | `agent/orchestrator.py` | `Orchestrator.run_triage` (section 2) | cli, eval |
-| `agent/cli.py` | Typer app: `triage`, `baseline`, `memory list`, `memory promote`; `_render` | you |
+| `agent/cli.py` | Typer app: `triage` (with `--prompt`, `--temperature`; prices the call), `baseline`, `memory list`, `memory promote`; `_render` | you |
 | `agent/observe/evidence.py` | `_norm`, `_find`, `check_evidence` — are cited lines real and verbatim? | orchestrator |
 | `agent/cost.py` | `load_pricing`, `cost_usd` — dollar cost from `config/pricing.yaml` | cli, eval |
-| `eval/run_eval.py` | `run` (failed runs become rows; `--local-model`, `--temperature`, `--label`, `--publish`), `summarize` (adds consistency, errors, cost) | you, `make eval`, `make study` |
+| `eval/run_eval.py` | `preflight`, `run` (failed runs become rows; `--local-model`, `--temperature`, `--no-escalation`, `--label`, `--publish`; stops early on identical failures), `summarize` (consistency, escalations, p95 latency, cost) | you, `make eval`, `make study` |
 | `eval/plot.py` | `load`, `table`, `chart` — `docs/results/deployment.png` and `docs/results/README.md` from published batches | you, `make plot` |
 | `tests/test_logs.py` | banner, evidence, excerpt, signature, rule baseline on all six samples | `make test` |
 | `tests/test_decision.py` | routing under policy flags, budget, escalation, trusted-memory route | `make test` |
 | `tests/test_gate.py` | T1 runs, write reclassified to T2, T2 statement + human, T3 refused | `make test` |
 | `tests/test_evidence.py` | each citation verdict, including the real v1 failure (line 2042 for 42) | `make test` |
 | `tests/test_cost.py` | unpriced, cloud per-million rates, local per-hour, free no-LLM route | `make test` |
-| `tests/test_eval.py` | batch counts, consistency, failed runs as rows, publish, overrides | `make test` |
+| `tests/test_eval.py` | batch counts, consistency, failed runs as rows, publish, overrides, dated pricing, fail-fast, escalation split, `--no-escalation`, preflight | `make test` |
+| `tests/test_anthropic_client.py` | no sampling parameters ever sent, token floor, effort only when set | `make test` |
 | `tests/test_triage_mock.py` | end-to-end triage per sample, retry, image mismatch, memory promotion, platform scoping | `make test` |
 
 ### Not Python
@@ -513,3 +548,20 @@ When a sub-agent is added: a row in section 5, a box in diagram 1 (layer 3), a p
 diagram 2 if it changes the main path, and a class in 3b. When a transport goes live: move it
 from *stub* to implemented in 3b and connect it in diagram 2. When the decision model becomes
 v2: redraw 4a — the policy branch stays, the table lookup becomes a prediction.
+When the eval harness gains a step: redraw 4d.
+
+---
+
+## 7. History
+
+What each iteration changed in the code, and the failure that prompted it. The explorer's Progress
+page tells the same story with more detail.
+
+| Iteration | Triggered by | Code that changed | Tests |
+| --- | --- | --- | --- |
+| Phase 1 | Building the smallest end-to-end pipeline that needs no board | everything under `agent/`, `eval/`, `tests/` | 30 |
+| 2 | llama3.1:8b cited line 2021 for line 21 while accuracy read 1.0 | `observe/evidence.py`, `prompts/triage/v2.md`, `--prompt` | 35 |
+| 3 | No hosted-vs-self-hosted numbers yet | `eval/run_eval.py`, `eval/plot.py`, `cost.py`, `config/pricing.yaml`, temperature and model overrides | 46 |
+| 3b | `messages.create()` rejected `temperature` (Anthropic SDK 1.0) | `llm/anthropic_client.py`, pricing validation | 50 |
+| 3c | An unquoted date in `pricing.yaml` could not be written to the summary | `cost.py`, `eval/run_eval.py` | 52 |
+| 3d | A batch failed 30 times because the model was never pulled; 3B results hid 3 cloud answers | `eval/run_eval.py` (preflight, fail-fast, `--no-escalation`, escalation split, p95), `eval/plot.py` | 56 |

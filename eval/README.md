@@ -13,7 +13,9 @@ and writes one CSV row per run plus a summary per tier to `eval/results/` (gitig
 | `mean_latency_ms`, `mean_tokens` | Cost per call, summed over retries |
 | `mean_cost_usd`, `total_cost_usd` | Dollar cost, only when `config/pricing.yaml` has rates for every run |
 | `errors` | Runs that produced no valid output; recorded as rows, never crash the batch |
-| `escalations` | Calls that started local and finished on cloud |
+| `escalations`, `escalation_rate` | Calls that failed twice locally and were answered by the cloud |
+| `without_escalation` | Fidelity, latency and tokens for the calls that stayed local (only when some escalated) |
+| `p95_latency_ms` | 95th-percentile latency: the slow tail an engineer actually waits through |
 
 ```
 python eval/run_eval.py --tiers mock                                   # offline, no model
@@ -21,7 +23,12 @@ python eval/run_eval.py --tiers local --repeats 3 --prompt v2          # Ollama 
 python eval/run_eval.py --tiers local --local-model llama3.2:3b ...    # another local model
 python eval/run_eval.py --tiers cloud --repeats 3 --prompt v2          # hosted model
 python eval/run_eval.py ... --label NAME --publish                     # keep it in docs/results/
+python eval/run_eval.py --tiers local ... --no-escalation              # pure local: failures stay errors
+python eval/run_eval.py ... --skip-preflight --fail-fast 0             # disable the safety checks
 python eval/plot.py                                                     # chart + table from published batches
 ```
+
+Before a batch starts, a preflight check asks Ollama for the local model and the API for the cloud model,
+and the batch stops without writing anything if its first three runs fail the same way.
 
 Overclaim rate and regression ranking arrive with the Skeptic and Regression sub-agents.

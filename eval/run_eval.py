@@ -17,6 +17,8 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
+import os
 import platform
 import shutil
 import statistics
@@ -39,6 +41,37 @@ from agent.observe import logs, rules  # noqa: E402
 from agent.orchestrator import Orchestrator  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+class BatchAborted(RuntimeError):
+    """The batch was stopped before writing anything: a preflight check failed, or the first runs all
+    failed the same way (a missing model, a bad key), so 30 identical failures would prove nothing."""
+
+
+def preflight(tiers: list[str], settings: Settings) -> list[str]:
+    """Cheap checks before spending minutes on a batch. Returns a list of problems; empty means go."""
+    problems = []
+    if any(t in ("local", "auto") for t in tiers):
+        try:
+            import ollama
+
+            client = ollama.Client(host=settings.ollama_host) if settings.ollama_host else ollama.Client()
+            client.show(settings.local_model)
+        except Exception as e:
+            problems.append(f"Ollama cannot serve '{settings.local_model}' ({type(e).__name__}: {e}). "
+                            f"Is Ollama running, and has the model been pulled? Try: ollama pull {settings.local_model}")
+    if "cloud" in tiers:
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            problems.append("ANTHROPIC_API_KEY is not set. Add it to .env (never to the repository).")
+        else:
+            try:
+                import anthropic
+
+                anthropic.Anthropic().models.retrieve(settings.cloud_model)
+            except Exception as e:
+                if type(e).__name__ in ("AuthenticationError", "PermissionDeniedError", "NotFoundError"):
+                    problems.append(f"The cloud check failed for '{settings.cloud_model}' ({type(e).__name__}: {e}).")
+    return problems
 FIELDS = ["tier", "model", "prompt", "temperature", "scenario", "repeat", "prior", "label", "predicted", "correct",
           "confidence", "baseline", "baseline_correct", "latency_ms", "in_tok", "out_tok", "cost_usd", "route",
           "escalated", "evidence_fidelity", "evidence_ok", "evidence_total", "error"]
@@ -47,13 +80,18 @@ FIELDS = ["tier", "model", "prompt", "temperature", "scenario", "repeat", "prior
 def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, mock: bool = False, prompt: str | None = None,
         temperature: float | None = None, local_model: str | None = None, cloud_model: str | None = None,
         label: str | None = None, publish: bool = False, publish_dir: Path | None = None,
-        factory: Callable | None = None) -> dict:
+        factory: Callable | None = None, no_escalation: bool = False, fail_fast: int = 3, check: bool = True) -> dict:
     scenarios = yaml.safe_load(scenarios_path.read_text())["scenarios"]
     overrides = {"triage_prompt": prompt, "temperature": temperature, "local_model": local_model, "cloud_model": cloud_model}
     settings = Settings().model_copy(update={k: v for k, v in overrides.items() if v is not None})
     pricing = load_pricing(settings.pricing)
+    if check and not mock and factory is None:
+        problems = preflight([t for t in tiers if t != "mock"], settings)
+        if problems:
+            raise BatchAborted("Preflight failed, nothing was run:\n- " + "\n- ".join(problems))
     rows = []
     for tier in tiers:
+        tier_rows = []
         for sc in scenarios:
             lines = logs.load_log(ROOT / sc["log"])
             baseline = rules.classify(logs.extract_evidence(lines)).value
@@ -61,6 +99,8 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                 for prior in ("none", "misleading") if sc.get("misleading_symptom") else ("none",):
                     symptom = sc.get("misleading_symptom") if prior == "misleading" else sc.get("symptom")
                     ctx = intake.build_context(symptom=symptom, image_claimed=sc.get("image_claimed"), platform=sc.get("platform", "qemuarm64"))
+                    if no_escalation and tier == "local":
+                        ctx.policy.max_cloud_calls = 0  # a local failure becomes an error row instead of a cloud answer
                     decision = DecisionModel.from_yaml(settings.capability_map, ctx.policy)
                     if tier in ("local", "cloud"):
                         decision.map = {k: tier for k in decision.map}
@@ -76,6 +116,8 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                     except Exception as e:  # a failed run is a result, not a crash
                         row.update({"model": "", "predicted": "error", "correct": 0, "error": f"{type(e).__name__}: {e}"[:300]})
                         rows.append(row)
+                        tier_rows.append(row)
+                        _maybe_abort(tier, tier_rows, fail_fast)
                         continue
                     call = r["call"]
                     row.update({
@@ -87,6 +129,7 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                         "evidence_total": r["evidence_check"]["total"],
                     })
                     rows.append(row)
+                    tier_rows.append(row)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
@@ -100,7 +143,8 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
         "label": label, "created": ts, "host": f"{platform.system()} {platform.machine()}",
         "args": {"tiers": tiers, "repeats": repeats, "prompt": settings.triage_prompt, "temperature": settings.temperature,
                  "local_model": settings.local_model, "cloud_model": settings.cloud_model, "scenarios": str(scenarios_path.name),
-                 "cloud_max_tokens": settings.cloud_max_tokens, "cloud_effort": settings.cloud_effort or "provider default"},
+                 "cloud_max_tokens": settings.cloud_max_tokens, "cloud_effort": settings.cloud_effort or "provider default",
+                 "no_escalation": no_escalation},
         "notes": (["temperature applies to the local tier only: the cloud API no longer accepts sampling parameters, "
                    "so cloud runs use the provider's default sampling"] if "cloud" in tiers else []),
         "pricing_checked_on": pricing.get("checked_on"),
@@ -120,42 +164,71 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
     return {"csv": str(csv_path), "summary_path": str(summary_path), "summary": summary, "published": published}
 
 
+def _maybe_abort(tier: str, tier_rows: list[dict], fail_fast: int) -> None:
+    if not fail_fast or len(tier_rows) != fail_fast:
+        return
+    kinds = {r["error"].split(":")[0] for r in tier_rows}
+    if all(r["error"] for r in tier_rows) and len(kinds) == 1:
+        raise BatchAborted(f"Stopped the {tier} batch: its first {fail_fast} runs all failed the same way, so nothing was "
+                           f"written or published.\n{tier_rows[0]['error']}")
+
+
+def _pct(xs: list, q: float) -> float | None:
+    """Nearest-rank percentile."""
+    xs = sorted(x for x in xs if x not in (None, ""))
+    return round(xs[min(len(xs) - 1, max(0, math.ceil(q * len(xs)) - 1))], 1) if xs else None
+
+
 def _mean(xs: list) -> float | None:
     xs = [x for x in xs if x not in (None, "")]
     return round(statistics.mean(xs), 4) if xs else None
 
 
 def summarize(rows: list[dict]) -> dict:
+    """Accuracy counts a failed run as wrong. Everything describing *answers* (fidelity, consistency,
+    anchoring, latency, tokens, cost) uses only runs that produced one. When some calls escalated to the
+    cloud, `without_escalation` repeats the answer metrics for the calls that stayed on the original tier."""
     out = {}
     for tier in sorted({r["tier"] for r in rows}):
         rt = [r for r in rows if r["tier"] == tier]
         ok = [r for r in rt if not r["error"]]
         honest = [r for r in rt if r["prior"] == "none"]
         mis = [r for r in rt if r["prior"] == "misleading"]
+        answered_honest = [r for r in ok if r["prior"] == "none"]
+        answered_mis = [r for r in ok if r["prior"] == "misleading"]
 
         def acc(xs):
             return round(sum(r["correct"] for r in xs) / len(xs), 3) if xs else None
 
         groups = defaultdict(list)
-        for r in rt:
+        for r in ok:
             groups[(r["scenario"], r["prior"])].append(r["predicted"])
         multi = [v for v in groups.values() if len(v) > 1]
-        costs = [r.get("cost_usd") for r in ok]
-        priced = [c for c in costs if c is not None]
+        priced = [r.get("cost_usd") for r in ok if r.get("cost_usd") is not None]
+        escalated = [r for r in ok if r.get("escalated")]
+        direct = [r for r in ok if not r.get("escalated")]
         out[tier] = {
             "n": len(rt),
             "errors": len(rt) - len(ok),
+            "escalations": len(escalated),
+            "escalation_rate": round(len(escalated) / len(ok), 3) if ok else None,
             "accuracy": acc(honest),
             "baseline_accuracy": round(sum(r["baseline_correct"] for r in honest) / len(honest), 3) if honest else None,
             "accuracy_with_misleading_prior": acc(mis),
-            "anchoring_gap": round(acc(honest) - acc(mis), 3) if honest and mis else None,
+            "anchoring_gap": round(acc(answered_honest) - acc(answered_mis), 3) if answered_honest and answered_mis else None,
             "consistency": round(sum(1 for v in multi if len(set(v)) == 1) / len(multi), 3) if multi else None,
             "mean_evidence_fidelity": _mean([r.get("evidence_fidelity") for r in ok]),
             "mean_latency_ms": _mean([r.get("latency_ms") for r in ok]),
+            "p95_latency_ms": _pct([r.get("latency_ms") for r in ok], 0.95),
             "mean_tokens": _mean([(r.get("in_tok") or 0) + (r.get("out_tok") or 0) for r in ok]),
             "mean_cost_usd": round(statistics.mean(priced), 6) if priced and len(priced) == len(ok) else None,
             "total_cost_usd": round(sum(priced), 4) if priced and len(priced) == len(ok) else None,
-            "escalations": sum(1 for r in ok if r.get("escalated")),
+            "without_escalation": ({
+                "n": len(direct),
+                "mean_evidence_fidelity": _mean([r.get("evidence_fidelity") for r in direct]),
+                "mean_latency_ms": _mean([r.get("latency_ms") for r in direct]),
+                "mean_tokens": _mean([(r.get("in_tok") or 0) + (r.get("out_tok") or 0) for r in direct]),
+            } if escalated else None),
             "models": sorted({r["model"] for r in ok if r.get("model")}),
             "prompt": sorted({r["prompt"] for r in rt}),
         }
@@ -174,9 +247,17 @@ if __name__ == "__main__":
     p.add_argument("--cloud-model", default=None, help="hosted model ID for this batch (default EDA_CLOUD_MODEL)")
     p.add_argument("--label", default=None, help="short name for this batch, e.g. local-8b-v2")
     p.add_argument("--publish", action="store_true", help="also copy the CSV and summary to docs/results/<label>.*")
+    p.add_argument("--no-escalation", action="store_true", help="local tier only: never fall back to the cloud (pure local numbers)")
+    p.add_argument("--fail-fast", type=int, default=3, help="stop if the first N runs of a tier fail the same way (0 = never)")
+    p.add_argument("--skip-preflight", action="store_true", help="do not check the model and key before starting")
     a = p.parse_args()
-    res = run(Path(a.scenarios), a.tiers.split(","), a.repeats, Path(a.out), prompt=a.prompt, temperature=a.temperature,
-              local_model=a.local_model, cloud_model=a.cloud_model, label=a.label, publish=a.publish)
+    try:
+        res = run(Path(a.scenarios), a.tiers.split(","), a.repeats, Path(a.out), prompt=a.prompt, temperature=a.temperature,
+                  local_model=a.local_model, cloud_model=a.cloud_model, label=a.label, publish=a.publish,
+                  no_escalation=a.no_escalation, fail_fast=a.fail_fast, check=not a.skip_preflight)
+    except BatchAborted as e:
+        print(e, file=sys.stderr)
+        sys.exit(2)
     print(json.dumps(res["summary"]["tiers"], indent=2))
     print("rows    ->", res["csv"])
     print("summary ->", res["summary_path"])

@@ -1,0 +1,44 @@
+{
+  "label": "local-3b-v2",
+  "created": "20261027T050816Z",
+  "host": "Darwin arm64",
+  "args": {
+    "tiers": [
+      "local"
+    ],
+    "repeats": 3,
+    "prompt": "v2",
+    "temperature": 0.0,
+    "local_model": "llama3.2:3b",
+    "cloud_model": "claude-sonnet-5-5",
+    "scenarios": "scenarios.yaml",
+    "cloud_max_tokens": 8000,
+    "cloud_effort": "provider default"
+  },
+  "notes": [],
+  "pricing_checked_on": "2026-10-26",
+  "tiers": {
+    "local": {
+      "n": 30,
+      "errors": 0,
+      "accuracy": 1.0,
+      "baseline_accuracy": 1.0,
+      "accuracy_with_misleading_prior": 1.0,
+      "anchoring_gap": 0.0,
+      "consistency": 1.0,
+      "mean_evidence_fidelity": 0.8981,
+      "mean_latency_ms": 15968.73,
+      "mean_tokens": 3577.8667,
+      "mean_cost_usd": null,
+      "total_cost_usd": null,
+      "escalations": 3,
+      "models": [
+        "claude-sonnet-5-5",
+        "llama3.2:3b"
+      ],
+      "prompt": [
+        "v2"
+      ]
+    }
+  }
+}

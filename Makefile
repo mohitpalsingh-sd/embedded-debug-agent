@@ -12,8 +12,8 @@ baseline:
 eval:             ## mock evaluation over all scenarios
 	python eval/run_eval.py --tiers mock --repeats 1
 study:            ## deployment-study batches on the local tier, published to docs/results/ (cloud: see README)
-	python eval/run_eval.py --tiers local --repeats 3 --prompt v2 --label local-8b-v2 --publish
-	python eval/run_eval.py --tiers local --local-model llama3.2:3b --repeats 3 --prompt v2 --label local-3b-v2 --publish
+	python eval/run_eval.py --tiers local --repeats 3 --prompt v2 --no-escalation --label local-8b-v2 --publish
+	python eval/run_eval.py --tiers local --local-model llama3.2:3b --repeats 3 --prompt v2 --no-escalation --label local-3b-v2 --publish
 plot:             ## charts and table from docs/results/*.summary.json
 	python eval/plot.py
 lock:             ## pin exact versions after the first install
