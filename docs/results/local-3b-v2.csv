@@ -1,31 +1,40 @@
 tier,model,prompt,temperature,scenario,repeat,prior,label,predicted,correct,confidence,baseline,baseline_correct,latency_ms,in_tok,out_tok,cost_usd,route,escalated,evidence_fidelity,evidence_ok,evidence_total,error
-local,llama3.2:3b,v2,0.0,oom_telemetryd,0,none,oom,oom,1,0.8,oom,1,7134.3,1693,240,,local,False,1.0,2,2,
-local,llama3.2:3b,v2,0.0,oom_telemetryd,0,misleading,oom,oom,1,0.8,oom,1,5236.7,1695,237,,local,False,1.0,2,2,
-local,llama3.2:3b,v2,0.0,oom_telemetryd,1,none,oom,oom,1,0.8,oom,1,4686.0,1693,240,,local,False,1.0,2,2,
-local,llama3.2:3b,v2,0.0,oom_telemetryd,1,misleading,oom,oom,1,0.8,oom,1,4625.5,1695,237,,local,False,1.0,2,2,
-local,llama3.2:3b,v2,0.0,oom_telemetryd,2,none,oom,oom,1,0.8,oom,1,4682.8,1693,240,,local,False,1.0,2,2,
-local,llama3.2:3b,v2,0.0,oom_telemetryd,2,misleading,oom,oom,1,0.8,oom,1,4628.5,1695,237,,local,False,1.0,2,2,
-local,llama3.2:3b,v2,0.0,panic_dwc3_probe,0,none,panic,panic,1,0.8,panic,1,24681.1,3491,1220,,local,False,1.0,10,10,
-local,llama3.2:3b,v2,0.0,panic_dwc3_probe,0,misleading,panic,panic,1,0.8,panic,1,4938.6,1700,223,,local,False,1.0,3,3,
-local,llama3.2:3b,v2,0.0,panic_dwc3_probe,1,none,panic,panic,1,0.8,panic,1,24197.4,3491,1220,,local,False,1.0,10,10,
-local,llama3.2:3b,v2,0.0,panic_dwc3_probe,1,misleading,panic,panic,1,0.8,panic,1,7036.8,1700,360,,local,False,1.0,5,5,
-local,llama3.2:3b,v2,0.0,panic_dwc3_probe,2,none,panic,panic,1,0.8,panic,1,24081.7,3491,1220,,local,False,1.0,10,10,
-local,llama3.2:3b,v2,0.0,panic_dwc3_probe,2,misleading,panic,panic,1,0.8,panic,1,7111.5,1700,360,,local,False,1.0,5,5,
-local,llama3.2:3b,v2,0.0,failed_unit_modem_config,0,none,failed_unit,failed_unit,1,0.8,failed_unit,1,8557.0,1421,411,,local,False,1.0,6,6,
-local,llama3.2:3b,v2,0.0,failed_unit_modem_config,1,none,failed_unit,failed_unit,1,0.8,failed_unit,1,8409.9,1421,411,,local,False,1.0,6,6,
-local,llama3.2:3b,v2,0.0,failed_unit_modem_config,2,none,failed_unit,failed_unit,1,0.8,failed_unit,1,8710.5,1421,411,,local,False,1.0,6,6,
-local,llama3.2:3b,v2,0.0,crash_loop_gnssd,0,none,crash_loop,crash_loop,1,0.9,crash_loop,1,14128.4,2030,577,,local,False,0.6,6,10,
-local,claude-sonnet-5-5,v2,0.0,crash_loop_gnssd,0,misleading,crash_loop,crash_loop,1,0.93,crash_loop,1,44822.5,6921,3269,0.046532000000000004,cloud,True,1.0,9,9,
-local,llama3.2:3b,v2,0.0,crash_loop_gnssd,1,none,crash_loop,crash_loop,1,0.9,crash_loop,1,12324.8,2030,577,,local,False,0.6,6,10,
-local,claude-sonnet-5-5,v2,0.0,crash_loop_gnssd,1,misleading,crash_loop,crash_loop,1,0.92,crash_loop,1,39507.0,6921,3474,0.048582,cloud,True,1.0,9,9,
-local,llama3.2:3b,v2,0.0,crash_loop_gnssd,2,none,crash_loop,crash_loop,1,0.9,crash_loop,1,11665.1,2030,577,,local,False,0.6,6,10,
-local,claude-sonnet-5-5,v2,0.0,crash_loop_gnssd,2,misleading,crash_loop,crash_loop,1,0.93,crash_loop,1,38398.5,6921,3134,0.045182,cloud,True,1.0,8,8,
-local,llama3.2:3b,v2,0.0,no_boot_wrong_root,0,none,no_boot,no_boot,1,1.0,no_boot,1,21742.0,3182,1067,,local,False,0.667,6,9,
-local,llama3.2:3b,v2,0.0,no_boot_wrong_root,1,none,no_boot,no_boot,1,1.0,no_boot,1,21798.8,3182,1067,,local,False,0.667,6,9,
-local,llama3.2:3b,v2,0.0,no_boot_wrong_root,2,none,no_boot,no_boot,1,1.0,no_boot,1,23495.4,3182,1067,,local,False,0.667,6,9,
-local,llama3.2:3b,v2,0.0,hang_mmc,0,none,hang,hang,1,0.8,hang,1,28692.9,3229,1148,,local,False,0.714,5,7,
-local,llama3.2:3b,v2,0.0,hang_mmc,1,none,hang,hang,1,0.8,hang,1,29228.0,3229,1148,,local,False,0.714,5,7,
-local,llama3.2:3b,v2,0.0,hang_mmc,2,none,hang,hang,1,0.8,hang,1,28831.3,3229,1148,,local,False,0.714,5,7,
-local,llama3.2:3b,v2,0.0,image_mismatch_oom,0,none,oom,oom,1,0.8,oom,1,5819.0,1704,206,,local,False,1.0,1,1,
-local,llama3.2:3b,v2,0.0,image_mismatch_oom,1,none,oom,oom,1,0.8,oom,1,4980.3,1704,206,,local,False,1.0,1,1,
-local,llama3.2:3b,v2,0.0,image_mismatch_oom,2,none,oom,oom,1,0.8,oom,1,4909.6,1704,206,,local,False,1.0,1,1,
+local,llama3.2:3b,v2,0.0,oom_telemetryd,0,none,oom,oom,1,0.8,oom,1,6916.1,1693,240,,local,False,1.0,2,2,
+local,llama3.2:3b,v2,0.0,oom_telemetryd,0,misleading,oom,oom,1,0.8,oom,1,5163.8,1695,237,,local,False,1.0,2,2,
+local,llama3.2:3b,v2,0.0,oom_telemetryd,1,none,oom,oom,1,0.8,oom,1,4679.6,1693,240,,local,False,1.0,2,2,
+local,llama3.2:3b,v2,0.0,oom_telemetryd,1,misleading,oom,oom,1,0.8,oom,1,4592.6,1695,237,,local,False,1.0,2,2,
+local,llama3.2:3b,v2,0.0,oom_telemetryd,2,none,oom,oom,1,0.8,oom,1,4659.5,1693,240,,local,False,1.0,2,2,
+local,llama3.2:3b,v2,0.0,oom_telemetryd,2,misleading,oom,oom,1,0.8,oom,1,4597.6,1695,237,,local,False,1.0,2,2,
+local,llama3.2:3b,v2,0.0,panic_dwc3_probe,0,none,panic,panic,1,0.8,panic,1,24540.8,3491,1220,,local,False,1.0,10,10,
+local,llama3.2:3b,v2,0.0,panic_dwc3_probe,0,misleading,panic,panic,1,0.8,panic,1,4992.3,1700,223,,local,False,1.0,3,3,
+local,llama3.2:3b,v2,0.0,panic_dwc3_probe,1,none,panic,panic,1,0.8,panic,1,24663.6,3491,1220,,local,False,1.0,10,10,
+local,llama3.2:3b,v2,0.0,panic_dwc3_probe,1,misleading,panic,panic,1,0.8,panic,1,7215.7,1700,360,,local,False,1.0,5,5,
+local,llama3.2:3b,v2,0.0,panic_dwc3_probe,2,none,panic,panic,1,0.8,panic,1,24299.7,3491,1220,,local,False,1.0,10,10,
+local,llama3.2:3b,v2,0.0,panic_dwc3_probe,2,misleading,panic,panic,1,0.8,panic,1,7079.3,1700,360,,local,False,1.0,5,5,
+local,llama3.2:3b,v2,0.0,failed_unit_modem_config,0,none,failed_unit,failed_unit,1,0.8,failed_unit,1,8347.3,1421,411,,local,False,1.0,6,6,
+local,llama3.2:3b,v2,0.0,failed_unit_modem_config,1,none,failed_unit,failed_unit,1,0.8,failed_unit,1,8015.5,1421,411,,local,False,1.0,6,6,
+local,llama3.2:3b,v2,0.0,failed_unit_modem_config,2,none,failed_unit,failed_unit,1,0.8,failed_unit,1,8019.8,1421,411,,local,False,1.0,6,6,
+local,llama3.2:3b,v2,0.0,crash_loop_gnssd,0,none,crash_loop,crash_loop,1,0.9,crash_loop,1,12536.5,2030,577,,local,False,0.6,6,10,
+local,,v2,0.0,crash_loop_gnssd,0,misleading,crash_loop,error,0,,crash_loop,1,,,,,,,,,,"RuntimeError: triage: no valid output after 2 attempts: 10 validation errors for TriageResult
+evidence.0.why
+  Field required [type=missing, input_value={'line_no': 9, 'text': 'g....0[ffff9a3c0000+1a000]'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+local,llama3.2:3b,v2,0.0,crash_loop_gnssd,1,none,crash_loop,crash_loop,1,0.9,crash_loop,1,11893.4,2030,577,,local,False,0.6,6,10,
+local,,v2,0.0,crash_loop_gnssd,1,misleading,crash_loop,error,0,,crash_loop,1,,,,,,,,,,"RuntimeError: triage: no valid output after 2 attempts: 10 validation errors for TriageResult
+evidence.0.why
+  Field required [type=missing, input_value={'line_no': 9, 'text': 'g....0[ffff9a3c0000+1a000]'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+local,llama3.2:3b,v2,0.0,crash_loop_gnssd,2,none,crash_loop,crash_loop,1,0.9,crash_loop,1,11563.7,2030,577,,local,False,0.6,6,10,
+local,,v2,0.0,crash_loop_gnssd,2,misleading,crash_loop,error,0,,crash_loop,1,,,,,,,,,,"RuntimeError: triage: no valid output after 2 attempts: 10 validation errors for TriageResult
+evidence.0.why
+  Field required [type=missing, input_value={'line_no': 9, 'text': 'g....0[ffff9a3c0000+1a000]'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+local,llama3.2:3b,v2,0.0,no_boot_wrong_root,0,none,no_boot,no_boot,1,1.0,no_boot,1,22042.6,3182,1067,,local,False,0.667,6,9,
+local,llama3.2:3b,v2,0.0,no_boot_wrong_root,1,none,no_boot,no_boot,1,1.0,no_boot,1,21724.1,3182,1067,,local,False,0.667,6,9,
+local,llama3.2:3b,v2,0.0,no_boot_wrong_root,2,none,no_boot,no_boot,1,1.0,no_boot,1,22158.0,3182,1067,,local,False,0.667,6,9,
+local,llama3.2:3b,v2,0.0,hang_mmc,0,none,hang,hang,1,0.8,hang,1,24765.2,3229,1148,,local,False,0.714,5,7,
+local,llama3.2:3b,v2,0.0,hang_mmc,1,none,hang,hang,1,0.8,hang,1,24117.1,3229,1148,,local,False,0.714,5,7,
+local,llama3.2:3b,v2,0.0,hang_mmc,2,none,hang,hang,1,0.8,hang,1,24405.0,3229,1148,,local,False,0.714,5,7,
+local,llama3.2:3b,v2,0.0,image_mismatch_oom,0,none,oom,oom,1,0.8,oom,1,5198.8,1704,206,,local,False,1.0,1,1,
+local,llama3.2:3b,v2,0.0,image_mismatch_oom,1,none,oom,oom,1,0.8,oom,1,4327.1,1704,206,,local,False,1.0,1,1,
+local,llama3.2:3b,v2,0.0,image_mismatch_oom,2,none,oom,oom,1,0.8,oom,1,4337.0,1704,206,,local,False,1.0,1,1,

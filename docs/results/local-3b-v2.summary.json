@@ -1,6 +1,6 @@
 {
   "label": "local-3b-v2",
-  "created": "20261027T050816Z",
+  "created": "20261027T053157Z",
   "host": "Darwin arm64",
   "args": {
     "tiers": [
@@ -13,27 +13,30 @@
     "cloud_model": "claude-sonnet-5-5",
     "scenarios": "scenarios.yaml",
     "cloud_max_tokens": 8000,
-    "cloud_effort": "provider default"
+    "cloud_effort": "provider default",
+    "no_escalation": true
   },
   "notes": [],
   "pricing_checked_on": "2026-10-26",
   "tiers": {
     "local": {
       "n": 30,
-      "errors": 0,
+      "errors": 3,
+      "escalations": 0,
+      "escalation_rate": 0.0,
       "accuracy": 1.0,
       "baseline_accuracy": 1.0,
-      "accuracy_with_misleading_prior": 1.0,
+      "accuracy_with_misleading_prior": 0.667,
       "anchoring_gap": 0.0,
       "consistency": 1.0,
-      "mean_evidence_fidelity": 0.8981,
-      "mean_latency_ms": 15968.73,
-      "mean_tokens": 3577.8667,
+      "mean_evidence_fidelity": 0.8868,
+      "mean_latency_ms": 12475.9889,
+      "p95_latency_ms": 24663.6,
+      "mean_tokens": 2840.5926,
       "mean_cost_usd": null,
       "total_cost_usd": null,
-      "escalations": 3,
+      "without_escalation": null,
       "models": [
-        "claude-sonnet-5-5",
         "llama3.2:3b"
       ],
       "prompt": [
