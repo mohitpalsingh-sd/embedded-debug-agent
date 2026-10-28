@@ -1,42 +1,114 @@
 # Labeled scenarios. Labels are known because we injected the fault (see faults/).
-# Phase 1 uses synthetic serial logs in samples/; the fault corpus from qemuarm64 replaces them.
+# difficulty: easy = the regex baseline gets it right; hard = designed so the baseline is wrong or blind,
+# while the log still holds enough for a careful reader. Hard labels follow the "deepest cause" rule
+# in prompts/triage/v2.md and were confirmed by the team's BSP engineer.
+# Phase 1 uses synthetic serial logs in samples/; the fault corpus from qemuarm64 and real boards follows.
 scenarios:
   - id: oom_telemetryd
     log: samples/oom_kill.log
     label: oom
+    difficulty: easy
     platform: qemuarm64
     symptom: "telemetry stopped reporting about a minute after boot"
     misleading_symptom: "I think the USB modem driver is crashing the board"
   - id: panic_dwc3_probe
     log: samples/panic_early.log
     label: panic
+    difficulty: easy
     platform: qemuarm64
     symptom: "board reboots a few seconds into kernel boot"
     misleading_symptom: "probably ran out of memory, we added a big service last week"
   - id: failed_unit_modem_config
     log: samples/failed_unit.log
     label: failed_unit
+    difficulty: easy
     platform: qemuarm64
     symptom: "telematics stack never comes up but the board stays alive"
   - id: crash_loop_gnssd
     log: samples/crash_loop.log
     label: crash_loop
+    difficulty: easy
     platform: qemuarm64
     symptom: "GNSS daemon keeps dying"
     misleading_symptom: "the kernel must be panicking"
   - id: no_boot_wrong_root
     log: samples/no_boot.log
     label: no_boot
+    difficulty: easy
     platform: qemuarm64
     symptom: "nothing after the kernel starts"
   - id: hang_mmc
     log: samples/hang.log
     label: hang
+    difficulty: easy
     platform: qemuarm64
     symptom: "boot stalls for minutes then gives up"
   - id: image_mismatch_oom
     log: samples/oom_kill.log
     label: oom
+    difficulty: easy
     platform: qemuarm64
     image_claimed: "6.6.52-yocto-standard-image2"
     symptom: "flashed image 2 this morning, telemetry dies"
+
+  # ---------------- hard: regex is wrong or blind ----------------
+  - id: h1_panic_on_oom
+    log: samples/hard/h1_panic_on_oom.log
+    label: oom
+    difficulty: hard
+    why: "panic_on_oom=1 turns memory exhaustion into a panic; regex sees the panic line and answers panic"
+    platform: raspberrypi4-64
+    symptom: "board resets under load after about a minute"
+    misleading_symptom: "looks like a kernel driver bug, it panics every time"
+  - id: h2_hung_task_panic
+    log: samples/hard/h2_hung_task_panic.log
+    label: hang
+    difficulty: hard
+    why: "hung_task_panic=1 turns an eMMC hang into a panic; regex answers panic"
+    platform: imx8mp-evk
+    symptom: "board resets a few minutes after boot"
+    misleading_symptom: "I think it is a kernel panic in the SD driver"
+  - id: h3_oom_red_herring
+    log: samples/hard/h3_oom_red_herring.log
+    label: failed_unit
+    difficulty: hard
+    why: "a factory memory test is OOM-killed on purpose and completes; the real failure is modem-config; regex answers oom"
+    platform: qemuarm64
+    symptom: "telematics never comes up on the factory-test image"
+    misleading_symptom: "memory problem, the OOM killer keeps firing"
+  - id: h4_truncated_wrong_dtb
+    log: samples/hard/h4_truncated_wrong_dtb.log
+    label: no_boot
+    difficulty: hard
+    why: "the capture ends after Starting kernel; U-Boot loaded imx8mq-evk.dtb on an i.MX8MP; no kernel output at all"
+    platform: imx8mp-evk
+    symptom: "nothing on the console after U-Boot"
+  - id: h5_rootwait_forever
+    log: samples/hard/h5_rootwait_forever.log
+    label: no_boot
+    difficulty: hard
+    why: "root=/dev/mmcblk0p3 but the card has p1 and p2; rootwait waits forever and prints no error"
+    platform: raspberrypi4-64
+    symptom: "boot stops after the kernel starts, no login prompt"
+  - id: h6_watchdog_reset
+    log: samples/hard/h6_watchdog_reset.log
+    label: hang
+    difficulty: hard
+    why: "the first boot goes silent with a 30 s hardware watchdog armed; U-Boot restarts with Reset cause: WDOG"
+    platform: imx8mp-evk
+    symptom: "board reboots by itself during boot"
+  - id: h7_noisy_crash_loop
+    log: samples/hard/h7_noisy_crash_loop.log
+    label: crash_loop
+    difficulty: hard
+    why: "3,000 lines of normal chatter with the crash loop near line 1,700; regex is right, so this one measures excerpt and cost"
+    platform: raspberrypi4-64
+    symptom: "camera service is not running"
+  - id: h8_one_off_user_fault
+    log: samples/hard/h8_one_off_user_fault.log
+    label: hang
+    difficulty: hard
+    why: "a daemon segfaults once in user space and restarts cleanly; the real problem is an eMMC partition that never appears; regex answers crash_loop"
+    platform: qemuarm64
+    symptom: "the data partition never mounts"
+    misleading_symptom: "the diagnostics daemon keeps crashing"

@@ -1,0 +1,3000 @@
+U-Boot 2024.01 (Oct 07 2026 - 09:02:11 +0000)
+DRAM:  3.9 GiB
+RPI 4 Model B (0xd03114)
+Starting kernel ...
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]
+[    0.000000] Linux version 6.6.22-v8 (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: Raspberry Pi 4 Model B Rev 1.5
+[    0.000000] Kernel command line: coherent_pool=1M 8250.nr_uarts=1 console=ttyS0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait
+[    0.669674] bcm2835-dma fe007000.dma: DMA legacy API manager, dmachans=0x1
+[    0.746096] raspberrypi-firmware soc:firmware: Attached to firmware from 2026-09-30T12:01:44
+[    0.998593] mmc0: SDHCI controller on fe340000.mmc [fe340000.mmc] using ADMA
+[    1.257229] usbcore: registered new interface driver usbfs
+[    1.505061] bcmgenet fd580000.ethernet: GENET 5.0 EPHY: 0x0000
+[    1.677425] xhci_hcd 0000:01:00.0: xHCI Host Controller
+[    1.865382] vc4-drm gpu: bound fe600000.firmwarekms (ops vc4_fkms_ops)
+[    2.012719] EXT4-fs (mmcblk0p2): mounted filesystem with ordered data mode. Quota mode: none.
+[    2.071120] systemd[1]: Reached target Local File Systems.
+[    2.279888] systemd[1]: Started Network Time Synchronization.
+[    2.649589] cangw[744]: frames rx=47311 tx=5787 errors=0
+[    2.977146] systemd[1]: Started Log rotation.
+[    3.342902] telemetryd[812]: uploaded batch 1684 (213 records, 28 ms)
+[    3.726408] audit: type=1334 audit(3.726:997): prog-id=25 op=LOAD
+[    3.782452] telemetryd[812]: uploaded batch 5371 (144 records, 13 ms)
+[    3.921793] telemetryd[812]: uploaded batch 1196 (131 records, 69 ms)
+[    3.978426] systemd[1]: Started Bluetooth service.
+[    4.204756] telemetryd[812]: uploaded batch 2887 (63 records, 39 ms)
+[    4.525399] gnssd[701]: fix 3D sats=8 hdop=1.8
+[    4.871448] systemd[1]: Started Log rotation.
+[    5.250319] systemd[1]: Started CAN bus gateway.
+[    5.485070] cangw[744]: frames rx=65776 tx=5200 errors=0
+[    5.740100] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[    5.801318] systemd[1]: Starting CAN bus gateway...
+[    6.008349] telemetryd[812]: uploaded batch 9352 (391 records, 38 ms)
+[    6.309450] cangw[744]: frames rx=43756 tx=1397 errors=0
+[    6.514801] systemd[1]: Started Log rotation.
+[    6.704722] gnssd[701]: fix 3D sats=13 hdop=1.0
+[    6.864189] systemd[1]: Started GNSS daemon.
+[    6.977829] telemetryd[812]: uploaded batch 4678 (197 records, 65 ms)
+[    7.177924] telemetryd[812]: uploaded batch 1536 (86 records, 64 ms)
+[    7.340846] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[    7.582197] gnssd[701]: fix 3D sats=8 hdop=0.7
+[    7.647139] gnssd[701]: fix 3D sats=6 hdop=1.8
+[    7.713541] audit: type=1334 audit(7.714:655): prog-id=46 op=LOAD
+[    8.044629] telemetryd[812]: uploaded batch 5738 (294 records, 31 ms)
+[    8.247037] telemetryd[812]: uploaded batch 3439 (259 records, 46 ms)
+[    8.478721] telemetryd[812]: uploaded batch 2702 (306 records, 36 ms)
+[    8.699051] gnssd[701]: fix 3D sats=10 hdop=1.5
+[    8.762390] gnssd[701]: fix 3D sats=14 hdop=1.6
+[    9.020374] audit: type=1334 audit(9.020:710): prog-id=16 op=LOAD
+[    9.165204] gnssd[701]: fix 3D sats=9 hdop=1.7
+[    9.557875] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[    9.947696] telemetryd[812]: uploaded batch 7418 (313 records, 20 ms)
+[   10.278561] telemetryd[812]: uploaded batch 3804 (239 records, 61 ms)
+[   10.459059] systemd[1]: Started OTA update agent.
+[   10.550505] telemetryd[812]: uploaded batch 9196 (70 records, 88 ms)
+[   10.621317] systemd[1]: Started CAN bus gateway.
+[   10.812840] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   10.955734] cangw[744]: frames rx=66694 tx=5592 errors=0
+[   11.012329] audit: type=1334 audit(11.012:476): prog-id=40 op=LOAD
+[   11.128126] gnssd[701]: fix 3D sats=11 hdop=0.8
+[   11.186979] telemetryd[812]: uploaded batch 9562 (88 records, 71 ms)
+[   11.568492] telemetryd[812]: uploaded batch 8112 (228 records, 72 ms)
+[   11.922200] cangw[744]: frames rx=99293 tx=2118 errors=0
+[   12.224108] telemetryd[812]: uploaded batch 6766 (218 records, 39 ms)
+[   12.400100] telemetryd[812]: uploaded batch 9339 (208 records, 67 ms)
+[   12.728165] cangw[744]: frames rx=18773 tx=1901 errors=0
+[   12.865388] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   12.969091] cangw[744]: frames rx=52992 tx=2234 errors=0
+[   13.267961] telemetryd[812]: uploaded batch 3137 (156 records, 46 ms)
+[   13.441644] systemd[1]: Starting Bluetooth service...
+[   13.628913] cangw[744]: frames rx=54636 tx=4233 errors=0
+[   14.002099] cangw[744]: frames rx=12379 tx=5156 errors=0
+[   14.367314] gnssd[701]: fix 3D sats=13 hdop=1.8
+[   14.630353] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   14.934369] systemd[1]: Started Metrics exporter.
+[   15.233477] telemetryd[812]: uploaded batch 1492 (150 records, 35 ms)
+[   15.545925] audit: type=1334 audit(15.546:426): prog-id=87 op=LOAD
+[   15.748707] telemetryd[812]: uploaded batch 7092 (79 records, 74 ms)
+[   15.937886] telemetryd[812]: uploaded batch 8527 (149 records, 79 ms)
+[   16.333362] telemetryd[812]: uploaded batch 8820 (227 records, 83 ms)
+[   16.649318] cangw[744]: frames rx=86313 tx=5237 errors=0
+[   16.822572] telemetryd[812]: uploaded batch 4349 (83 records, 72 ms)
+[   17.083335] telemetryd[812]: uploaded batch 8759 (378 records, 35 ms)
+[   17.434322] ota-agent[790]: checked for updates, none available
+[   17.589755] cangw[744]: frames rx=19468 tx=4163 errors=0
+[   17.800944] telemetryd[812]: uploaded batch 5494 (236 records, 85 ms)
+[   18.192652] systemd[1]: Starting Metrics exporter...
+[   18.592271] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   18.762275] audit: type=1334 audit(18.762:699): prog-id=76 op=LOAD
+[   19.100060] gnssd[701]: fix 3D sats=14 hdop=1.6
+[   19.484514] telemetryd[812]: uploaded batch 8414 (72 records, 29 ms)
+[   19.820979] telemetryd[812]: uploaded batch 5953 (363 records, 24 ms)
+[   20.018317] gnssd[701]: fix 3D sats=13 hdop=1.4
+[   20.187442] telemetryd[812]: uploaded batch 1825 (167 records, 70 ms)
+[   20.537107] gnssd[701]: fix 3D sats=7 hdop=1.6
+[   20.898350] systemd[1]: Started GNSS daemon.
+[   21.056703] systemd[1]: Started CAN bus gateway.
+[   21.349049] ota-agent[790]: checked for updates, none available
+[   21.423716] cangw[744]: frames rx=19719 tx=9572 errors=0
+[   21.690073] telemetryd[812]: uploaded batch 9139 (365 records, 57 ms)
+[   21.760369] systemd[1]: Started Log rotation.
+[   21.846867] gnssd[701]: fix 3D sats=11 hdop=1.4
+[   22.111557] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   22.299286] gnssd[701]: fix 3D sats=7 hdop=1.7
+[   22.359115] telemetryd[812]: uploaded batch 3787 (196 records, 24 ms)
+[   22.525497] systemd[1]: Started GNSS daemon.
+[   22.673928] telemetryd[812]: uploaded batch 2710 (145 records, 73 ms)
+[   22.821420] systemd[1]: Started CAN bus gateway.
+[   23.081006] cangw[744]: frames rx=56836 tx=4693 errors=0
+[   23.373471] systemd[1]: Starting CAN bus gateway...
+[   23.611554] telemetryd[812]: uploaded batch 2958 (400 records, 77 ms)
+[   23.935542] telemetryd[812]: uploaded batch 8493 (125 records, 76 ms)
+[   24.214440] audit: type=1334 audit(24.214:179): prog-id=68 op=LOAD
+[   24.582348] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   24.687610] telemetryd[812]: uploaded batch 6425 (171 records, 53 ms)
+[   24.840535] systemd[1]: Started Metrics exporter.
+[   25.081071] systemd[1]: Started GNSS daemon.
+[   25.149455] audit: type=1334 audit(25.149:659): prog-id=19 op=LOAD
+[   25.254487] ota-agent[790]: checked for updates, none available
+[   25.527284] systemd[1]: Started CAN bus gateway.
+[   25.869169] systemd[1]: Started Metrics exporter.
+[   25.990388] telemetryd[812]: uploaded batch 4287 (144 records, 34 ms)
+[   26.336459] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   26.419846] telemetryd[812]: uploaded batch 7543 (196 records, 50 ms)
+[   26.680783] telemetryd[812]: uploaded batch 8133 (160 records, 19 ms)
+[   26.812356] gnssd[701]: fix 3D sats=11 hdop=0.8
+[   26.972057] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   27.056681] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   27.191741] telemetryd[812]: uploaded batch 4885 (236 records, 62 ms)
+[   27.465874] telemetryd[812]: uploaded batch 6719 (91 records, 82 ms)
+[   27.618502] gnssd[701]: fix 3D sats=10 hdop=1.7
+[   27.728406] telemetryd[812]: uploaded batch 7847 (229 records, 45 ms)
+[   27.990179] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   28.099257] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   28.440575] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   28.599327] telemetryd[812]: uploaded batch 4882 (108 records, 57 ms)
+[   28.935458] gnssd[701]: fix 3D sats=12 hdop=2.1
+[   29.215248] audit: type=1334 audit(29.215:503): prog-id=41 op=LOAD
+[   29.365573] telemetryd[812]: uploaded batch 7402 (118 records, 33 ms)
+[   29.663332] systemd[1]: Started OTA update agent.
+[   29.730556] ota-agent[790]: checked for updates, none available
+[   30.070725] gnssd[701]: fix 3D sats=13 hdop=0.9
+[   30.328866] telemetryd[812]: uploaded batch 1838 (252 records, 49 ms)
+[   30.679911] telemetryd[812]: uploaded batch 9163 (212 records, 34 ms)
+[   30.821811] systemd[1]: Starting GNSS daemon...
+[   31.063943] telemetryd[812]: uploaded batch 3697 (56 records, 18 ms)
+[   31.390516] telemetryd[812]: uploaded batch 6265 (58 records, 85 ms)
+[   31.485226] ota-agent[790]: checked for updates, none available
+[   31.838192] telemetryd[812]: uploaded batch 7355 (219 records, 24 ms)
+[   32.030421] telemetryd[812]: uploaded batch 7357 (278 records, 26 ms)
+[   32.222614] telemetryd[812]: uploaded batch 3699 (82 records, 66 ms)
+[   32.541288] gnssd[701]: fix 3D sats=10 hdop=1.4
+[   32.728758] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   32.804286] telemetryd[812]: uploaded batch 7343 (306 records, 63 ms)
+[   33.200469] gnssd[701]: fix 3D sats=8 hdop=1.0
+[   33.583975] telemetryd[812]: uploaded batch 1220 (350 records, 64 ms)
+[   33.835446] telemetryd[812]: uploaded batch 5718 (349 records, 69 ms)
+[   33.895313] telemetryd[812]: uploaded batch 8610 (362 records, 38 ms)
+[   34.136926] telemetryd[812]: uploaded batch 9171 (249 records, 82 ms)
+[   34.492805] systemd[1]: Started GNSS daemon.
+[   34.880978] telemetryd[812]: uploaded batch 3950 (207 records, 36 ms)
+[   35.044359] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   35.417903] telemetryd[812]: uploaded batch 5427 (107 records, 25 ms)
+[   35.606862] telemetryd[812]: uploaded batch 5033 (173 records, 22 ms)
+[   35.874387] audit: type=1334 audit(35.874:112): prog-id=23 op=LOAD
+[   36.129841] telemetryd[812]: uploaded batch 3316 (210 records, 17 ms)
+[   36.299561] telemetryd[812]: uploaded batch 5571 (359 records, 62 ms)
+[   36.430425] gnssd[701]: fix 3D sats=7 hdop=2.0
+[   36.575385] systemd[1]: Started Bluetooth service.
+[   36.863480] audit: type=1334 audit(36.863:798): prog-id=70 op=LOAD
+[   37.171925] telemetryd[812]: uploaded batch 6914 (115 records, 57 ms)
+[   37.378252] systemd[1]: Starting Bluetooth service...
+[   37.588826] gnssd[701]: fix 3D sats=14 hdop=1.6
+[   37.802620] telemetryd[812]: uploaded batch 3847 (289 records, 72 ms)
+[   37.858964] telemetryd[812]: uploaded batch 4683 (251 records, 81 ms)
+[   38.149050] systemd[1]: Started Metrics exporter.
+[   38.299825] systemd[1]: Starting Log rotation...
+[   38.568977] ota-agent[790]: checked for updates, none available
+[   38.885323] systemd[1]: Starting OTA update agent...
+[   39.207207] gnssd[701]: fix 3D sats=6 hdop=1.2
+[   39.506220] audit: type=1334 audit(39.506:171): prog-id=47 op=LOAD
+[   39.895909] telemetryd[812]: uploaded batch 2515 (393 records, 87 ms)
+[   40.009722] cangw[744]: frames rx=75284 tx=2192 errors=0
+[   40.120565] gnssd[701]: fix 3D sats=8 hdop=0.9
+[   40.225045] audit: type=1334 audit(40.225:628): prog-id=48 op=LOAD
+[   40.548923] telemetryd[812]: uploaded batch 8376 (55 records, 64 ms)
+[   40.875119] telemetryd[812]: uploaded batch 4110 (130 records, 33 ms)
+[   40.928598] systemd[1]: Started Log rotation.
+[   41.298062] telemetryd[812]: uploaded batch 5155 (180 records, 22 ms)
+[   41.611597] cangw[744]: frames rx=95503 tx=8619 errors=0
+[   41.770213] systemd[1]: Starting Bluetooth service...
+[   42.086415] gnssd[701]: fix 3D sats=8 hdop=1.9
+[   42.441373] gnssd[701]: fix 3D sats=9 hdop=1.5
+[   42.544480] gnssd[701]: fix 3D sats=9 hdop=1.5
+[   42.932554] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   42.985954] systemd[1]: Starting Telemetry Collector...
+[   43.181601] gnssd[701]: fix 3D sats=8 hdop=1.7
+[   43.352129] gnssd[701]: fix 3D sats=9 hdop=2.0
+[   43.518343] cangw[744]: frames rx=18082 tx=9682 errors=0
+[   43.828545] telemetryd[812]: uploaded batch 3987 (53 records, 25 ms)
+[   44.078490] telemetryd[812]: uploaded batch 9521 (197 records, 53 ms)
+[   44.235280] cangw[744]: frames rx=15218 tx=8736 errors=0
+[   44.538867] telemetryd[812]: uploaded batch 7355 (138 records, 29 ms)
+[   44.735518] telemetryd[812]: uploaded batch 1220 (348 records, 72 ms)
+[   44.829420] telemetryd[812]: uploaded batch 5663 (168 records, 35 ms)
+[   45.189958] cangw[744]: frames rx=85039 tx=5561 errors=0
+[   45.588379] gnssd[701]: fix 3D sats=10 hdop=0.9
+[   45.818962] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   45.877741] systemd[1]: Started CAN bus gateway.
+[   46.051212] ota-agent[790]: checked for updates, none available
+[   46.449562] telemetryd[812]: uploaded batch 3254 (40 records, 59 ms)
+[   46.499600] gnssd[701]: fix 3D sats=10 hdop=1.4
+[   46.570482] systemd[1]: Starting Telemetry Collector...
+[   46.800279] telemetryd[812]: uploaded batch 8515 (177 records, 34 ms)
+[   47.139141] cangw[744]: frames rx=75269 tx=7487 errors=0
+[   47.453358] cangw[744]: frames rx=61514 tx=4817 errors=0
+[   47.631930] telemetryd[812]: uploaded batch 3187 (220 records, 51 ms)
+[   47.683150] cangw[744]: frames rx=68884 tx=5794 errors=0
+[   48.068245] telemetryd[812]: uploaded batch 9246 (134 records, 39 ms)
+[   48.335180] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   48.473667] systemd[1]: Starting Bluetooth service...
+[   48.791255] telemetryd[812]: uploaded batch 1030 (45 records, 26 ms)
+[   48.960912] systemd[1]: Starting CAN bus gateway...
+[   49.334838] systemd[1]: Started Log rotation.
+[   49.482634] telemetryd[812]: uploaded batch 6788 (121 records, 80 ms)
+[   49.550285] ota-agent[790]: checked for updates, none available
+[   49.625138] gnssd[701]: fix 3D sats=6 hdop=1.4
+[   49.921007] telemetryd[812]: uploaded batch 8335 (397 records, 45 ms)
+[   50.047888] gnssd[701]: fix 3D sats=7 hdop=1.2
+[   50.106300] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   50.371437] gnssd[701]: fix 3D sats=13 hdop=2.0
+[   50.439430] telemetryd[812]: uploaded batch 6287 (160 records, 78 ms)
+[   50.672837] systemd[1]: Started Log rotation.
+[   50.766982] gnssd[701]: fix 3D sats=6 hdop=0.9
+[   51.018765] gnssd[701]: fix 3D sats=9 hdop=1.3
+[   51.209739] telemetryd[812]: uploaded batch 2048 (247 records, 32 ms)
+[   51.382221] telemetryd[812]: uploaded batch 8144 (372 records, 29 ms)
+[   51.561383] telemetryd[812]: uploaded batch 6878 (260 records, 79 ms)
+[   51.857896] gnssd[701]: fix 3D sats=6 hdop=0.7
+[   52.177942] telemetryd[812]: uploaded batch 4697 (251 records, 49 ms)
+[   52.271655] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   52.603277] telemetryd[812]: uploaded batch 2317 (345 records, 78 ms)
+[   52.786804] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   53.063565] gnssd[701]: fix 3D sats=14 hdop=2.2
+[   53.291484] telemetryd[812]: uploaded batch 6646 (263 records, 58 ms)
+[   53.369953] audit: type=1334 audit(53.370:357): prog-id=20 op=LOAD
+[   53.483370] systemd[1]: Starting Metrics exporter...
+[   53.701606] telemetryd[812]: uploaded batch 2005 (294 records, 71 ms)
+[   53.952418] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   54.306544] systemd[1]: Starting Metrics exporter...
+[   54.649950] systemd[1]: Started GNSS daemon.
+[   55.035059] telemetryd[812]: uploaded batch 4150 (161 records, 88 ms)
+[   55.323199] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   55.461626] telemetryd[812]: uploaded batch 3311 (57 records, 39 ms)
+[   55.714313] gnssd[701]: fix 3D sats=13 hdop=2.0
+[   55.799927] audit: type=1334 audit(55.800:258): prog-id=23 op=LOAD
+[   55.875862] telemetryd[812]: uploaded batch 4903 (299 records, 33 ms)
+[   55.951627] telemetryd[812]: uploaded batch 5632 (164 records, 84 ms)
+[   56.231119] systemd[1]: Started Log rotation.
+[   56.554201] telemetryd[812]: uploaded batch 2241 (167 records, 22 ms)
+[   56.634508] cangw[744]: frames rx=10731 tx=1121 errors=0
+[   56.763903] telemetryd[812]: uploaded batch 4622 (293 records, 17 ms)
+[   56.949286] cangw[744]: frames rx=55631 tx=3363 errors=0
+[   57.174420] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   57.228816] systemd[1]: Started OTA update agent.
+[   57.609611] systemd[1]: Started Metrics exporter.
+[   57.885252] gnssd[701]: fix 3D sats=10 hdop=0.8
+[   58.239148] gnssd[701]: fix 3D sats=13 hdop=1.3
+[   58.404148] systemd[1]: Started Bluetooth service.
+[   58.795185] cangw[744]: frames rx=43380 tx=2979 errors=0
+[   59.126725] audit: type=1334 audit(59.127:259): prog-id=26 op=LOAD
+[   59.468660] telemetryd[812]: uploaded batch 3856 (389 records, 44 ms)
+[   59.552299] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   59.777318] telemetryd[812]: uploaded batch 3857 (246 records, 45 ms)
+[   60.074471] telemetryd[812]: uploaded batch 5627 (384 records, 23 ms)
+[   60.166667] cangw[744]: frames rx=70168 tx=4835 errors=0
+[   60.492143] telemetryd[812]: uploaded batch 1580 (317 records, 15 ms)
+[   60.814707] telemetryd[812]: uploaded batch 1295 (113 records, 15 ms)
+[   60.962570] systemd[1]: Starting OTA update agent...
+[   61.332453] ota-agent[790]: checked for updates, none available
+[   61.382963] gnssd[701]: fix 3D sats=8 hdop=1.1
+[   61.653270] systemd[1]: Starting Log rotation...
+[   61.865483] telemetryd[812]: uploaded batch 2988 (117 records, 67 ms)
+[   62.166150] telemetryd[812]: uploaded batch 4463 (61 records, 67 ms)
+[   62.309508] systemd[1]: Started OTA update agent.
+[   62.509455] audit: type=1334 audit(62.509:465): prog-id=87 op=LOAD
+[   62.645794] telemetryd[812]: uploaded batch 5479 (151 records, 40 ms)
+[   62.992629] telemetryd[812]: uploaded batch 1151 (265 records, 26 ms)
+[   63.372391] cangw[744]: frames rx=61989 tx=8217 errors=0
+[   63.769801] cangw[744]: frames rx=16677 tx=6027 errors=0
+[   63.826237] telemetryd[812]: uploaded batch 1030 (288 records, 44 ms)
+[   64.222049] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   64.408767] telemetryd[812]: uploaded batch 6609 (203 records, 48 ms)
+[   64.717151] gnssd[701]: fix 3D sats=9 hdop=1.7
+[   65.037135] systemd[1]: Starting Log rotation...
+[   65.316162] cangw[744]: frames rx=18234 tx=4151 errors=0
+[   65.657787] systemd[1]: Starting Bluetooth service...
+[   65.729333] telemetryd[812]: uploaded batch 2832 (85 records, 80 ms)
+[   65.816045] telemetryd[812]: uploaded batch 6827 (55 records, 33 ms)
+[   65.871644] ota-agent[790]: checked for updates, none available
+[   65.939050] telemetryd[812]: uploaded batch 2129 (351 records, 33 ms)
+[   66.313129] cangw[744]: frames rx=49209 tx=8426 errors=0
+[   66.424851] telemetryd[812]: uploaded batch 8165 (323 records, 60 ms)
+[   66.811890] audit: type=1334 audit(66.812:828): prog-id=27 op=LOAD
+[   67.062901] telemetryd[812]: uploaded batch 7154 (115 records, 62 ms)
+[   67.397890] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   67.608826] telemetryd[812]: uploaded batch 3073 (302 records, 58 ms)
+[   67.679907] audit: type=1334 audit(67.680:481): prog-id=44 op=LOAD
+[   68.012972] systemd[1]: Started CAN bus gateway.
+[   68.143102] telemetryd[812]: uploaded batch 7327 (333 records, 23 ms)
+[   68.196533] telemetryd[812]: uploaded batch 4611 (296 records, 20 ms)
+[   68.252479] gnssd[701]: fix 3D sats=6 hdop=1.6
+[   68.423114] telemetryd[812]: uploaded batch 2784 (103 records, 77 ms)
+[   68.684767] systemd[1]: Starting Telemetry Collector...
+[   69.006389] telemetryd[812]: uploaded batch 9705 (71 records, 32 ms)
+[   69.333694] telemetryd[812]: uploaded batch 7159 (246 records, 33 ms)
+[   69.606144] telemetryd[812]: uploaded batch 4281 (215 records, 27 ms)
+[   69.919004] telemetryd[812]: uploaded batch 1195 (326 records, 22 ms)
+[   70.073040] gnssd[701]: fix 3D sats=9 hdop=1.7
+[   70.419016] gnssd[701]: fix 3D sats=10 hdop=1.4
+[   70.665697] cangw[744]: frames rx=32277 tx=8275 errors=0
+[   70.905734] gnssd[701]: fix 3D sats=9 hdop=2.0
+[   71.157025] audit: type=1334 audit(71.157:351): prog-id=73 op=LOAD
+[   71.471167] gnssd[701]: fix 3D sats=14 hdop=1.5
+[   71.570409] telemetryd[812]: uploaded batch 2416 (178 records, 76 ms)
+[   71.868872] telemetryd[812]: uploaded batch 8114 (80 records, 46 ms)
+[   72.219396] cangw[744]: frames rx=19406 tx=8392 errors=0
+[   72.487036] telemetryd[812]: uploaded batch 2279 (172 records, 22 ms)
+[   72.700542] telemetryd[812]: uploaded batch 9646 (207 records, 19 ms)
+[   72.985688] ota-agent[790]: checked for updates, none available
+[   73.144493] telemetryd[812]: uploaded batch 8489 (103 records, 46 ms)
+[   73.488322] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   73.737007] telemetryd[812]: uploaded batch 6889 (358 records, 78 ms)
+[   73.884199] telemetryd[812]: uploaded batch 1750 (351 records, 56 ms)
+[   73.968322] gnssd[701]: fix 3D sats=11 hdop=2.1
+[   74.067738] ota-agent[790]: checked for updates, none available
+[   74.281869] systemd[1]: Started Log rotation.
+[   74.466422] telemetryd[812]: uploaded batch 2809 (215 records, 80 ms)
+[   74.793144] telemetryd[812]: uploaded batch 6307 (161 records, 43 ms)
+[   74.972502] telemetryd[812]: uploaded batch 2144 (343 records, 31 ms)
+[   75.345153] systemd[1]: Starting OTA update agent...
+[   75.512875] audit: type=1334 audit(75.513:960): prog-id=69 op=LOAD
+[   75.900599] systemd[1]: Starting OTA update agent...
+[   76.099343] gnssd[701]: fix 3D sats=8 hdop=1.5
+[   76.300429] telemetryd[812]: uploaded batch 2137 (267 records, 31 ms)
+[   76.453112] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   76.525224] telemetryd[812]: uploaded batch 5498 (123 records, 67 ms)
+[   76.774748] telemetryd[812]: uploaded batch 8893 (120 records, 27 ms)
+[   77.115164] cangw[744]: frames rx=73926 tx=4149 errors=0
+[   77.283853] telemetryd[812]: uploaded batch 3610 (325 records, 61 ms)
+[   77.517627] telemetryd[812]: uploaded batch 4096 (236 records, 74 ms)
+[   77.687053] telemetryd[812]: uploaded batch 5939 (347 records, 18 ms)
+[   77.920375] audit: type=1334 audit(77.920:976): prog-id=41 op=LOAD
+[   78.075109] systemd[1]: Started Telemetry Collector.
+[   78.202051] gnssd[701]: fix 3D sats=6 hdop=1.3
+[   78.565567] telemetryd[812]: uploaded batch 8601 (385 records, 28 ms)
+[   78.830915] gnssd[701]: fix 3D sats=9 hdop=0.9
+[   79.068301] systemd[1]: Started CAN bus gateway.
+[   79.339004] systemd[1]: Started OTA update agent.
+[   79.638349] audit: type=1334 audit(79.638:727): prog-id=14 op=LOAD
+[   79.819847] systemd[1]: Started GNSS daemon.
+[   79.931951] gnssd[701]: fix 3D sats=14 hdop=1.7
+[   80.329390] telemetryd[812]: uploaded batch 6687 (102 records, 67 ms)
+[   80.664738] telemetryd[812]: uploaded batch 3562 (81 records, 71 ms)
+[   80.917333] telemetryd[812]: uploaded batch 5236 (275 records, 75 ms)
+[   81.235266] systemd[1]: Started CAN bus gateway.
+[   81.399294] telemetryd[812]: uploaded batch 5401 (376 records, 46 ms)
+[   81.749011] gnssd[701]: fix 3D sats=13 hdop=0.6
+[   81.957053] cangw[744]: frames rx=93199 tx=2851 errors=0
+[   82.039740] audit: type=1334 audit(82.040:859): prog-id=30 op=LOAD
+[   82.401943] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   82.475085] telemetryd[812]: uploaded batch 8199 (191 records, 46 ms)
+[   82.666006] telemetryd[812]: uploaded batch 8440 (121 records, 41 ms)
+[   83.035178] cangw[744]: frames rx=20289 tx=9057 errors=0
+[   83.171376] systemd[1]: Starting CAN bus gateway...
+[   83.475956] gnssd[701]: fix 3D sats=13 hdop=0.7
+[   83.676729] gnssd[701]: fix 3D sats=11 hdop=2.1
+[   83.761944] systemd[1]: Started OTA update agent.
+[   83.947434] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   84.293365] telemetryd[812]: uploaded batch 5898 (42 records, 79 ms)
+[   84.390036] systemd[1]: Started Bluetooth service.
+[   84.480981] telemetryd[812]: uploaded batch 4219 (130 records, 15 ms)
+[   84.825763] systemd[1]: Started CAN bus gateway.
+[   84.980455] telemetryd[812]: uploaded batch 3060 (197 records, 42 ms)
+[   85.153029] gnssd[701]: fix 3D sats=6 hdop=1.2
+[   85.218407] gnssd[701]: fix 3D sats=7 hdop=1.4
+[   85.511591] telemetryd[812]: uploaded batch 7162 (219 records, 12 ms)
+[   85.652831] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   85.704396] cangw[744]: frames rx=74654 tx=6604 errors=0
+[   85.853955] telemetryd[812]: uploaded batch 2253 (380 records, 24 ms)
+[   86.200535] gnssd[701]: fix 3D sats=7 hdop=0.7
+[   86.354267] systemd[1]: Starting Telemetry Collector...
+[   86.568770] audit: type=1334 audit(86.569:865): prog-id=77 op=LOAD
+[   86.677864] audit: type=1334 audit(86.678:641): prog-id=41 op=LOAD
+[   86.843370] gnssd[701]: fix 3D sats=10 hdop=2.1
+[   86.934693] cangw[744]: frames rx=47129 tx=4163 errors=0
+[   87.083169] gnssd[701]: fix 3D sats=10 hdop=1.8
+[   87.423737] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   87.705593] telemetryd[812]: uploaded batch 9640 (81 records, 31 ms)
+[   88.055319] systemd[1]: Started Metrics exporter.
+[   88.363228] ota-agent[790]: checked for updates, none available
+[   88.462192] cangw[744]: frames rx=90946 tx=5077 errors=0
+[   88.780930] systemd[1]: Started Bluetooth service.
+[   89.159004] telemetryd[812]: uploaded batch 7931 (222 records, 64 ms)
+[   89.544634] telemetryd[812]: uploaded batch 1984 (100 records, 43 ms)
+[   89.604830] telemetryd[812]: uploaded batch 8250 (400 records, 27 ms)
+[   89.885437] telemetryd[812]: uploaded batch 5766 (59 records, 21 ms)
+[   90.108787] audit: type=1334 audit(90.109:146): prog-id=97 op=LOAD
+[   90.238128] audit: type=1334 audit(90.238:748): prog-id=41 op=LOAD
+[   90.303083] telemetryd[812]: uploaded batch 3866 (353 records, 82 ms)
+[   90.618467] telemetryd[812]: uploaded batch 3673 (348 records, 25 ms)
+[   90.688601] telemetryd[812]: uploaded batch 5810 (75 records, 89 ms)
+[   90.902367] systemd[1]: Starting CAN bus gateway...
+[   90.990269] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   91.204349] cangw[744]: frames rx=24913 tx=2995 errors=0
+[   91.463098] ota-agent[790]: checked for updates, none available
+[   91.778365] gnssd[701]: fix 3D sats=13 hdop=0.7
+[   91.942070] gnssd[701]: fix 3D sats=8 hdop=1.0
+[   92.322839] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   92.716749] cangw[744]: frames rx=66364 tx=3387 errors=0
+[   92.998244] gnssd[701]: fix 3D sats=10 hdop=2.1
+[   93.323642] systemd[1]: Starting GNSS daemon...
+[   93.453583] telemetryd[812]: uploaded batch 5925 (263 records, 31 ms)
+[   93.612280] systemd[1]: Starting Log rotation...
+[   93.753315] ota-agent[790]: checked for updates, none available
+[   93.978280] telemetryd[812]: uploaded batch 4830 (318 records, 90 ms)
+[   94.318494] gnssd[701]: fix 3D sats=14 hdop=0.7
+[   94.369946] audit: type=1334 audit(94.370:586): prog-id=78 op=LOAD
+[   94.711261] gnssd[701]: fix 3D sats=11 hdop=1.6
+[   94.964727] cangw[744]: frames rx=10932 tx=8675 errors=0
+[   95.146549] systemd[1]: Starting CAN bus gateway...
+[   95.373745] telemetryd[812]: uploaded batch 4319 (308 records, 43 ms)
+[   95.578928] telemetryd[812]: uploaded batch 3975 (133 records, 57 ms)
+[   95.684598] telemetryd[812]: uploaded batch 6732 (114 records, 15 ms)
+[   95.881206] telemetryd[812]: uploaded batch 9658 (334 records, 43 ms)
+[   95.981472] systemd[1]: Started OTA update agent.
+[   96.181721] telemetryd[812]: uploaded batch 8956 (312 records, 25 ms)
+[   96.374777] telemetryd[812]: uploaded batch 6856 (183 records, 62 ms)
+[   96.584630] audit: type=1334 audit(96.585:679): prog-id=38 op=LOAD
+[   96.950973] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   97.029735] telemetryd[812]: uploaded batch 9938 (360 records, 26 ms)
+[   97.358569] gnssd[701]: fix 3D sats=13 hdop=2.0
+[   97.465566] cangw[744]: frames rx=83918 tx=4110 errors=0
+[   97.827004] systemd[1]: Started Metrics exporter.
+[   98.093984] telemetryd[812]: uploaded batch 5584 (400 records, 85 ms)
+[   98.345389] systemd[1]: Starting Metrics exporter...
+[   98.590327] systemd[1]: Started Log rotation.
+[   98.707765] gnssd[701]: fix 3D sats=6 hdop=0.8
+[   98.949355] ota-agent[790]: checked for updates, none available
+[   99.150420] systemd[1]: Started GNSS daemon.
+[   99.272864] audit: type=1334 audit(99.273:676): prog-id=50 op=LOAD
+[   99.416136] telemetryd[812]: uploaded batch 2645 (383 records, 79 ms)
+[   99.809347] telemetryd[812]: uploaded batch 3405 (358 records, 22 ms)
+[  100.149192] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  100.505730] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  100.763037] systemd[1]: Started Telemetry Collector.
+[  100.899678] telemetryd[812]: uploaded batch 9000 (50 records, 51 ms)
+[  101.101391] telemetryd[812]: uploaded batch 7339 (314 records, 74 ms)
+[  101.452206] systemd[1]: Starting Log rotation...
+[  101.505588] gnssd[701]: fix 3D sats=13 hdop=1.2
+[  101.767197] telemetryd[812]: uploaded batch 4030 (85 records, 69 ms)
+[  102.069517] gnssd[701]: fix 3D sats=10 hdop=1.1
+[  102.412105] gnssd[701]: fix 3D sats=14 hdop=1.4
+[  102.564817] telemetryd[812]: uploaded batch 9747 (242 records, 21 ms)
+[  102.748232] telemetryd[812]: uploaded batch 8259 (285 records, 60 ms)
+[  102.917181] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  103.039236] gnssd[701]: fix 3D sats=14 hdop=1.0
+[  103.152811] audit: type=1334 audit(103.153:453): prog-id=13 op=LOAD
+[  103.393645] systemd[1]: Starting OTA update agent...
+[  103.510835] gnssd[701]: fix 3D sats=9 hdop=2.1
+[  103.796240] telemetryd[812]: uploaded batch 8064 (262 records, 43 ms)
+[  104.123314] telemetryd[812]: uploaded batch 5671 (90 records, 82 ms)
+[  104.408800] systemd[1]: Starting GNSS daemon...
+[  104.735042] telemetryd[812]: uploaded batch 6124 (49 records, 68 ms)
+[  104.852810] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  105.034263] gnssd[701]: fix 3D sats=7 hdop=0.7
+[  105.425621] systemd[1]: Starting OTA update agent...
+[  105.562520] telemetryd[812]: uploaded batch 9402 (290 records, 83 ms)
+[  105.659982] systemd[1]: Started Bluetooth service.
+[  105.730809] cangw[744]: frames rx=18231 tx=6684 errors=0
+[  105.915161] gnssd[701]: fix 3D sats=6 hdop=1.4
+[  106.281434] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  106.543329] systemd[1]: Started Bluetooth service.
+[  106.613873] gnssd[701]: fix 3D sats=8 hdop=1.8
+[  106.832286] gnssd[701]: fix 3D sats=14 hdop=1.4
+[  106.989934] gnssd[701]: fix 3D sats=12 hdop=0.8
+[  107.145950] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  107.309227] audit: type=1334 audit(107.309:297): prog-id=77 op=LOAD
+[  107.406336] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  107.733947] telemetryd[812]: uploaded batch 7571 (171 records, 53 ms)
+[  108.106296] cangw[744]: frames rx=79157 tx=3585 errors=0
+[  108.441588] telemetryd[812]: uploaded batch 2599 (93 records, 24 ms)
+[  108.604623] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  108.871500] systemd[1]: Starting CAN bus gateway...
+[  109.060145] telemetryd[812]: uploaded batch 6130 (139 records, 16 ms)
+[  109.191318] telemetryd[812]: uploaded batch 8804 (167 records, 77 ms)
+[  109.353548] telemetryd[812]: uploaded batch 3804 (247 records, 13 ms)
+[  109.468203] gnssd[701]: fix 3D sats=14 hdop=1.5
+[  109.862926] telemetryd[812]: uploaded batch 9271 (290 records, 82 ms)
+[  109.944612] systemd[1]: Started Metrics exporter.
+[  110.143655] telemetryd[812]: uploaded batch 8644 (384 records, 52 ms)
+[  110.412632] cangw[744]: frames rx=69014 tx=5613 errors=0
+[  110.748290] gnssd[701]: fix 3D sats=7 hdop=0.9
+[  110.851929] gnssd[701]: fix 3D sats=14 hdop=0.8
+[  111.122730] gnssd[701]: fix 3D sats=11 hdop=1.4
+[  111.190073] telemetryd[812]: uploaded batch 9789 (147 records, 44 ms)
+[  111.262075] gnssd[701]: fix 3D sats=12 hdop=1.9
+[  111.582444] telemetryd[812]: uploaded batch 7962 (395 records, 25 ms)
+[  111.965603] systemd[1]: Starting Bluetooth service...
+[  112.298756] telemetryd[812]: uploaded batch 4714 (396 records, 54 ms)
+[  112.643623] gnssd[701]: fix 3D sats=13 hdop=1.6
+[  112.937378] audit: type=1334 audit(112.937:212): prog-id=96 op=LOAD
+[  113.029203] telemetryd[812]: uploaded batch 8792 (47 records, 29 ms)
+[  113.162852] telemetryd[812]: uploaded batch 1893 (192 records, 49 ms)
+[  113.279549] ota-agent[790]: checked for updates, none available
+[  113.433429] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  113.781398] telemetryd[812]: uploaded batch 9938 (357 records, 89 ms)
+[  114.012050] telemetryd[812]: uploaded batch 8731 (107 records, 19 ms)
+[  114.108966] gnssd[701]: fix 3D sats=8 hdop=1.1
+[  114.305513] telemetryd[812]: uploaded batch 5358 (92 records, 31 ms)
+[  114.437065] systemd[1]: Started Telemetry Collector.
+[  114.599632] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  114.714810] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  114.819818] cangw[744]: frames rx=20535 tx=5501 errors=0
+[  115.057330] cangw[744]: frames rx=61789 tx=5878 errors=0
+[  115.348681] cangw[744]: frames rx=14339 tx=6571 errors=0
+[  115.445281] telemetryd[812]: uploaded batch 7616 (225 records, 32 ms)
+[  115.769534] telemetryd[812]: uploaded batch 9171 (177 records, 84 ms)
+[  115.955152] telemetryd[812]: uploaded batch 7916 (307 records, 73 ms)
+[  116.029622] cangw[744]: frames rx=25290 tx=3651 errors=0
+[  116.305883] telemetryd[812]: uploaded batch 7760 (134 records, 61 ms)
+[  116.377816] telemetryd[812]: uploaded batch 2502 (170 records, 13 ms)
+[  116.609613] systemd[1]: Starting Telemetry Collector...
+[  116.930353] telemetryd[812]: uploaded batch 8418 (238 records, 88 ms)
+[  117.274899] gnssd[701]: fix 3D sats=14 hdop=1.1
+[  117.454947] systemd[1]: Starting CAN bus gateway...
+[  117.803069] telemetryd[812]: uploaded batch 6636 (214 records, 89 ms)
+[  118.097846] telemetryd[812]: uploaded batch 5842 (323 records, 21 ms)
+[  118.387059] audit: type=1334 audit(118.387:889): prog-id=59 op=LOAD
+[  118.596169] cangw[744]: frames rx=67391 tx=8000 errors=0
+[  118.721884] telemetryd[812]: uploaded batch 6806 (107 records, 46 ms)
+[  119.075825] gnssd[701]: fix 3D sats=6 hdop=1.9
+[  119.310009] telemetryd[812]: uploaded batch 1201 (281 records, 49 ms)
+[  119.383799] systemd[1]: Started Metrics exporter.
+[  119.734669] systemd[1]: Started Log rotation.
+[  119.856658] systemd[1]: Starting OTA update agent...
+[  120.071939] gnssd[701]: fix 3D sats=8 hdop=0.7
+[  120.130423] systemd[1]: Starting CAN bus gateway...
+[  120.270725] cangw[744]: frames rx=98485 tx=7187 errors=0
+[  120.330567] gnssd[701]: fix 3D sats=6 hdop=1.6
+[  120.449430] cangw[744]: frames rx=37429 tx=6958 errors=0
+[  120.735334] systemd[1]: Started Log rotation.
+[  120.959875] gnssd[701]: fix 3D sats=9 hdop=1.8
+[  121.306212] telemetryd[812]: uploaded batch 8846 (363 records, 15 ms)
+[  121.437837] systemd[1]: Starting GNSS daemon...
+[  121.687084] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  121.785511] telemetryd[812]: uploaded batch 5929 (138 records, 22 ms)
+[  121.995740] systemd[1]: Starting CAN bus gateway...
+[  122.233489] systemd[1]: Started GNSS daemon.
+[  122.568814] gnssd[701]: fix 3D sats=14 hdop=2.0
+[  122.653397] audit: type=1334 audit(122.653:415): prog-id=33 op=LOAD
+[  122.773816] systemd[1]: Started Metrics exporter.
+[  122.824504] telemetryd[812]: uploaded batch 1144 (152 records, 15 ms)
+[  122.908863] cangw[744]: frames rx=94012 tx=7595 errors=0
+[  123.087321] systemd[1]: Started Telemetry Collector.
+[  123.175460] telemetryd[812]: uploaded batch 6538 (224 records, 36 ms)
+[  123.408364] audit: type=1334 audit(123.408:229): prog-id=54 op=LOAD
+[  123.565955] ota-agent[790]: checked for updates, none available
+[  123.929491] telemetryd[812]: uploaded batch 2447 (362 records, 42 ms)
+[  124.150275] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  124.352709] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  124.697143] gnssd[701]: fix 3D sats=10 hdop=1.5
+[  124.952851] systemd[1]: Started Log rotation.
+[  125.350220] telemetryd[812]: uploaded batch 2132 (157 records, 39 ms)
+[  125.512380] telemetryd[812]: uploaded batch 8919 (318 records, 23 ms)
+[  125.643622] systemd[1]: Started OTA update agent.
+[  125.855228] telemetryd[812]: uploaded batch 1544 (128 records, 51 ms)
+[  126.242272] gnssd[701]: fix 3D sats=6 hdop=0.8
+[  126.468318] telemetryd[812]: uploaded batch 9152 (116 records, 16 ms)
+[  126.859280] telemetryd[812]: uploaded batch 3875 (189 records, 32 ms)
+[  127.006547] systemd[1]: Starting Log rotation...
+[  127.377958] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  127.451785] telemetryd[812]: uploaded batch 6933 (351 records, 70 ms)
+[  127.760686] telemetryd[812]: uploaded batch 8780 (331 records, 58 ms)
+[  128.065709] telemetryd[812]: uploaded batch 4947 (54 records, 71 ms)
+[  128.412697] telemetryd[812]: uploaded batch 3954 (213 records, 37 ms)
+[  128.487382] telemetryd[812]: uploaded batch 1372 (376 records, 13 ms)
+[  128.685560] audit: type=1334 audit(128.686:673): prog-id=25 op=LOAD
+[  128.908646] systemd[1]: Starting CAN bus gateway...
+[  129.002288] cangw[744]: frames rx=32759 tx=9198 errors=0
+[  129.254865] gnssd[701]: fix 3D sats=14 hdop=2.1
+[  129.446386] systemd[1]: Started Log rotation.
+[  129.577362] gnssd[701]: fix 3D sats=6 hdop=1.0
+[  129.971279] systemd[1]: Started Log rotation.
+[  130.316636] ota-agent[790]: checked for updates, none available
+[  130.483483] telemetryd[812]: uploaded batch 9448 (48 records, 18 ms)
+[  130.680274] systemd[1]: Started Log rotation.
+[  130.853189] telemetryd[812]: uploaded batch 7931 (374 records, 26 ms)
+[  130.926037] telemetryd[812]: uploaded batch 2483 (231 records, 14 ms)
+[  131.222955] telemetryd[812]: uploaded batch 1102 (318 records, 48 ms)
+[  131.558045] telemetryd[812]: uploaded batch 4191 (110 records, 63 ms)
+[  131.741583] telemetryd[812]: uploaded batch 7429 (101 records, 52 ms)
+[  131.952650] telemetryd[812]: uploaded batch 8075 (129 records, 20 ms)
+[  132.012907] systemd[1]: Starting CAN bus gateway...
+[  132.222677] audit: type=1334 audit(132.223:537): prog-id=20 op=LOAD
+[  132.300181] ota-agent[790]: checked for updates, none available
+[  132.519450] ota-agent[790]: checked for updates, none available
+[  132.877428] cangw[744]: frames rx=83179 tx=7077 errors=0
+[  132.953748] telemetryd[812]: uploaded batch 6936 (220 records, 87 ms)
+[  133.201938] telemetryd[812]: uploaded batch 9032 (113 records, 60 ms)
+[  133.505779] telemetryd[812]: uploaded batch 8320 (245 records, 22 ms)
+[  133.696300] telemetryd[812]: uploaded batch 6078 (130 records, 60 ms)
+[  134.068849] gnssd[701]: fix 3D sats=6 hdop=1.3
+[  134.462518] cangw[744]: frames rx=66013 tx=8099 errors=0
+[  134.845970] telemetryd[812]: uploaded batch 6704 (301 records, 48 ms)
+[  134.934257] systemd[1]: Starting Log rotation...
+[  135.028589] gnssd[701]: fix 3D sats=13 hdop=1.5
+[  135.276304] gnssd[701]: fix 3D sats=13 hdop=2.1
+[  135.547085] cangw[744]: frames rx=94647 tx=7424 errors=0
+[  135.914437] telemetryd[812]: uploaded batch 7003 (159 records, 27 ms)
+[  136.260719] ota-agent[790]: checked for updates, none available
+[  136.581391] gnssd[701]: fix 3D sats=8 hdop=1.4
+[  136.972419] telemetryd[812]: uploaded batch 4717 (305 records, 27 ms)
+[  137.226402] gnssd[701]: fix 3D sats=10 hdop=2.1
+[  137.367973] systemd[1]: Starting Metrics exporter...
+[  137.493516] telemetryd[812]: uploaded batch 7007 (113 records, 56 ms)
+[  137.666086] gnssd[701]: fix 3D sats=13 hdop=2.0
+[  138.027233] systemd[1]: Started OTA update agent.
+[  138.316052] gnssd[701]: fix 3D sats=6 hdop=2.0
+[  138.553629] telemetryd[812]: uploaded batch 7671 (317 records, 52 ms)
+[  138.814278] audit: type=1334 audit(138.814:491): prog-id=66 op=LOAD
+[  139.034878] gnssd[701]: fix 3D sats=9 hdop=2.2
+[  139.223241] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  139.553581] cangw[744]: frames rx=28051 tx=2963 errors=0
+[  139.942886] telemetryd[812]: uploaded batch 1707 (259 records, 55 ms)
+[  140.288548] cangw[744]: frames rx=10397 tx=9951 errors=0
+[  140.560012] systemd[1]: Started Metrics exporter.
+[  140.850544] ota-agent[790]: checked for updates, none available
+[  140.901194] audit: type=1334 audit(140.901:696): prog-id=14 op=LOAD
+[  141.064221] audit: type=1334 audit(141.064:662): prog-id=76 op=LOAD
+[  141.448031] systemd[1]: Started OTA update agent.
+[  141.515036] telemetryd[812]: uploaded batch 9800 (241 records, 49 ms)
+[  141.797922] telemetryd[812]: uploaded batch 9748 (391 records, 89 ms)
+[  141.859641] telemetryd[812]: uploaded batch 7452 (222 records, 38 ms)
+[  142.071596] telemetryd[812]: uploaded batch 3373 (348 records, 69 ms)
+[  142.135198] gnssd[701]: fix 3D sats=6 hdop=0.9
+[  142.287642] cangw[744]: frames rx=53078 tx=3497 errors=0
+[  142.490307] cangw[744]: frames rx=25272 tx=1785 errors=0
+[  142.635674] cangw[744]: frames rx=75601 tx=6098 errors=0
+[  142.885419] gnssd[701]: fix 3D sats=12 hdop=1.5
+[  143.025577] gnssd[701]: fix 3D sats=10 hdop=1.9
+[  143.108292] systemd[1]: Starting Metrics exporter...
+[  143.398773] audit: type=1334 audit(143.399:343): prog-id=88 op=LOAD
+[  143.663918] cangw[744]: frames rx=13248 tx=6815 errors=0
+[  143.790998] gnssd[701]: fix 3D sats=8 hdop=2.0
+[  144.137893] telemetryd[812]: uploaded batch 5213 (200 records, 47 ms)
+[  144.425161] systemd[1]: Started Metrics exporter.
+[  144.678236] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  144.980058] telemetryd[812]: uploaded batch 4339 (130 records, 74 ms)
+[  145.259914] systemd[1]: Starting Log rotation...
+[  145.429419] systemd[1]: Started Log rotation.
+[  145.523003] ota-agent[790]: checked for updates, none available
+[  145.626226] cangw[744]: frames rx=91381 tx=1022 errors=0
+[  145.907738] gnssd[701]: fix 3D sats=12 hdop=1.4
+[  146.038138] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  146.259735] systemd[1]: Started Bluetooth service.
+[  146.352476] ota-agent[790]: checked for updates, none available
+[  146.439070] ota-agent[790]: checked for updates, none available
+[  146.668117] cangw[744]: frames rx=84359 tx=8861 errors=0
+[  146.832917] systemd[1]: Starting Telemetry Collector...
+[  147.206516] telemetryd[812]: uploaded batch 2008 (43 records, 23 ms)
+[  147.552704] systemd[1]: Starting GNSS daemon...
+[  147.724679] telemetryd[812]: uploaded batch 7575 (116 records, 28 ms)
+[  147.887001] gnssd[701]: fix 3D sats=6 hdop=1.6
+[  148.249633] telemetryd[812]: uploaded batch 7129 (127 records, 28 ms)
+[  148.574337] cangw[744]: frames rx=52509 tx=1257 errors=0
+[  148.775095] telemetryd[812]: uploaded batch 1273 (144 records, 81 ms)
+[  148.998761] systemd[1]: Starting Telemetry Collector...
+[  149.232978] telemetryd[812]: uploaded batch 9212 (137 records, 81 ms)
+[  149.628734] gnssd[701]: fix 3D sats=13 hdop=1.7
+[  149.735846] cangw[744]: frames rx=12759 tx=9552 errors=0
+[  149.966617] systemd[1]: Starting Log rotation...
+[  150.035324] ota-agent[790]: checked for updates, none available
+[  150.306919] systemd[1]: Started Log rotation.
+[  150.397393] systemd[1]: Starting CAN bus gateway...
+[  150.781550] telemetryd[812]: uploaded batch 5079 (274 records, 50 ms)
+[  150.845772] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  151.107942] gnssd[701]: fix 3D sats=14 hdop=1.9
+[  151.185641] telemetryd[812]: uploaded batch 2658 (219 records, 59 ms)
+[  151.436014] telemetryd[812]: uploaded batch 1522 (236 records, 53 ms)
+[  151.518250] telemetryd[812]: uploaded batch 4566 (247 records, 30 ms)
+[  151.651494] gnssd[701]: fix 3D sats=12 hdop=0.6
+[  152.020028] gnssd[701]: fix 3D sats=6 hdop=2.0
+[  152.255804] cangw[744]: frames rx=29615 tx=2899 errors=0
+[  152.607705] gnssd[701]: fix 3D sats=10 hdop=1.8
+[  152.723277] cangw[744]: frames rx=12218 tx=5192 errors=0
+[  153.019184] gnssd[701]: fix 3D sats=9 hdop=2.0
+[  153.373199] audit: type=1334 audit(153.373:891): prog-id=31 op=LOAD
+[  153.560364] telemetryd[812]: uploaded batch 1816 (74 records, 26 ms)
+[  153.651895] gnssd[701]: fix 3D sats=14 hdop=1.5
+[  153.976795] gnssd[701]: fix 3D sats=9 hdop=0.6
+[  154.322506] telemetryd[812]: uploaded batch 4865 (280 records, 36 ms)
+[  154.416852] telemetryd[812]: uploaded batch 7425 (382 records, 85 ms)
+[  154.552056] systemd[1]: Starting Telemetry Collector...
+[  154.645790] systemd[1]: Started GNSS daemon.
+[  154.957366] gnssd[701]: fix 3D sats=10 hdop=0.9
+[  155.310427] gnssd[701]: fix 3D sats=7 hdop=0.9
+[  155.503283] gnssd[701]: fix 3D sats=7 hdop=1.3
+[  155.846195] gnssd[701]: fix 3D sats=8 hdop=2.2
+[  156.050212] telemetryd[812]: uploaded batch 9277 (316 records, 70 ms)
+[  156.241242] cangw[744]: frames rx=61054 tx=1299 errors=0
+[  156.400000] telemetryd[812]: uploaded batch 8290 (200 records, 44 ms)
+[  156.603637] cangw[744]: frames rx=97641 tx=6122 errors=0
+[  156.939988] gnssd[701]: fix 3D sats=6 hdop=1.8
+[  157.159918] gnssd[701]: fix 3D sats=10 hdop=1.3
+[  157.473496] telemetryd[812]: uploaded batch 5014 (147 records, 59 ms)
+[  157.844877] telemetryd[812]: uploaded batch 1774 (343 records, 88 ms)
+[  157.896127] telemetryd[812]: uploaded batch 2737 (378 records, 37 ms)
+[  158.098030] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  158.162698] systemd[1]: Started Log rotation.
+[  158.251163] audit: type=1334 audit(158.251:112): prog-id=92 op=LOAD
+[  158.560386] gnssd[701]: fix 3D sats=6 hdop=2.2
+[  158.684169] systemd[1]: Started Metrics exporter.
+[  158.956075] telemetryd[812]: uploaded batch 6353 (308 records, 85 ms)
+[  159.078562] telemetryd[812]: uploaded batch 9166 (327 records, 68 ms)
+[  159.171680] telemetryd[812]: uploaded batch 1464 (122 records, 71 ms)
+[  159.435826] telemetryd[812]: uploaded batch 6041 (320 records, 63 ms)
+[  159.580808] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  159.906133] gnssd[701]: fix 3D sats=14 hdop=0.8
+[  160.146127] systemd[1]: Starting Bluetooth service...
+[  160.220599] gnssd[701]: fix 3D sats=7 hdop=1.2
+[  160.318508] ota-agent[790]: checked for updates, none available
+[  160.465307] systemd[1]: Started Metrics exporter.
+[  160.813299] telemetryd[812]: uploaded batch 2709 (326 records, 83 ms)
+[  161.125316] systemd[1]: Starting Log rotation...
+[  161.184850] gnssd[701]: fix 3D sats=9 hdop=1.5
+[  161.500330] gnssd[701]: fix 3D sats=9 hdop=0.7
+[  161.600809] systemd[1]: Started GNSS daemon.
+[  161.751882] telemetryd[812]: uploaded batch 1134 (375 records, 60 ms)
+[  162.144501] systemd[1]: Starting Bluetooth service...
+[  162.241277] cangw[744]: frames rx=14503 tx=5967 errors=0
+[  162.409360] systemd[1]: Starting Log rotation...
+[  162.708254] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  162.785747] systemd[1]: Starting Metrics exporter...
+[  163.097036] gnssd[701]: fix 3D sats=12 hdop=1.1
+[  163.214679] telemetryd[812]: uploaded batch 7314 (331 records, 28 ms)
+[  163.539653] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  163.758313] cangw[744]: frames rx=56759 tx=8709 errors=0
+[  163.948813] audit: type=1334 audit(163.949:257): prog-id=88 op=LOAD
+[  164.185543] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  164.499726] audit: type=1334 audit(164.500:888): prog-id=29 op=LOAD
+[  164.650100] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  164.767791] telemetryd[812]: uploaded batch 8873 (162 records, 47 ms)
+[  165.076071] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  165.340355] gnssd[701]: fix 3D sats=13 hdop=1.1
+[  165.590240] telemetryd[812]: uploaded batch 3291 (123 records, 34 ms)
+[  165.964902] telemetryd[812]: uploaded batch 5880 (261 records, 32 ms)
+[  166.230156] gnssd[701]: fix 3D sats=14 hdop=1.4
+[  166.527979] telemetryd[812]: uploaded batch 7358 (283 records, 60 ms)
+[  166.657959] telemetryd[812]: uploaded batch 6011 (73 records, 82 ms)
+[  166.780892] telemetryd[812]: uploaded batch 5724 (386 records, 84 ms)
+[  166.836702] systemd[1]: Starting OTA update agent...
+[  167.092931] gnssd[701]: fix 3D sats=7 hdop=1.6
+[  167.373576] systemd[1]: Started OTA update agent.
+[  167.698141] gnssd[701]: fix 3D sats=7 hdop=2.0
+[  168.042114] systemd[1]: Starting Log rotation...
+[  168.129972] gnssd[701]: fix 3D sats=10 hdop=1.0
+[  168.221253] ota-agent[790]: checked for updates, none available
+[  168.536827] telemetryd[812]: uploaded batch 5745 (177 records, 64 ms)
+[  168.785889] telemetryd[812]: uploaded batch 4099 (104 records, 47 ms)
+[  168.900033] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  168.964461] gnssd[701]: fix 3D sats=10 hdop=0.6
+[  169.328201] telemetryd[812]: uploaded batch 5561 (322 records, 61 ms)
+[  169.648642] gnssd[701]: fix 3D sats=6 hdop=2.0
+[  169.919323] telemetryd[812]: uploaded batch 3464 (80 records, 82 ms)
+[  170.308076] audit: type=1334 audit(170.308:904): prog-id=14 op=LOAD
+[  170.691455] systemd[1]: Starting Metrics exporter...
+[  170.940679] systemd[1]: Starting OTA update agent...
+[  171.319095] audit: type=1334 audit(171.319:478): prog-id=91 op=LOAD
+[  171.527371] cangw[744]: frames rx=24181 tx=2239 errors=0
+[  171.815019] telemetryd[812]: uploaded batch 6039 (381 records, 80 ms)
+[  172.145793] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  172.359311] telemetryd[812]: uploaded batch 9326 (142 records, 20 ms)
+[  172.600150] gnssd[701]: fix 3D sats=7 hdop=2.2
+[  172.808780] audit: type=1334 audit(172.809:897): prog-id=83 op=LOAD
+[  172.866115] gnssd[701]: fix 3D sats=8 hdop=2.0
+[  173.050584] telemetryd[812]: uploaded batch 2383 (360 records, 20 ms)
+[  173.292666] gnssd[701]: fix 3D sats=13 hdop=1.6
+[  173.627081] audit: type=1334 audit(173.627:207): prog-id=49 op=LOAD
+[  173.849973] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  174.137687] systemd[1]: Starting Metrics exporter...
+[  174.357679] gnssd[701]: fix 3D sats=14 hdop=1.6
+[  174.727070] gnssd[701]: fix 3D sats=6 hdop=1.4
+[  174.929488] telemetryd[812]: uploaded batch 9074 (369 records, 67 ms)
+[  175.084175] gnssd[701]: fix 3D sats=11 hdop=2.1
+[  175.452661] ota-agent[790]: checked for updates, none available
+[  175.675540] cangw[744]: frames rx=12630 tx=8116 errors=0
+[  175.839748] systemd[1]: Starting Log rotation...
+[  176.031482] telemetryd[812]: uploaded batch 7867 (73 records, 37 ms)
+[  176.214390] systemd[1]: Starting Bluetooth service...
+[  176.604486] telemetryd[812]: uploaded batch 2507 (187 records, 72 ms)
+[  176.932572] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  177.075500] cangw[744]: frames rx=37409 tx=8788 errors=0
+[  177.254452] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  177.428577] systemd[1]: Starting CAN bus gateway...
+[  177.730298] gnssd[701]: fix 3D sats=12 hdop=1.3
+[  178.078320] telemetryd[812]: uploaded batch 5243 (243 records, 57 ms)
+[  178.336680] gnssd[701]: fix 3D sats=11 hdop=1.2
+[  178.696654] telemetryd[812]: uploaded batch 6226 (180 records, 68 ms)
+[  178.880678] gnssd[701]: fix 3D sats=8 hdop=1.7
+[  179.073133] cangw[744]: frames rx=52432 tx=4605 errors=0
+[  179.136823] ota-agent[790]: checked for updates, none available
+[  179.508865] systemd[1]: Starting Log rotation...
+[  179.814664] telemetryd[812]: uploaded batch 8423 (48 records, 71 ms)
+[  180.107247] telemetryd[812]: uploaded batch 9535 (262 records, 76 ms)
+[  180.210986] telemetryd[812]: uploaded batch 9841 (329 records, 53 ms)
+[  180.305173] cangw[744]: frames rx=50080 tx=5739 errors=0
+[  180.488473] systemd[1]: Started Bluetooth service.
+[  180.732994] gnssd[701]: fix 3D sats=14 hdop=2.2
+[  180.930039] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  181.136033] telemetryd[812]: uploaded batch 4230 (228 records, 19 ms)
+[  181.287132] systemd[1]: Started CAN bus gateway.
+[  181.338942] cangw[744]: frames rx=87848 tx=8528 errors=0
+[  181.421224] telemetryd[812]: uploaded batch 2898 (392 records, 60 ms)
+[  181.493691] systemd[1]: Starting GNSS daemon...
+[  181.772575] cangw[744]: frames rx=66749 tx=1962 errors=0
+[  181.907584] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  182.169589] gnssd[701]: fix 3D sats=14 hdop=1.2
+[  182.343095] telemetryd[812]: uploaded batch 9992 (112 records, 40 ms)
+[  182.569598] telemetryd[812]: uploaded batch 6367 (318 records, 21 ms)
+[  182.655582] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  182.774840] telemetryd[812]: uploaded batch 7524 (328 records, 35 ms)
+[  182.929665] telemetryd[812]: uploaded batch 7891 (71 records, 85 ms)
+[  183.032747] gnssd[701]: fix 3D sats=8 hdop=1.1
+[  183.362509] telemetryd[812]: uploaded batch 5876 (294 records, 90 ms)
+[  183.573933] telemetryd[812]: uploaded batch 5918 (70 records, 88 ms)
+[  183.813511] cangw[744]: frames rx=83479 tx=8314 errors=0
+[  184.207154] telemetryd[812]: uploaded batch 1350 (116 records, 79 ms)
+[  184.484914] systemd[1]: Starting Log rotation...
+[  184.737349] gnssd[701]: fix 3D sats=10 hdop=0.9
+[  185.057493] telemetryd[812]: uploaded batch 2306 (318 records, 13 ms)
+[  185.271813] systemd[1]: Starting Telemetry Collector...
+[  185.472852] gnssd[701]: fix 3D sats=13 hdop=1.6
+[  185.709005] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  186.073122] systemd[1]: Started OTA update agent.
+[  186.175552] telemetryd[812]: uploaded batch 9634 (310 records, 83 ms)
+[  186.515229] telemetryd[812]: uploaded batch 1779 (276 records, 85 ms)
+[  186.826141] telemetryd[812]: uploaded batch 1522 (380 records, 20 ms)
+[  186.880583] telemetryd[812]: uploaded batch 5714 (230 records, 90 ms)
+[  187.195120] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  187.421753] gnssd[701]: fix 3D sats=7 hdop=1.9
+[  187.547202] telemetryd[812]: uploaded batch 2472 (45 records, 77 ms)
+[  187.698942] telemetryd[812]: uploaded batch 9291 (42 records, 50 ms)
+[  187.926266] telemetryd[812]: uploaded batch 5188 (397 records, 51 ms)
+[  188.144319] gnssd[701]: fix 3D sats=9 hdop=1.2
+[  188.413726] telemetryd[812]: uploaded batch 3312 (137 records, 52 ms)
+[  188.778019] cangw[744]: frames rx=92761 tx=2326 errors=0
+[  188.988757] systemd[1]: Started CAN bus gateway.
+[  189.210102] systemd[1]: Starting GNSS daemon...
+[  189.500045] gnssd[701]: fix 3D sats=12 hdop=1.0
+[  189.596328] telemetryd[812]: uploaded batch 6543 (329 records, 69 ms)
+[  189.900693] cangw[744]: frames rx=93011 tx=5428 errors=0
+[  190.047157] gnssd[701]: fix 3D sats=14 hdop=1.4
+[  190.408336] ota-agent[790]: checked for updates, none available
+[  190.714420] gnssd[701]: fix 3D sats=12 hdop=1.2
+[  191.094797] telemetryd[812]: uploaded batch 5280 (266 records, 88 ms)
+[  191.391162] systemd[1]: Starting CAN bus gateway...
+[  191.569609] gnssd[701]: fix 3D sats=10 hdop=1.4
+[  191.746805] ota-agent[790]: checked for updates, none available
+[  191.815406] systemd[1]: Started CAN bus gateway.
+[  191.983259] cangw[744]: frames rx=39993 tx=2715 errors=0
+[  192.374250] telemetryd[812]: uploaded batch 7259 (92 records, 55 ms)
+[  192.615571] telemetryd[812]: uploaded batch 4246 (175 records, 38 ms)
+[  192.897830] gnssd[701]: fix 3D sats=6 hdop=0.7
+[  193.228375] telemetryd[812]: uploaded batch 2427 (311 records, 22 ms)
+[  193.288158] gnssd[701]: fix 3D sats=11 hdop=0.9
+[  193.380676] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  193.463613] telemetryd[812]: uploaded batch 4491 (73 records, 29 ms)
+[  193.843186] systemd[1]: Started OTA update agent.
+[  193.919769] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  194.027507] systemd[1]: Starting Bluetooth service...
+[  194.313330] telemetryd[812]: uploaded batch 5106 (300 records, 62 ms)
+[  194.615900] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  194.976813] gnssd[701]: fix 3D sats=12 hdop=2.0
+[  195.309045] telemetryd[812]: uploaded batch 6319 (336 records, 88 ms)
+[  195.560779] telemetryd[812]: uploaded batch 4809 (241 records, 18 ms)
+[  195.798050] systemd[1]: Started Telemetry Collector.
+[  195.960181] audit: type=1334 audit(195.960:855): prog-id=29 op=LOAD
+[  196.285038] audit: type=1334 audit(196.285:745): prog-id=99 op=LOAD
+[  196.380882] telemetryd[812]: uploaded batch 6026 (93 records, 19 ms)
+[  196.481702] telemetryd[812]: uploaded batch 3863 (191 records, 46 ms)
+[  196.738494] systemd[1]: Started Metrics exporter.
+[  196.873050] systemd[1]: Starting Telemetry Collector...
+[  196.937965] gnssd[701]: fix 3D sats=13 hdop=1.2
+[  197.198267] systemd[1]: Started Metrics exporter.
+[  197.294718] telemetryd[812]: uploaded batch 9997 (175 records, 81 ms)
+[  197.627620] telemetryd[812]: uploaded batch 9255 (351 records, 41 ms)
+[  197.977814] gnssd[701]: fix 3D sats=11 hdop=1.2
+[  198.172020] telemetryd[812]: uploaded batch 2539 (389 records, 81 ms)
+[  198.271122] telemetryd[812]: uploaded batch 1348 (248 records, 32 ms)
+[  198.530116] cangw[744]: frames rx=39972 tx=8234 errors=0
+[  198.737818] gnssd[701]: fix 3D sats=14 hdop=2.1
+[  198.821148] gnssd[701]: fix 3D sats=14 hdop=1.7
+[  198.914222] systemd[1]: Starting CAN bus gateway...
+[  199.180564] telemetryd[812]: uploaded batch 9138 (287 records, 51 ms)
+[  199.406552] telemetryd[812]: uploaded batch 4914 (228 records, 37 ms)
+[  199.637371] systemd[1]: Starting Bluetooth service...
+[  199.699815] systemd[1]: Started Log rotation.
+[  199.848408] telemetryd[812]: uploaded batch 8844 (385 records, 30 ms)
+[  199.973331] systemd[1]: Started Bluetooth service.
+[  200.199832] telemetryd[812]: uploaded batch 2486 (187 records, 21 ms)
+[  200.517992] systemd[1]: Starting Bluetooth service...
+[  200.880671] telemetryd[812]: uploaded batch 5550 (356 records, 28 ms)
+[  201.190118] systemd[1]: Started Bluetooth service.
+[  201.558667] cangw[744]: frames rx=41300 tx=4172 errors=0
+[  201.757568] telemetryd[812]: uploaded batch 2899 (261 records, 46 ms)
+[  201.953525] telemetryd[812]: uploaded batch 9408 (314 records, 76 ms)
+[  202.324244] telemetryd[812]: uploaded batch 7224 (379 records, 75 ms)
+[  202.614725] systemd[1]: Starting OTA update agent...
+[  202.989497] telemetryd[812]: uploaded batch 2883 (72 records, 51 ms)
+[  203.366240] cangw[744]: frames rx=82539 tx=4562 errors=0
+[  203.625609] systemd[1]: Started OTA update agent.
+[  203.880933] cangw[744]: frames rx=94581 tx=7586 errors=0
+[  204.085589] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  204.307839] telemetryd[812]: uploaded batch 9930 (85 records, 19 ms)
+[  204.495930] telemetryd[812]: uploaded batch 2839 (113 records, 73 ms)
+[  204.551553] gnssd[701]: fix 3D sats=14 hdop=0.8
+[  204.754307] gnssd[701]: fix 3D sats=12 hdop=0.9
+[  204.946569] telemetryd[812]: uploaded batch 1636 (339 records, 89 ms)
+[  205.297606] telemetryd[812]: uploaded batch 2697 (126 records, 27 ms)
+[  205.499389] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  205.705004] systemd[1]: Started Metrics exporter.
+[  205.847694] cangw[744]: frames rx=33773 tx=3899 errors=0
+[  205.966125] cangw[744]: frames rx=64732 tx=1834 errors=0
+[  206.069658] telemetryd[812]: uploaded batch 5220 (71 records, 21 ms)
+[  206.254515] telemetryd[812]: uploaded batch 4009 (355 records, 33 ms)
+[  206.541193] ota-agent[790]: checked for updates, none available
+[  206.789188] telemetryd[812]: uploaded batch 3826 (206 records, 74 ms)
+[  207.160795] systemd[1]: Starting Bluetooth service...
+[  207.395322] systemd[1]: Starting Metrics exporter...
+[  207.671885] systemd[1]: Started Bluetooth service.
+[  207.876310] telemetryd[812]: uploaded batch 4284 (64 records, 69 ms)
+[  208.053751] telemetryd[812]: uploaded batch 9530 (235 records, 49 ms)
+[  208.423003] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  208.698161] gnssd[701]: fix 3D sats=8 hdop=0.7
+[  209.024620] gnssd[701]: fix 3D sats=8 hdop=0.8
+[  209.255367] telemetryd[812]: uploaded batch 7672 (325 records, 30 ms)
+[  209.608674] gnssd[701]: fix 3D sats=14 hdop=1.3
+[  209.883011] telemetryd[812]: uploaded batch 9650 (42 records, 61 ms)
+[  210.229853] audit: type=1334 audit(210.230:919): prog-id=18 op=LOAD
+[  210.372818] audit: type=1334 audit(210.373:322): prog-id=55 op=LOAD
+[  210.465892] systemd[1]: Started Metrics exporter.
+[  210.776721] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  211.061141] gnssd[701]: fix 3D sats=8 hdop=1.2
+[  211.205049] audit: type=1334 audit(211.205:717): prog-id=75 op=LOAD
+[  211.603389] systemd[1]: Started OTA update agent.
+[  211.819017] telemetryd[812]: uploaded batch 1162 (210 records, 62 ms)
+[  212.134153] systemd[1]: Started GNSS daemon.
+[  212.232651] telemetryd[812]: uploaded batch 3700 (208 records, 54 ms)
+[  212.567832] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  212.744171] telemetryd[812]: uploaded batch 5320 (347 records, 82 ms)
+[  212.908900] systemd[1]: Starting CAN bus gateway...
+[  213.240174] gnssd[701]: fix 3D sats=11 hdop=1.1
+[  213.476345] audit: type=1334 audit(213.476:371): prog-id=23 op=LOAD
+[  213.565228] gnssd[701]: fix 3D sats=12 hdop=1.1
+[  213.868539] telemetryd[812]: uploaded batch 7853 (255 records, 16 ms)
+[  213.988031] systemd[1]: Starting Bluetooth service...
+[  214.243715] telemetryd[812]: uploaded batch 6656 (317 records, 41 ms)
+[  214.302621] systemd[1]: Started Telemetry Collector.
+[  214.613727] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  214.978134] telemetryd[812]: uploaded batch 7044 (289 records, 62 ms)
+[  215.133240] telemetryd[812]: uploaded batch 1817 (268 records, 80 ms)
+[  215.314918] systemd[1]: Starting Bluetooth service...
+[  215.468599] cangw[744]: frames rx=73692 tx=2204 errors=0
+[  215.864916] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  216.208414] gnssd[701]: fix 3D sats=6 hdop=1.0
+[  216.338078] telemetryd[812]: uploaded batch 5282 (179 records, 48 ms)
+[  216.733398] cangw[744]: frames rx=85799 tx=4231 errors=0
+[  216.859185] systemd[1]: Started Log rotation.
+[  217.217399] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  217.392307] telemetryd[812]: uploaded batch 4827 (117 records, 13 ms)
+[  217.774356] ota-agent[790]: checked for updates, none available
+[  217.846782] audit: type=1334 audit(217.847:448): prog-id=35 op=LOAD
+[  218.007242] telemetryd[812]: uploaded batch 2056 (63 records, 87 ms)
+[  218.149829] telemetryd[812]: uploaded batch 3314 (51 records, 81 ms)
+[  218.478439] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  218.775779] systemd[1]: Starting GNSS daemon...
+[  219.048013] audit: type=1334 audit(219.048:953): prog-id=57 op=LOAD
+[  219.155043] systemd[1]: Starting Metrics exporter...
+[  219.212353] ota-agent[790]: checked for updates, none available
+[  219.389256] gnssd[701]: fix 3D sats=11 hdop=0.7
+[  219.775476] systemd[1]: Started GNSS daemon.
+[  219.896989] gnssd[701]: fix 3D sats=12 hdop=2.0
+[  219.996861] cangw[744]: frames rx=10758 tx=8237 errors=0
+[  220.345311] cangw[744]: frames rx=50400 tx=7729 errors=0
+[  220.598334] telemetryd[812]: uploaded batch 9998 (326 records, 52 ms)
+[  220.903282] telemetryd[812]: uploaded batch 4182 (60 records, 21 ms)
+[  220.971601] ota-agent[790]: checked for updates, none available
+[  221.216666] cangw[744]: frames rx=80554 tx=6847 errors=0
+[  221.511389] telemetryd[812]: uploaded batch 9095 (177 records, 81 ms)
+[  221.690878] telemetryd[812]: uploaded batch 9237 (74 records, 19 ms)
+[  222.063807] cangw[744]: frames rx=98476 tx=9816 errors=0
+[  222.302262] gnssd[701]: fix 3D sats=6 hdop=1.8
+[  222.394465] gnssd[701]: fix 3D sats=8 hdop=0.8
+[  222.616355] gnssd[701]: fix 3D sats=13 hdop=1.2
+[  222.730362] telemetryd[812]: uploaded batch 7102 (378 records, 35 ms)
+[  222.956870] audit: type=1334 audit(222.957:526): prog-id=13 op=LOAD
+[  223.111510] cangw[744]: frames rx=56329 tx=4874 errors=0
+[  223.454074] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  223.722317] gnssd[701]: fix 3D sats=12 hdop=0.9
+[  223.980875] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  224.114871] cangw[744]: frames rx=33738 tx=8242 errors=0
+[  224.258237] systemd[1]: Starting OTA update agent...
+[  224.449034] telemetryd[812]: uploaded batch 6018 (319 records, 58 ms)
+[  224.751505] cangw[744]: frames rx=54729 tx=4357 errors=0
+[  225.131238] gnssd[701]: fix 3D sats=13 hdop=1.8
+[  225.289375] cangw[744]: frames rx=57370 tx=5870 errors=0
+[  225.567786] systemd[1]: Started Telemetry Collector.
+[  225.630078] systemd[1]: Starting Log rotation...
+[  225.901810] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  226.008106] systemd[1]: Starting OTA update agent...
+[  226.371218] gnssd[701]: fix 3D sats=13 hdop=1.0
+[  226.620589] telemetryd[812]: uploaded batch 2386 (311 records, 68 ms)
+[  226.710392] systemd[1]: Started Bluetooth service.
+[  226.819263] telemetryd[812]: uploaded batch 7779 (100 records, 26 ms)
+[  227.190025] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  227.500548] telemetryd[812]: uploaded batch 6956 (338 records, 57 ms)
+[  227.561104] systemd[1]: Starting Log rotation...
+[  227.898959] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  228.268177] telemetryd[812]: uploaded batch 6553 (343 records, 83 ms)
+[  228.596290] telemetryd[812]: uploaded batch 5572 (375 records, 19 ms)
+[  228.889974] telemetryd[812]: uploaded batch 9135 (84 records, 74 ms)
+[  229.284449] telemetryd[812]: uploaded batch 3412 (138 records, 38 ms)
+[  229.543562] telemetryd[812]: uploaded batch 8699 (384 records, 64 ms)
+[  229.762784] systemd[1]: Started Metrics exporter.
+[  230.047913] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  230.288268] audit: type=1334 audit(230.288:443): prog-id=42 op=LOAD
+[  230.388597] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  230.606818] systemd[1]: Started Metrics exporter.
+[  230.761148] telemetryd[812]: uploaded batch 2734 (294 records, 33 ms)
+[  230.939987] telemetryd[812]: uploaded batch 3924 (56 records, 70 ms)
+[  231.051880] gnssd[701]: fix 3D sats=13 hdop=2.1
+[  231.389296] telemetryd[812]: uploaded batch 2137 (125 records, 13 ms)
+[  231.572728] gnssd[701]: fix 3D sats=14 hdop=1.5
+[  231.649575] telemetryd[812]: uploaded batch 3858 (203 records, 51 ms)
+[  231.896341] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  231.972527] systemd[1]: Started CAN bus gateway.
+[  232.352950] systemd[1]: Started OTA update agent.
+[  232.737989] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  232.820024] audit: type=1334 audit(232.820:536): prog-id=36 op=LOAD
+[  233.000188] audit: type=1334 audit(233.000:574): prog-id=13 op=LOAD
+[  233.112137] telemetryd[812]: uploaded batch 4814 (256 records, 17 ms)
+[  233.306528] ota-agent[790]: checked for updates, none available
+[  233.495165] ota-agent[790]: checked for updates, none available
+[  233.751821] telemetryd[812]: uploaded batch 5795 (52 records, 25 ms)
+[  233.940645] gnssd[701]: fix 3D sats=12 hdop=1.6
+[  234.128010] gnssd[701]: fix 3D sats=6 hdop=2.2
+[  234.340419] cangw[744]: frames rx=16197 tx=4734 errors=0
+[  234.474650] telemetryd[812]: uploaded batch 7662 (188 records, 48 ms)
+[  234.784492] systemd[1]: Starting Bluetooth service...
+[  235.036723] telemetryd[812]: uploaded batch 7487 (218 records, 73 ms)
+[  235.290177] telemetryd[812]: uploaded batch 8846 (158 records, 16 ms)
+[  235.668398] gnssd[701]: fix 3D sats=9 hdop=0.7
+[  235.964119] gnssd[701]: fix 3D sats=11 hdop=1.0
+[  236.189725] telemetryd[812]: uploaded batch 8490 (41 records, 68 ms)
+[  236.373521] gnssd[701]: fix 3D sats=10 hdop=1.6
+[  236.585628] ota-agent[790]: checked for updates, none available
+[  236.985293] ota-agent[790]: checked for updates, none available
+[  237.187297] telemetryd[812]: uploaded batch 9092 (351 records, 58 ms)
+[  237.511986] gnssd[701]: fix 3D sats=6 hdop=1.0
+[  237.908948] gnssd[701]: fix 3D sats=7 hdop=0.7
+[  238.049514] telemetryd[812]: uploaded batch 8929 (252 records, 80 ms)
+[  238.105684] ota-agent[790]: checked for updates, none available
+[  238.327150] telemetryd[812]: uploaded batch 4469 (177 records, 74 ms)
+[  238.614537] gnssd[701]: fix 3D sats=9 hdop=2.0
+[  238.985045] telemetryd[812]: uploaded batch 1831 (236 records, 65 ms)
+[  239.068361] telemetryd[812]: uploaded batch 9403 (78 records, 41 ms)
+[  239.378299] systemd[1]: Started GNSS daemon.
+[  239.683751] systemd[1]: Started OTA update agent.
+[  239.740292] gnssd[701]: fix 3D sats=14 hdop=0.9
+[  239.998222] systemd[1]: Started Bluetooth service.
+[  240.156854] ota-agent[790]: checked for updates, none available
+[  240.478428] telemetryd[812]: uploaded batch 8986 (282 records, 51 ms)
+[  240.854364] gnssd[701]: fix 3D sats=11 hdop=2.2
+[  241.041681] telemetryd[812]: uploaded batch 2704 (129 records, 71 ms)
+[  241.356984] telemetryd[812]: uploaded batch 9273 (252 records, 33 ms)
+[  241.535467] telemetryd[812]: uploaded batch 9747 (205 records, 18 ms)
+[  241.906214] telemetryd[812]: uploaded batch 4725 (62 records, 82 ms)
+[  241.966855] telemetryd[812]: uploaded batch 2661 (372 records, 24 ms)
+[  242.334469] telemetryd[812]: uploaded batch 4743 (383 records, 90 ms)
+[  242.423804] gnssd[701]: fix 3D sats=10 hdop=1.5
+[  242.714521] cangw[744]: frames rx=93266 tx=6016 errors=0
+[  242.894774] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  243.143925] telemetryd[812]: uploaded batch 3873 (145 records, 66 ms)
+[  243.513367] telemetryd[812]: uploaded batch 4881 (64 records, 15 ms)
+[  243.775621] telemetryd[812]: uploaded batch 1559 (59 records, 25 ms)
+[  244.127140] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  244.260429] telemetryd[812]: uploaded batch 3793 (244 records, 15 ms)
+[  244.402369] telemetryd[812]: uploaded batch 3546 (213 records, 59 ms)
+[  244.549376] cangw[744]: frames rx=93170 tx=5056 errors=0
+[  244.920910] telemetryd[812]: uploaded batch 5623 (400 records, 81 ms)
+[  245.143319] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  245.396091] telemetryd[812]: uploaded batch 4569 (329 records, 88 ms)
+[  245.464844] systemd[1]: Starting Metrics exporter...
+[  245.732487] gnssd[701]: fix 3D sats=12 hdop=1.0
+[  246.000490] gnssd[701]: fix 3D sats=14 hdop=1.1
+[  246.365986] telemetryd[812]: uploaded batch 9941 (226 records, 55 ms)
+[  246.634139] cangw[744]: frames rx=76308 tx=3787 errors=0
+[  246.981891] cangw[744]: frames rx=43635 tx=6224 errors=0
+[  247.200659] systemd[1]: Starting CAN bus gateway...
+[  247.472701] telemetryd[812]: uploaded batch 6648 (202 records, 27 ms)
+[  247.700533] telemetryd[812]: uploaded batch 7773 (335 records, 47 ms)
+[  247.921097] systemd[1]: Started GNSS daemon.
+[  248.172542] gnssd[701]: fix 3D sats=9 hdop=1.1
+[  248.569364] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  248.960479] gnssd[701]: fix 3D sats=13 hdop=0.7
+[  249.162003] systemd[1]: Started Telemetry Collector.
+[  249.444209] audit: type=1334 audit(249.444:631): prog-id=19 op=LOAD
+[  249.703690] ota-agent[790]: checked for updates, none available
+[  249.788062] gnssd[701]: fix 3D sats=11 hdop=2.0
+[  250.182967] gnssd[701]: fix 3D sats=9 hdop=1.0
+[  250.235641] telemetryd[812]: uploaded batch 6180 (123 records, 46 ms)
+[  250.331007] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  250.605894] gnssd[701]: fix 3D sats=14 hdop=2.1
+[  250.846302] audit: type=1334 audit(250.846:401): prog-id=92 op=LOAD
+[  251.149113] audit: type=1334 audit(251.149:413): prog-id=29 op=LOAD
+[  251.414929] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  251.567531] systemd[1]: Started CAN bus gateway.
+[  251.707315] telemetryd[812]: uploaded batch 3252 (284 records, 16 ms)
+[  251.841062] telemetryd[812]: uploaded batch 6958 (278 records, 84 ms)
+[  252.171840] telemetryd[812]: uploaded batch 9755 (271 records, 26 ms)
+[  252.401174] audit: type=1334 audit(252.401:869): prog-id=87 op=LOAD
+[  252.758741] telemetryd[812]: uploaded batch 5391 (234 records, 83 ms)
+[  252.933758] telemetryd[812]: uploaded batch 7618 (263 records, 76 ms)
+[  253.009324] systemd[1]: Started Telemetry Collector.
+[  253.259799] audit: type=1334 audit(253.260:670): prog-id=28 op=LOAD
+[  253.650247] audit: type=1334 audit(253.650:162): prog-id=83 op=LOAD
+[  253.811425] ota-agent[790]: checked for updates, none available
+[  253.967055] gnssd[701]: fix 3D sats=10 hdop=1.3
+[  254.298393] audit: type=1334 audit(254.298:736): prog-id=93 op=LOAD
+[  254.691613] systemd[1]: Started OTA update agent.
+[  254.837991] cangw[744]: frames rx=53260 tx=1836 errors=0
+[  254.897864] gnssd[701]: fix 3D sats=7 hdop=1.0
+[  255.132234] telemetryd[812]: uploaded batch 8213 (238 records, 68 ms)
+[  255.380025] cangw[744]: frames rx=84554 tx=7580 errors=0
+[  255.690878] telemetryd[812]: uploaded batch 2723 (50 records, 90 ms)
+[  255.832873] systemd[1]: Started Bluetooth service.
+[  255.928422] audit: type=1334 audit(255.928:537): prog-id=31 op=LOAD
+[  256.316035] cangw[744]: frames rx=33008 tx=3220 errors=0
+[  256.405505] telemetryd[812]: uploaded batch 7547 (123 records, 48 ms)
+[  256.739297] systemd[1]: Started CAN bus gateway.
+[  256.998448] telemetryd[812]: uploaded batch 5930 (212 records, 60 ms)
+[  257.336448] systemd[1]: Starting Telemetry Collector...
+[  257.707245] telemetryd[812]: uploaded batch 1027 (116 records, 78 ms)
+[  257.768630] gnssd[701]: fix 3D sats=7 hdop=2.0
+[  258.104287] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  258.466268] ota-agent[790]: checked for updates, none available
+[  258.603461] gnssd[701]: fix 3D sats=13 hdop=0.6
+[  258.735395] telemetryd[812]: uploaded batch 5259 (186 records, 54 ms)
+[  258.997704] gnssd[701]: fix 3D sats=6 hdop=0.6
+[  259.189244] telemetryd[812]: uploaded batch 6920 (129 records, 33 ms)
+[  259.411679] telemetryd[812]: uploaded batch 7744 (372 records, 15 ms)
+[  259.656092] telemetryd[812]: uploaded batch 3450 (70 records, 84 ms)
+[  259.770339] systemd[1]: Starting Metrics exporter...
+[  260.162033] systemd[1]: Starting Bluetooth service...
+[  260.313603] ota-agent[790]: checked for updates, none available
+[  260.450811] systemd[1]: Starting GNSS daemon...
+[  260.590210] cangw[744]: frames rx=12468 tx=6921 errors=0
+[  260.658055] gnssd[701]: fix 3D sats=12 hdop=1.9
+[  260.841587] systemd[1]: Started OTA update agent.
+[  261.057341] audit: type=1334 audit(261.057:922): prog-id=94 op=LOAD
+[  261.262197] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  261.351441] telemetryd[812]: uploaded batch 9996 (343 records, 23 ms)
+[  261.732003] telemetryd[812]: uploaded batch 8342 (90 records, 47 ms)
+[  261.912888] systemd[1]: Started OTA update agent.
+[  262.195212] telemetryd[812]: uploaded batch 9245 (69 records, 55 ms)
+[  262.483477] cangw[744]: frames rx=17133 tx=2378 errors=0
+[  262.759212] telemetryd[812]: uploaded batch 1212 (309 records, 53 ms)
+[  262.881715] telemetryd[812]: uploaded batch 2608 (368 records, 26 ms)
+[  263.212290] telemetryd[812]: uploaded batch 7301 (251 records, 21 ms)
+[  263.266050] audit: type=1334 audit(263.266:807): prog-id=28 op=LOAD
+[  263.397958] cangw[744]: frames rx=38370 tx=2535 errors=0
+[  263.576116] gnssd[701]: fix 3D sats=12 hdop=1.6
+[  263.825371] telemetryd[812]: uploaded batch 8854 (298 records, 15 ms)
+[  264.032911] systemd[1]: Started GNSS daemon.
+[  264.387716] systemd[1]: Started Metrics exporter.
+[  264.451596] telemetryd[812]: uploaded batch 3516 (295 records, 67 ms)
+[  264.696784] systemd[1]: Started CAN bus gateway.
+[  265.075040] telemetryd[812]: uploaded batch 8574 (230 records, 83 ms)
+[  265.267406] gnssd[701]: fix 3D sats=9 hdop=1.0
+[  265.403378] systemd[1]: Started Log rotation.
+[  265.530406] systemd[1]: Started Metrics exporter.
+[  265.900956] gnssd[701]: fix 3D sats=12 hdop=0.7
+[  266.165696] audit: type=1334 audit(266.166:700): prog-id=60 op=LOAD
+[  266.215787] telemetryd[812]: uploaded batch 9103 (183 records, 87 ms)
+[  266.488331] telemetryd[812]: uploaded batch 4784 (225 records, 42 ms)
+[  266.734975] telemetryd[812]: uploaded batch 1346 (133 records, 53 ms)
+[  266.820461] audit: type=1334 audit(266.820:994): prog-id=92 op=LOAD
+[  267.079213] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  267.326016] gnssd[701]: fix 3D sats=10 hdop=1.8
+[  267.671082] telemetryd[812]: uploaded batch 5605 (399 records, 85 ms)
+[  267.822596] cangw[744]: frames rx=49817 tx=3935 errors=0
+[  267.997792] gnssd[701]: fix 3D sats=9 hdop=1.0
+[  268.315267] telemetryd[812]: uploaded batch 8595 (324 records, 62 ms)
+[  268.612838] gnssd[701]: fix 3D sats=13 hdop=1.8
+[  268.780989] telemetryd[812]: uploaded batch 9114 (71 records, 43 ms)
+[  268.966357] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  269.284452] systemd[1]: Starting Telemetry Collector...
+[  269.467445] telemetryd[812]: uploaded batch 5543 (127 records, 25 ms)
+[  269.815989] telemetryd[812]: uploaded batch 4750 (200 records, 13 ms)
+[  270.007314] systemd[1]: Started OTA update agent.
+[  270.238323] gnssd[701]: fix 3D sats=8 hdop=1.7
+[  270.475646] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  270.543779] cangw[744]: frames rx=17843 tx=4722 errors=0
+[  270.927920] gnssd[701]: fix 3D sats=11 hdop=1.8
+[  271.186164] systemd[1]: Starting CAN bus gateway...
+[  271.399365] telemetryd[812]: uploaded batch 8486 (102 records, 54 ms)
+[  271.605014] systemd[1]: Started Metrics exporter.
+[  271.995549] gnssd[701]: fix 3D sats=6 hdop=1.0
+[  272.249677] telemetryd[812]: uploaded batch 5443 (320 records, 28 ms)
+[  272.521748] telemetryd[812]: uploaded batch 1791 (318 records, 74 ms)
+[  272.880739] ota-agent[790]: checked for updates, none available
+[  273.088413] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  273.145185] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  273.442017] systemd[1]: Started Telemetry Collector.
+[  273.649736] telemetryd[812]: uploaded batch 5164 (343 records, 19 ms)
+[  273.861725] gnssd[701]: fix 3D sats=13 hdop=0.9
+[  273.922870] cangw[744]: frames rx=72071 tx=9546 errors=0
+[  274.128996] cangw[744]: frames rx=18136 tx=6113 errors=0
+[  274.440763] audit: type=1334 audit(274.441:311): prog-id=78 op=LOAD
+[  274.575455] telemetryd[812]: uploaded batch 5480 (241 records, 78 ms)
+[  274.680616] gnssd[701]: fix 3D sats=7 hdop=1.3
+[  274.935104] telemetryd[812]: uploaded batch 1046 (208 records, 59 ms)
+[  275.276060] gnssd[701]: fix 3D sats=11 hdop=1.3
+[  275.510487] systemd[1]: Starting OTA update agent...
+[  275.801534] telemetryd[812]: uploaded batch 2795 (54 records, 74 ms)
+[  276.044992] telemetryd[812]: uploaded batch 7503 (120 records, 40 ms)
+[  276.152060] cangw[744]: frames rx=19373 tx=8731 errors=0
+[  276.275045] telemetryd[812]: uploaded batch 6839 (123 records, 29 ms)
+[  276.580157] audit: type=1334 audit(276.580:706): prog-id=99 op=LOAD
+[  276.748221] systemd[1]: Starting Bluetooth service...
+[  276.980094] telemetryd[812]: uploaded batch 7243 (69 records, 13 ms)
+[  277.214662] telemetryd[812]: uploaded batch 4466 (127 records, 16 ms)
+[  277.489142] cangw[744]: frames rx=97534 tx=6027 errors=0
+[  277.550868] cangw[744]: frames rx=49072 tx=8676 errors=0
+[  277.903506] telemetryd[812]: uploaded batch 5504 (112 records, 72 ms)
+[  278.259203] telemetryd[812]: uploaded batch 9802 (270 records, 62 ms)
+[  278.415012] gnssd[701]: fix 3D sats=14 hdop=1.3
+[  278.652023] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  278.871223] telemetryd[812]: uploaded batch 8832 (93 records, 27 ms)
+[  278.927176] telemetryd[812]: uploaded batch 8504 (123 records, 48 ms)
+[  279.270068] ota-agent[790]: checked for updates, none available
+[  279.445819] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  279.639098] gnssd[701]: fix 3D sats=10 hdop=0.9
+[  280.010721] telemetryd[812]: uploaded batch 9258 (286 records, 70 ms)
+[  280.202171] gnssd[701]: fix 3D sats=8 hdop=0.9
+[  280.336093] telemetryd[812]: uploaded batch 8907 (150 records, 75 ms)
+[  280.488278] systemd[1]: Started Telemetry Collector.
+[  280.612407] systemd[1]: Started GNSS daemon.
+[  280.681633] gnssd[701]: fix 3D sats=7 hdop=1.1
+[  280.935546] gnssd[701]: fix 3D sats=12 hdop=0.7
+[  281.292211] cangw[744]: frames rx=81366 tx=3961 errors=0
+[  281.365276] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  281.665211] telemetryd[812]: uploaded batch 7569 (131 records, 45 ms)
+[  281.895415] telemetryd[812]: uploaded batch 2883 (393 records, 36 ms)
+[  282.113551] gnssd[701]: fix 3D sats=11 hdop=1.0
+[  282.254067] cangw[744]: frames rx=32138 tx=5216 errors=0
+[  282.632983] telemetryd[812]: uploaded batch 4611 (388 records, 83 ms)
+[  282.784821] telemetryd[812]: uploaded batch 4228 (294 records, 56 ms)
+[  283.015454] gnssd[701]: fix 3D sats=13 hdop=1.7
+[  283.350685] systemd[1]: Starting CAN bus gateway...
+[  283.698987] audit: type=1334 audit(283.699:208): prog-id=56 op=LOAD
+[  283.934912] gnssd[701]: fix 3D sats=6 hdop=1.6
+[  284.002472] cangw[744]: frames rx=41775 tx=4423 errors=0
+[  284.136065] systemd[1]: Starting OTA update agent...
+[  284.387234] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  284.572571] telemetryd[812]: uploaded batch 5839 (155 records, 45 ms)
+[  284.970426] audit: type=1334 audit(284.970:177): prog-id=57 op=LOAD
+[  285.330882] systemd[1]: Starting Bluetooth service...
+[  285.643012] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  285.760724] systemd[1]: Starting Telemetry Collector...
+[  285.871007] audit: type=1334 audit(285.871:108): prog-id=45 op=LOAD
+[  286.250966] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  286.441142] telemetryd[812]: uploaded batch 6205 (350 records, 76 ms)
+[  286.667562] systemd[1]: Starting OTA update agent...
+[  286.913024] telemetryd[812]: uploaded batch 7960 (397 records, 48 ms)
+[  286.967440] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  287.180852] audit: type=1334 audit(287.181:502): prog-id=51 op=LOAD
+[  287.382580] gnssd[701]: fix 3D sats=8 hdop=0.9
+[  287.475748] systemd[1]: Starting CAN bus gateway...
+[  287.797672] systemd[1]: Started Log rotation.
+[  288.101915] telemetryd[812]: uploaded batch 9155 (257 records, 47 ms)
+[  288.462994] telemetryd[812]: uploaded batch 8499 (148 records, 62 ms)
+[  288.541542] cangw[744]: frames rx=38447 tx=3556 errors=0
+[  288.611490] gnssd[701]: fix 3D sats=14 hdop=2.2
+[  288.720608] gnssd[701]: fix 3D sats=6 hdop=1.5
+[  289.067175] systemd[1]: Started Bluetooth service.
+[  289.214261] cangw[744]: frames rx=74589 tx=8455 errors=0
+[  289.532123] audit: type=1334 audit(289.532:713): prog-id=58 op=LOAD
+[  289.637917] telemetryd[812]: uploaded batch 3787 (235 records, 33 ms)
+[  289.706520] telemetryd[812]: uploaded batch 4426 (118 records, 52 ms)
+[  289.816291] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  290.121606] systemd[1]: Starting Metrics exporter...
+[  290.278256] telemetryd[812]: uploaded batch 7007 (168 records, 54 ms)
+[  290.635931] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  290.738313] systemd[1]: Started OTA update agent.
+[  290.905901] gnssd[701]: fix 3D sats=11 hdop=1.0
+[  291.040427] telemetryd[812]: uploaded batch 4636 (147 records, 50 ms)
+[  291.375544] telemetryd[812]: uploaded batch 6698 (138 records, 69 ms)
+[  291.699533] audit: type=1334 audit(291.700:832): prog-id=23 op=LOAD
+[  291.945283] telemetryd[812]: uploaded batch 5777 (137 records, 90 ms)
+[  292.158806] telemetryd[812]: uploaded batch 7670 (162 records, 71 ms)
+[  292.332086] telemetryd[812]: uploaded batch 5922 (398 records, 43 ms)
+[  292.495506] gnssd[701]: fix 3D sats=6 hdop=1.6
+[  292.799458] ota-agent[790]: checked for updates, none available
+[  292.919307] systemd[1]: Starting Log rotation...
+[  293.227500] telemetryd[812]: uploaded batch 9039 (70 records, 16 ms)
+[  293.541505] ota-agent[790]: checked for updates, none available
+[  293.874132] systemd[1]: Started Log rotation.
+[  294.087816] telemetryd[812]: uploaded batch 2489 (256 records, 24 ms)
+[  294.452196] telemetryd[812]: uploaded batch 3459 (270 records, 55 ms)
+[  294.820780] cangw[744]: frames rx=82809 tx=6389 errors=0
+[  294.928811] systemd[1]: Starting GNSS daemon...
+[  295.064085] cangw[744]: frames rx=27207 tx=9847 errors=0
+[  295.146377] systemd[1]: Starting Metrics exporter...
+[  295.290894] telemetryd[812]: uploaded batch 8218 (171 records, 37 ms)
+[  295.688634] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  295.741573] telemetryd[812]: uploaded batch 4988 (86 records, 76 ms)
+[  296.086066] audit: type=1334 audit(296.086:884): prog-id=61 op=LOAD
+[  296.449620] telemetryd[812]: uploaded batch 1324 (144 records, 24 ms)
+[  296.648628] systemd[1]: Started Bluetooth service.
+[  297.020418] gnssd[701]: fix 3D sats=14 hdop=1.1
+[  297.202121] gnssd[701]: fix 3D sats=10 hdop=1.3
+[  297.321808] systemd[1]: Starting OTA update agent...
+[  297.391779] ota-agent[790]: checked for updates, none available
+[  297.683643] systemd[1]: Starting GNSS daemon...
+[  297.986310] telemetryd[812]: uploaded batch 7407 (72 records, 85 ms)
+[  298.243062] gnssd[701]: fix 3D sats=6 hdop=1.0
+[  298.359854] cangw[744]: frames rx=60171 tx=9315 errors=0
+[  298.712660] telemetryd[812]: uploaded batch 9298 (385 records, 84 ms)
+[  299.110030] gnssd[701]: fix 3D sats=7 hdop=1.9
+[  299.331255] telemetryd[812]: uploaded batch 5797 (62 records, 24 ms)
+[  299.450641] telemetryd[812]: uploaded batch 8321 (393 records, 68 ms)
+[  299.538955] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  299.716350] telemetryd[812]: uploaded batch 6572 (171 records, 19 ms)
+[  299.874575] telemetryd[812]: uploaded batch 6303 (352 records, 38 ms)
+[  300.233700] telemetryd[812]: uploaded batch 7151 (306 records, 74 ms)
+[  300.434271] gnssd[701]: fix 3D sats=7 hdop=0.8
+[  300.717910] telemetryd[812]: uploaded batch 5055 (116 records, 22 ms)
+[  300.866963] telemetryd[812]: uploaded batch 2744 (77 records, 48 ms)
+[  301.174084] systemd[1]: Started Bluetooth service.
+[  301.404595] ota-agent[790]: checked for updates, none available
+[  301.776264] telemetryd[812]: uploaded batch 9142 (325 records, 33 ms)
+[  301.989598] telemetryd[812]: uploaded batch 4374 (393 records, 50 ms)
+[  302.262035] systemd[1]: Starting Log rotation...
+[  302.489251] cangw[744]: frames rx=23442 tx=6182 errors=0
+[  302.583265] audit: type=1334 audit(302.583:567): prog-id=27 op=LOAD
+[  302.850974] cangw[744]: frames rx=53578 tx=2788 errors=0
+[  303.129504] telemetryd[812]: uploaded batch 3764 (381 records, 46 ms)
+[  303.490897] gnssd[701]: fix 3D sats=11 hdop=2.0
+[  303.890074] gnssd[701]: fix 3D sats=13 hdop=1.8
+[  304.204085] gnssd[701]: fix 3D sats=9 hdop=1.4
+[  304.291437] telemetryd[812]: uploaded batch 7960 (167 records, 76 ms)
+[  304.456392] cangw[744]: frames rx=95855 tx=7226 errors=0
+[  304.619815] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  304.998887] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  305.200281] telemetryd[812]: uploaded batch 6910 (383 records, 56 ms)
+[  305.588059] systemd[1]: Starting CAN bus gateway...
+[  305.699560] systemd[1]: Starting OTA update agent...
+[  305.983877] systemd[1]: Starting GNSS daemon...
+[  306.265747] audit: type=1334 audit(306.266:881): prog-id=15 op=LOAD
+[  306.575597] telemetryd[812]: uploaded batch 2497 (381 records, 68 ms)
+[  306.758374] telemetryd[812]: uploaded batch 8909 (228 records, 90 ms)
+[  307.141278] telemetryd[812]: uploaded batch 1255 (66 records, 37 ms)
+[  307.319388] gnssd[701]: fix 3D sats=14 hdop=1.6
+[  307.441313] gnssd[701]: fix 3D sats=10 hdop=0.9
+[  307.790945] telemetryd[812]: uploaded batch 3990 (126 records, 82 ms)
+[  308.136735] telemetryd[812]: uploaded batch 1694 (240 records, 83 ms)
+[  308.390792] cangw[744]: frames rx=38323 tx=7948 errors=0
+[  308.476020] systemd[1]: Starting Metrics exporter...
+[  308.871406] systemd[1]: Started Telemetry Collector.
+[  309.053966] telemetryd[812]: uploaded batch 1648 (144 records, 27 ms)
+[  309.337374] telemetryd[812]: uploaded batch 1090 (146 records, 41 ms)
+[  309.548068] telemetryd[812]: uploaded batch 9392 (169 records, 37 ms)
+[  309.813547] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  309.947752] telemetryd[812]: uploaded batch 4557 (264 records, 17 ms)
+[  310.257460] telemetryd[812]: uploaded batch 6502 (315 records, 14 ms)
+[  310.386892] systemd[1]: Starting Log rotation...
+[  310.592413] ota-agent[790]: checked for updates, none available
+[  310.702244] systemd[1]: Starting Telemetry Collector...
+[  311.071722] cangw[744]: frames rx=39963 tx=8541 errors=0
+[  311.151713] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  311.311804] cangw[744]: frames rx=91335 tx=6127 errors=0
+[  311.689202] systemd[1]: Started Bluetooth service.
+[  312.055648] audit: type=1334 audit(312.056:401): prog-id=54 op=LOAD
+[  312.323148] systemd[1]: Started OTA update agent.
+[  312.596495] gnssd[701]: fix 3D sats=10 hdop=0.7
+[  312.800164] telemetryd[812]: uploaded batch 6787 (380 records, 59 ms)
+[  313.045555] gnssd[701]: fix 3D sats=10 hdop=1.3
+[  313.243468] cangw[744]: frames rx=73254 tx=9845 errors=0
+[  313.431918] gnssd[701]: fix 3D sats=14 hdop=1.9
+[  313.727945] gnssd[701]: fix 3D sats=6 hdop=2.2
+[  314.093486] telemetryd[812]: uploaded batch 4941 (95 records, 44 ms)
+[  314.467403] gnssd[701]: fix 3D sats=6 hdop=0.7
+[  314.536580] systemd[1]: Starting Bluetooth service...
+[  314.840641] systemd[1]: Starting GNSS daemon...
+[  315.024866] telemetryd[812]: uploaded batch 4721 (124 records, 57 ms)
+[  315.419319] gnssd[701]: fix 3D sats=14 hdop=2.0
+[  315.690387] cangw[744]: frames rx=80755 tx=2894 errors=0
+[  316.016989] telemetryd[812]: uploaded batch 8610 (328 records, 68 ms)
+[  316.378741] gnssd[701]: fix 3D sats=8 hdop=1.4
+[  316.629847] telemetryd[812]: uploaded batch 6212 (43 records, 41 ms)
+[  316.923576] gnssd[701]: fix 3D sats=7 hdop=0.7
+[  317.292000] gnssd[701]: fix 3D sats=11 hdop=1.9
+[  317.604960] telemetryd[812]: uploaded batch 5863 (120 records, 86 ms)
+[  317.777303] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  317.913388] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  318.202094] cangw[744]: frames rx=27551 tx=3472 errors=0
+[  318.285813] audit: type=1334 audit(318.286:986): prog-id=58 op=LOAD
+[  318.412648] telemetryd[812]: uploaded batch 5411 (226 records, 35 ms)
+[  318.646052] telemetryd[812]: uploaded batch 5287 (96 records, 87 ms)
+[  318.966849] gnssd[701]: fix 3D sats=8 hdop=1.2
+[  319.187645] systemd[1]: Starting Log rotation...
+[  319.580262] cangw[744]: frames rx=30461 tx=3689 errors=0
+[  319.863990] telemetryd[812]: uploaded batch 1696 (184 records, 39 ms)
+[  320.223746] telemetryd[812]: uploaded batch 3475 (341 records, 46 ms)
+[  320.330700] gnssd[701]: fix 3D sats=9 hdop=1.8
+[  320.410070] telemetryd[812]: uploaded batch 8869 (231 records, 21 ms)
+[  320.569341] gnssd[701]: fix 3D sats=8 hdop=2.0
+[  320.826944] cangw[744]: frames rx=15184 tx=2600 errors=0
+[  320.963192] gnssd[701]: fix 3D sats=11 hdop=1.7
+[  321.126452] telemetryd[812]: uploaded batch 6008 (67 records, 17 ms)
+[  321.307019] gnssd[701]: fix 3D sats=9 hdop=1.2
+[  321.459986] cangw[744]: frames rx=52764 tx=9132 errors=0
+[  321.527354] telemetryd[812]: uploaded batch 1516 (339 records, 53 ms)
+[  321.775419] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  321.853621] gnssd[701]: fix 3D sats=13 hdop=0.9
+[  321.977377] telemetryd[812]: uploaded batch 4391 (341 records, 35 ms)
+[  322.373039] telemetryd[812]: uploaded batch 3994 (147 records, 46 ms)
+[  322.606814] systemd[1]: Starting OTA update agent...
+[  322.799356] systemd[1]: Started CAN bus gateway.
+[  322.884691] gnssd[701]: fix 3D sats=9 hdop=1.0
+[  323.108818] ota-agent[790]: checked for updates, none available
+[  323.343326] cangw[744]: frames rx=65361 tx=5638 errors=0
+[  323.451649] telemetryd[812]: uploaded batch 6983 (146 records, 23 ms)
+[  323.635955] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  323.687981] ota-agent[790]: checked for updates, none available
+[  324.052399] systemd[1]: Starting CAN bus gateway...
+[  324.166626] gnssd[701]: fix 3D sats=6 hdop=1.6
+[  324.377629] telemetryd[812]: uploaded batch 4695 (235 records, 38 ms)
+[  324.525281] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  324.849900] telemetryd[812]: uploaded batch 9490 (121 records, 22 ms)
+[  324.903126] telemetryd[812]: uploaded batch 4836 (383 records, 43 ms)
+[  325.208247] telemetryd[812]: uploaded batch 5346 (250 records, 18 ms)
+[  325.548574] systemd[1]: Starting OTA update agent...
+[  325.821880] telemetryd[812]: uploaded batch 2185 (116 records, 45 ms)
+[  325.926329] cangw[744]: frames rx=51783 tx=1160 errors=0
+[  326.175079] systemd[1]: Starting Bluetooth service...
+[  326.374893] telemetryd[812]: uploaded batch 2079 (310 records, 31 ms)
+[  326.495284] systemd[1]: Started OTA update agent.
+[  326.611736] systemd[1]: Started Telemetry Collector.
+[  326.848390] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  327.005656] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  327.356905] gnssd[701]: fix 3D sats=9 hdop=0.7
+[  327.475510] telemetryd[812]: uploaded batch 9142 (141 records, 36 ms)
+[  327.549597] systemd[1]: Starting GNSS daemon...
+[  327.842997] telemetryd[812]: uploaded batch 1903 (245 records, 55 ms)
+[  328.020549] systemd[1]: Starting Telemetry Collector...
+[  328.228125] audit: type=1334 audit(328.228:702): prog-id=17 op=LOAD
+[  328.370876] gnssd[701]: fix 3D sats=14 hdop=2.1
+[  328.541783] telemetryd[812]: uploaded batch 7340 (363 records, 36 ms)
+[  328.764867] systemd[1]: Started OTA update agent.
+[  328.935630] ota-agent[790]: checked for updates, none available
+[  329.074572] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  329.396272] telemetryd[812]: uploaded batch 4247 (371 records, 77 ms)
+[  329.747946] systemd[1]: Starting Bluetooth service...
+[  330.098678] telemetryd[812]: uploaded batch 5099 (290 records, 90 ms)
+[  330.270183] ota-agent[790]: checked for updates, none available
+[  330.553801] gnssd[701]: fix 3D sats=8 hdop=0.8
+[  330.850949] telemetryd[812]: uploaded batch 7156 (62 records, 12 ms)
+[  331.249521] cangw[744]: frames rx=79521 tx=3448 errors=0
+[  331.353546] cangw[744]: frames rx=31066 tx=1388 errors=0
+[  331.453776] systemd[1]: Starting OTA update agent...
+[  331.804066] ota-agent[790]: checked for updates, none available
+[  332.131048] gnssd[701]: fix 3D sats=8 hdop=0.7
+[  332.221836] systemd[1]: Starting Log rotation...
+[  332.369841] telemetryd[812]: uploaded batch 9254 (78 records, 20 ms)
+[  332.588006] gnssd[701]: fix 3D sats=12 hdop=1.2
+[  332.734098] systemd[1]: Started OTA update agent.
+[  332.857117] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  333.101732] systemd[1]: Starting Log rotation...
+[  333.493861] cangw[744]: frames rx=58210 tx=3275 errors=0
+[  333.806870] telemetryd[812]: uploaded batch 1715 (261 records, 39 ms)
+[  334.206331] telemetryd[812]: uploaded batch 4868 (348 records, 53 ms)
+[  334.371697] telemetryd[812]: uploaded batch 9830 (262 records, 22 ms)
+[  334.448381] systemd[1]: Starting Bluetooth service...
+[  334.618853] systemd[1]: Starting Bluetooth service...
+[  334.802118] telemetryd[812]: uploaded batch 8493 (57 records, 59 ms)
+[  335.155931] gnssd[701]: fix 3D sats=14 hdop=1.1
+[  335.332504] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  335.563811] gnssd[701]: fix 3D sats=9 hdop=1.8
+[  335.804615] gnssd[701]: fix 3D sats=7 hdop=0.9
+[  336.158741] gnssd[701]: fix 3D sats=14 hdop=2.1
+[  336.551298] telemetryd[812]: uploaded batch 9798 (297 records, 82 ms)
+[  336.606675] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  336.880122] telemetryd[812]: uploaded batch 8740 (377 records, 76 ms)
+[  337.232155] systemd[1]: Started OTA update agent.
+[  337.350906] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  337.473306] telemetryd[812]: uploaded batch 6031 (326 records, 14 ms)
+[  337.625210] audit: type=1334 audit(337.625:784): prog-id=42 op=LOAD
+[  337.681228] cangw[744]: frames rx=80176 tx=8430 errors=0
+[  337.776642] systemd[1]: Started CAN bus gateway.
+[  338.031145] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  338.119357] audit: type=1334 audit(338.119:920): prog-id=45 op=LOAD
+[  338.295182] cangw[744]: frames rx=84412 tx=8155 errors=0
+[  338.425709] telemetryd[812]: uploaded batch 4578 (278 records, 64 ms)
+[  338.797968] audit: type=1334 audit(338.798:719): prog-id=50 op=LOAD
+[  339.100186] cangw[744]: frames rx=88902 tx=3454 errors=0
+[  339.465217] telemetryd[812]: uploaded batch 9172 (105 records, 44 ms)
+[  339.647407] telemetryd[812]: uploaded batch 2147 (218 records, 79 ms)
+[  340.033521] gnssd[701]: fix 3D sats=11 hdop=1.7
+[  340.172030] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  340.453049] systemd[1]: Started CAN bus gateway.
+[  340.639775] telemetryd[812]: uploaded batch 3618 (193 records, 20 ms)
+[  340.764749] systemd[1]: Started OTA update agent.
+[  341.068995] telemetryd[812]: uploaded batch 8412 (125 records, 67 ms)
+[  341.303575] systemd[1]: Started OTA update agent.
+[  341.375090] cangw[744]: frames rx=97235 tx=9607 errors=0
+[  341.740991] telemetryd[812]: uploaded batch 4484 (47 records, 29 ms)
+[  341.980711] telemetryd[812]: uploaded batch 7236 (347 records, 86 ms)
+[  342.061402] audit: type=1334 audit(342.061:237): prog-id=95 op=LOAD
+[  342.119466] cangw[744]: frames rx=33957 tx=9073 errors=0
+[  342.304576] telemetryd[812]: uploaded batch 3863 (169 records, 36 ms)
+[  342.569620] gnssd[701]: fix 3D sats=8 hdop=1.8
+[  342.737244] systemd[1]: Starting Log rotation...
+[  343.025631] audit: type=1334 audit(343.026:245): prog-id=31 op=LOAD
+[  343.238199] gnssd[701]: fix 3D sats=11 hdop=1.0
+[  343.443163] systemd[1]: Started Telemetry Collector.
+[  343.810174] systemd[1]: Starting Bluetooth service...
+[  343.962095] telemetryd[812]: uploaded batch 4524 (234 records, 62 ms)
+[  344.058281] gnssd[701]: fix 3D sats=14 hdop=1.2
+[  344.271424] gnssd[701]: fix 3D sats=7 hdop=2.2
+[  344.408583] systemd[1]: Starting OTA update agent...
+[  344.768555] telemetryd[812]: uploaded batch 4241 (48 records, 77 ms)
+[  345.080101] telemetryd[812]: uploaded batch 9714 (116 records, 14 ms)
+[  345.316828] cangw[744]: frames rx=89428 tx=9704 errors=0
+[  345.505192] systemd[1]: Starting GNSS daemon...
+[  345.746623] systemd[1]: Starting Bluetooth service...
+[  346.133212] telemetryd[812]: uploaded batch 6778 (348 records, 21 ms)
+[  346.221554] ota-agent[790]: checked for updates, none available
+[  346.490015] gnssd[701]: fix 3D sats=14 hdop=0.8
+[  346.884407] telemetryd[812]: uploaded batch 5462 (345 records, 55 ms)
+[  347.259754] gnssd[701]: fix 3D sats=7 hdop=1.5
+[  347.499804] gnssd[701]: fix 3D sats=12 hdop=0.7
+[  347.631364] telemetryd[812]: uploaded batch 4319 (277 records, 38 ms)
+[  347.895966] telemetryd[812]: uploaded batch 1849 (179 records, 49 ms)
+[  347.986057] telemetryd[812]: uploaded batch 5574 (98 records, 22 ms)
+[  348.342804] gnssd[701]: fix 3D sats=11 hdop=0.9
+[  348.562024] gnssd[701]: fix 3D sats=9 hdop=1.4
+[  348.764995] gnssd[701]: fix 3D sats=6 hdop=1.7
+[  348.842577] audit: type=1334 audit(348.843:688): prog-id=75 op=LOAD
+[  349.230872] telemetryd[812]: uploaded batch 7186 (160 records, 57 ms)
+[  349.542097] systemd[1]: Started Log rotation.
+[  349.799885] telemetryd[812]: uploaded batch 5629 (124 records, 27 ms)
+[  350.004892] telemetryd[812]: uploaded batch 9514 (317 records, 54 ms)
+[  350.174656] systemd[1]: Starting GNSS daemon...
+[  350.324563] gnssd[701]: fix 3D sats=6 hdop=0.9
+[  350.390941] gnssd[701]: fix 3D sats=10 hdop=1.2
+[  350.680840] gnssd[701]: fix 3D sats=7 hdop=1.5
+[  351.015506] audit: type=1334 audit(351.016:744): prog-id=67 op=LOAD
+[  351.188582] telemetryd[812]: uploaded batch 3127 (182 records, 55 ms)
+[  351.470424] telemetryd[812]: uploaded batch 5608 (281 records, 59 ms)
+[  351.848804] audit: type=1334 audit(351.849:916): prog-id=91 op=LOAD
+[  352.138285] gnssd[701]: fix 3D sats=9 hdop=1.5
+[  352.198102] systemd[1]: Starting Metrics exporter...
+[  352.332243] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  352.523414] telemetryd[812]: uploaded batch 2671 (65 records, 26 ms)
+[  352.845903] cangw[744]: frames rx=53073 tx=2874 errors=0
+[  353.008980] gnssd[701]: fix 3D sats=14 hdop=0.6
+[  353.373994] gnssd[701]: fix 3D sats=8 hdop=1.0
+[  353.750020] systemd[1]: Started GNSS daemon.
+[  353.996848] telemetryd[812]: uploaded batch 4987 (210 records, 37 ms)
+[  354.067356] cangw[744]: frames rx=98300 tx=9105 errors=0
+[  354.195823] cangw[744]: frames rx=15096 tx=2802 errors=0
+[  354.472414] gnssd[701]: fix 3D sats=11 hdop=2.1
+[  354.831913] audit: type=1334 audit(354.832:552): prog-id=26 op=LOAD
+[  355.164529] telemetryd[812]: uploaded batch 1760 (300 records, 37 ms)
+[  355.474779] gnssd[701]: fix 3D sats=9 hdop=1.9
+[  355.766897] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  356.112083] gnssd[701]: fix 3D sats=9 hdop=1.0
+[  356.208695] gnssd[701]: fix 3D sats=13 hdop=2.0
+[  356.485130] cangw[744]: frames rx=47728 tx=4472 errors=0
+[  356.756651] ota-agent[790]: checked for updates, none available
+[  357.134546] telemetryd[812]: uploaded batch 3189 (364 records, 64 ms)
+[  357.397368] cangw[744]: frames rx=43470 tx=2537 errors=0
+[  357.566952] gnssd[701]: fix 3D sats=6 hdop=1.1
+[  357.839153] gnssd[701]: fix 3D sats=10 hdop=0.9
+[  358.004261] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  358.173589] gnssd[701]: fix 3D sats=9 hdop=1.3
+[  358.511156] gnssd[701]: fix 3D sats=13 hdop=0.8
+[  358.825985] audit: type=1334 audit(358.826:126): prog-id=58 op=LOAD
+[  359.178442] systemd[1]: Started Metrics exporter.
+[  359.345074] gnssd[701]: fix 3D sats=9 hdop=0.6
+[  359.580820] gnssd[701]: fix 3D sats=8 hdop=1.2
+[  359.842110] gnssd[701]: fix 3D sats=8 hdop=1.4
+[  360.147243] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  360.380660] telemetryd[812]: uploaded batch 7247 (343 records, 16 ms)
+[  360.758282] gnssd[701]: fix 3D sats=9 hdop=0.7
+[  360.966220] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  361.232396] audit: type=1334 audit(361.232:361): prog-id=86 op=LOAD
+[  361.369779] telemetryd[812]: uploaded batch 4446 (283 records, 42 ms)
+[  361.451229] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  361.761558] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  361.929058] systemd[1]: Starting Bluetooth service...
+[  362.314745] systemd[1]: Started Bluetooth service.
+[  362.648587] systemd[1]: Starting CAN bus gateway...
+[  362.818816] gnssd[701]: fix 3D sats=6 hdop=1.5
+[  362.989421] gnssd[701]: fix 3D sats=9 hdop=1.5
+[  363.230335] systemd[1]: Starting Telemetry Collector...
+[  363.617659] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  363.826750] cangw[744]: frames rx=86835 tx=7665 errors=0
+[  363.989609] cangw[744]: frames rx=61493 tx=8163 errors=0
+[  364.365969] gnssd[701]: fix 3D sats=13 hdop=1.0
+[  364.562247] systemd[1]: Starting OTA update agent...
+[  364.883613] gnssd[701]: fix 3D sats=9 hdop=1.7
+[  365.273132] telemetryd[812]: uploaded batch 5753 (163 records, 44 ms)
+[  365.522026] cangw[744]: frames rx=62295 tx=4510 errors=0
+[  365.814577] telemetryd[812]: uploaded batch 5550 (286 records, 73 ms)
+[  366.184834] systemd[1]: Started Telemetry Collector.
+[  366.321268] systemd[1]: Started CAN bus gateway.
+[  366.589822] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  366.805630] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  367.051241] telemetryd[812]: uploaded batch 3187 (50 records, 84 ms)
+[  367.409340] systemd[1]: Starting OTA update agent...
+[  367.576658] telemetryd[812]: uploaded batch 9821 (287 records, 35 ms)
+[  367.685532] gnssd[701]: fix 3D sats=12 hdop=2.0
+[  367.765304] telemetryd[812]: uploaded batch 8890 (153 records, 34 ms)
+[  368.066317] systemd[1]: Started GNSS daemon.
+[  368.239935] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  368.542698] systemd[1]: Started Log rotation.
+[  368.599495] telemetryd[812]: uploaded batch 6046 (288 records, 37 ms)
+[  368.885420] gnssd[701]: fix 3D sats=14 hdop=1.4
+[  368.973777] gnssd[701]: fix 3D sats=10 hdop=0.6
+[  369.360607] gnssd[701]: fix 3D sats=6 hdop=1.4
+[  369.717629] gnssd[701]: fix 3D sats=6 hdop=0.8
+[  369.842979] gnssd[701]: fix 3D sats=10 hdop=1.4
+[  370.077427] gnssd[701]: fix 3D sats=8 hdop=1.4
+[  370.249043] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  370.430189] cangw[744]: frames rx=14331 tx=2955 errors=0
+[  370.824359] telemetryd[812]: uploaded batch 7161 (272 records, 46 ms)
+[  371.133614] telemetryd[812]: uploaded batch 3836 (70 records, 60 ms)
+[  371.371861] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  371.536435] gnssd[701]: fix 3D sats=8 hdop=1.8
+[  371.817893] audit: type=1334 audit(371.818:639): prog-id=69 op=LOAD
+[  372.009405] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  372.166661] audit: type=1334 audit(372.167:554): prog-id=66 op=LOAD
+[  372.358118] systemd[1]: Starting OTA update agent...
+[  372.731982] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  372.934493] systemd[1]: Starting GNSS daemon...
+[  373.173230] telemetryd[812]: uploaded batch 3115 (101 records, 80 ms)
+[  373.301480] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  373.545725] systemd[1]: Starting Metrics exporter...
+[  373.696212] systemd[1]: Starting OTA update agent...
+[  373.926057] gnssd[701]: fix 3D sats=10 hdop=1.6
+[  374.142624] ota-agent[790]: checked for updates, none available
+[  374.293107] telemetryd[812]: uploaded batch 7545 (151 records, 16 ms)
+[  374.622038] gnssd[701]: fix 3D sats=12 hdop=1.1
+[  374.997902] gnssd[701]: fix 3D sats=12 hdop=0.7
+[  375.204246] telemetryd[812]: uploaded batch 9792 (183 records, 27 ms)
+[  375.416158] gnssd[701]: fix 3D sats=14 hdop=1.4
+[  375.773489] telemetryd[812]: uploaded batch 6977 (229 records, 65 ms)
+[  376.164171] gnssd[701]: fix 3D sats=14 hdop=1.0
+[  376.244703] telemetryd[812]: uploaded batch 1055 (49 records, 57 ms)
+[  376.511503] systemd[1]: Starting Metrics exporter...
+[  376.739385] telemetryd[812]: uploaded batch 7329 (358 records, 16 ms)
+[  377.089351] ota-agent[790]: checked for updates, none available
+[  377.298418] telemetryd[812]: uploaded batch 5172 (91 records, 81 ms)
+[  377.596271] cangw[744]: frames rx=68524 tx=8815 errors=0
+[  377.674025] systemd[1]: Starting CAN bus gateway...
+[  377.941764] cangw[744]: frames rx=50982 tx=3964 errors=0
+[  378.188992] telemetryd[812]: uploaded batch 7086 (253 records, 85 ms)
+[  378.327012] audit: type=1334 audit(378.327:216): prog-id=81 op=LOAD
+[  378.380178] telemetryd[812]: uploaded batch 2997 (290 records, 73 ms)
+[  378.542253] systemd[1]: Started Metrics exporter.
+[  378.595770] ota-agent[790]: checked for updates, none available
+[  378.753858] gnssd[701]: fix 3D sats=8 hdop=2.0
+[  378.807991] systemd[1]: Starting Bluetooth service...
+[  379.130351] telemetryd[812]: uploaded batch 1758 (394 records, 61 ms)
+[  379.211451] gnssd[701]: fix 3D sats=8 hdop=1.6
+[  379.456201] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  379.834984] cangw[744]: frames rx=25561 tx=9490 errors=0
+[  380.218644] gnssd[701]: fix 3D sats=9 hdop=1.3
+[  380.429254] telemetryd[812]: uploaded batch 7354 (320 records, 14 ms)
+[  380.628691] systemd[1]: Started GNSS daemon.
+[  380.696564] systemd[1]: Starting Bluetooth service...
+[  380.863658] cangw[744]: frames rx=17603 tx=4951 errors=0
+[  380.981745] gnssd[701]: fix 3D sats=14 hdop=1.6
+[  381.242711] systemd[1]: Started CAN bus gateway.
+[  381.399618] systemd[1]: Started CAN bus gateway.
+[  381.633356] telemetryd[812]: uploaded batch 5316 (81 records, 23 ms)
+[  382.633356] systemd[1]: Starting Camera service...
+[  382.643356] systemd[1]: Started Camera service.
+[  382.733356] cameraservice[1820]: unhandled level 3 permission fault (11) at 0x0000ffff9a3c2000, esr 0x000000009200004f, in libcamhal.so.3[ffff9a3a0000+40000]
+[  382.734356] CPU: 2 PID: 1820 Comm: cameraservice Not tainted 6.6.22-v8 #1
+[  382.735356] systemd[1]: cameraservice.service: Main process exited, code=dumped, status=11/SEGV
+[  382.833356] systemd[1]: cameraservice.service: Scheduled restart job, restart counter is at 1.
+[  382.843356] systemd[1]: Started Camera service.
+[  382.933356] cameraservice[1834]: unhandled level 3 permission fault (11) at 0x0000ffff9a3c2000, esr 0x000000009200004f, in libcamhal.so.3[ffff9a3a0000+40000]
+[  382.934356] CPU: 2 PID: 1834 Comm: cameraservice Not tainted 6.6.22-v8 #1
+[  382.935356] systemd[1]: cameraservice.service: Main process exited, code=dumped, status=11/SEGV
+[  383.033356] systemd[1]: cameraservice.service: Scheduled restart job, restart counter is at 2.
+[  383.043356] systemd[1]: Started Camera service.
+[  383.133356] cameraservice[1848]: unhandled level 3 permission fault (11) at 0x0000ffff9a3c2000, esr 0x000000009200004f, in libcamhal.so.3[ffff9a3a0000+40000]
+[  383.134356] CPU: 2 PID: 1848 Comm: cameraservice Not tainted 6.6.22-v8 #1
+[  383.135356] systemd[1]: cameraservice.service: Main process exited, code=dumped, status=11/SEGV
+[  383.233356] systemd[1]: cameraservice.service: Scheduled restart job, restart counter is at 3.
+[  383.243356] systemd[1]: Started Camera service.
+[  383.333356] cameraservice[1862]: unhandled level 3 permission fault (11) at 0x0000ffff9a3c2000, esr 0x000000009200004f, in libcamhal.so.3[ffff9a3a0000+40000]
+[  383.334356] CPU: 2 PID: 1862 Comm: cameraservice Not tainted 6.6.22-v8 #1
+[  383.335356] systemd[1]: cameraservice.service: Main process exited, code=dumped, status=11/SEGV
+[  383.433356] systemd[1]: cameraservice.service: Scheduled restart job, restart counter is at 4.
+[  383.443356] systemd[1]: Started Camera service.
+[  383.533356] cameraservice[1876]: unhandled level 3 permission fault (11) at 0x0000ffff9a3c2000, esr 0x000000009200004f, in libcamhal.so.3[ffff9a3a0000+40000]
+[  383.534356] CPU: 2 PID: 1876 Comm: cameraservice Not tainted 6.6.22-v8 #1
+[  383.535356] systemd[1]: cameraservice.service: Main process exited, code=dumped, status=11/SEGV
+[  383.833356] systemd[1]: cameraservice.service: Start request repeated too quickly.
+[  383.833356] systemd[1]: cameraservice.service: Failed with result 'core-dump'.
+[  383.833356] systemd[1]: Failed to start Camera service.
+[  384.150798] telemetryd[812]: uploaded batch 6374 (293 records, 25 ms)
+[  384.474587] telemetryd[812]: uploaded batch 1312 (90 records, 85 ms)
+[  384.841542] telemetryd[812]: uploaded batch 3513 (102 records, 50 ms)
+[  385.089891] systemd[1]: Starting CAN bus gateway...
+[  385.465197] systemd[1]: Started Telemetry Collector.
+[  385.804905] systemd[1]: Started OTA update agent.
+[  385.867889] systemd[1]: Started Bluetooth service.
+[  386.200298] gnssd[701]: fix 3D sats=7 hdop=1.0
+[  386.301114] telemetryd[812]: uploaded batch 9672 (83 records, 32 ms)
+[  386.518204] telemetryd[812]: uploaded batch 9539 (156 records, 42 ms)
+[  386.823301] gnssd[701]: fix 3D sats=9 hdop=1.1
+[  386.993339] systemd[1]: Starting Bluetooth service...
+[  387.120938] systemd[1]: Starting Telemetry Collector...
+[  387.324770] systemd[1]: Starting Log rotation...
+[  387.536660] telemetryd[812]: uploaded batch 7814 (251 records, 33 ms)
+[  387.935007] telemetryd[812]: uploaded batch 5717 (368 records, 13 ms)
+[  388.080482] cangw[744]: frames rx=52299 tx=1968 errors=0
+[  388.154118] telemetryd[812]: uploaded batch 3574 (309 records, 84 ms)
+[  388.528422] cangw[744]: frames rx=84916 tx=4735 errors=0
+[  388.825553] audit: type=1334 audit(388.826:386): prog-id=15 op=LOAD
+[  388.909533] ota-agent[790]: checked for updates, none available
+[  389.014245] ota-agent[790]: checked for updates, none available
+[  389.374255] audit: type=1334 audit(389.374:491): prog-id=68 op=LOAD
+[  389.543246] systemd[1]: Started Metrics exporter.
+[  389.614324] cangw[744]: frames rx=56947 tx=8557 errors=0
+[  389.675136] telemetryd[812]: uploaded batch 1533 (303 records, 60 ms)
+[  389.759618] telemetryd[812]: uploaded batch 3226 (269 records, 30 ms)
+[  390.107194] gnssd[701]: fix 3D sats=12 hdop=2.0
+[  390.345138] telemetryd[812]: uploaded batch 7270 (253 records, 85 ms)
+[  390.668728] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  390.845651] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  391.060283] telemetryd[812]: uploaded batch 9172 (216 records, 34 ms)
+[  391.174914] cangw[744]: frames rx=32063 tx=9858 errors=0
+[  391.364280] systemd[1]: Started CAN bus gateway.
+[  391.645396] audit: type=1334 audit(391.645:697): prog-id=42 op=LOAD
+[  392.034704] gnssd[701]: fix 3D sats=14 hdop=1.5
+[  392.258272] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  392.652512] systemd[1]: Started CAN bus gateway.
+[  392.986948] telemetryd[812]: uploaded batch 5060 (397 records, 80 ms)
+[  393.309704] gnssd[701]: fix 3D sats=6 hdop=1.6
+[  393.663764] telemetryd[812]: uploaded batch 6674 (84 records, 32 ms)
+[  393.715452] gnssd[701]: fix 3D sats=9 hdop=1.3
+[  393.932072] telemetryd[812]: uploaded batch 1092 (75 records, 70 ms)
+[  394.294684] audit: type=1334 audit(394.295:146): prog-id=31 op=LOAD
+[  394.682415] gnssd[701]: fix 3D sats=9 hdop=0.7
+[  394.812765] telemetryd[812]: uploaded batch 5828 (59 records, 65 ms)
+[  394.976510] telemetryd[812]: uploaded batch 6692 (207 records, 76 ms)
+[  395.292138] gnssd[701]: fix 3D sats=7 hdop=1.6
+[  395.417358] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  395.711987] telemetryd[812]: uploaded batch 6061 (241 records, 37 ms)
+[  395.800283] systemd[1]: Started Bluetooth service.
+[  396.115622] telemetryd[812]: uploaded batch 5102 (96 records, 66 ms)
+[  396.233472] gnssd[701]: fix 3D sats=7 hdop=1.0
+[  396.563249] systemd[1]: Starting Telemetry Collector...
+[  396.752475] cangw[744]: frames rx=56743 tx=3788 errors=0
+[  396.856073] systemd[1]: Started Telemetry Collector.
+[  396.932709] telemetryd[812]: uploaded batch 8583 (227 records, 40 ms)
+[  397.189610] telemetryd[812]: uploaded batch 3599 (287 records, 72 ms)
+[  397.246041] gnssd[701]: fix 3D sats=6 hdop=1.5
+[  397.593057] cangw[744]: frames rx=66065 tx=5630 errors=0
+[  397.982889] telemetryd[812]: uploaded batch 1263 (229 records, 33 ms)
+[  398.233208] gnssd[701]: fix 3D sats=14 hdop=1.9
+[  398.308266] systemd[1]: Starting OTA update agent...
+[  398.593370] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  398.979961] telemetryd[812]: uploaded batch 6620 (297 records, 14 ms)
+[  399.174708] telemetryd[812]: uploaded batch 6312 (251 records, 75 ms)
+[  399.241135] telemetryd[812]: uploaded batch 7797 (392 records, 57 ms)
+[  399.576611] gnssd[701]: fix 3D sats=9 hdop=2.1
+[  399.648006] telemetryd[812]: uploaded batch 6444 (145 records, 83 ms)
+[  399.779548] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  399.960846] systemd[1]: Started OTA update agent.
+[  400.208739] cangw[744]: frames rx=73470 tx=3703 errors=0
+[  400.459539] telemetryd[812]: uploaded batch 9959 (269 records, 40 ms)
+[  400.651122] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  400.729445] telemetryd[812]: uploaded batch 2894 (230 records, 78 ms)
+[  400.979942] gnssd[701]: fix 3D sats=7 hdop=2.1
+[  401.201586] telemetryd[812]: uploaded batch 4204 (147 records, 32 ms)
+[  401.592758] audit: type=1334 audit(401.593:237): prog-id=45 op=LOAD
+[  401.710905] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  401.930851] gnssd[701]: fix 3D sats=12 hdop=1.5
+[  402.273252] telemetryd[812]: uploaded batch 1024 (129 records, 41 ms)
+[  402.484706] gnssd[701]: fix 3D sats=6 hdop=1.8
+[  402.653382] cangw[744]: frames rx=12604 tx=2218 errors=0
+[  402.987602] systemd[1]: Started GNSS daemon.
+[  403.084918] gnssd[701]: fix 3D sats=13 hdop=1.5
+[  403.285518] systemd[1]: Starting Bluetooth service...
+[  403.424585] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  403.479760] telemetryd[812]: uploaded batch 4868 (273 records, 27 ms)
+[  403.678688] telemetryd[812]: uploaded batch 2110 (332 records, 16 ms)
+[  403.859796] telemetryd[812]: uploaded batch 9204 (375 records, 26 ms)
+[  404.119289] telemetryd[812]: uploaded batch 6033 (83 records, 82 ms)
+[  404.421410] systemd[1]: Starting Log rotation...
+[  404.608451] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  404.671024] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  404.874697] audit: type=1334 audit(404.875:213): prog-id=59 op=LOAD
+[  405.148938] cangw[744]: frames rx=54037 tx=2788 errors=0
+[  405.447626] telemetryd[812]: uploaded batch 8234 (393 records, 17 ms)
+[  405.536193] systemd[1]: Starting Metrics exporter...
+[  405.628784] cangw[744]: frames rx=44833 tx=7211 errors=0
+[  405.871297] gnssd[701]: fix 3D sats=8 hdop=0.9
+[  406.157432] telemetryd[812]: uploaded batch 9669 (359 records, 90 ms)
+[  406.519002] gnssd[701]: fix 3D sats=7 hdop=1.1
+[  406.813836] gnssd[701]: fix 3D sats=8 hdop=2.1
+[  407.090519] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  407.284375] systemd[1]: Starting OTA update agent...
+[  407.523340] telemetryd[812]: uploaded batch 1941 (193 records, 56 ms)
+[  407.753435] systemd[1]: Started Bluetooth service.
+[  407.829983] telemetryd[812]: uploaded batch 4614 (250 records, 40 ms)
+[  407.896997] telemetryd[812]: uploaded batch 7932 (271 records, 14 ms)
+[  408.095724] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  408.431557] systemd[1]: Started Telemetry Collector.
+[  408.627695] systemd[1]: Starting Metrics exporter...
+[  408.970919] systemd[1]: Started CAN bus gateway.
+[  409.200234] audit: type=1334 audit(409.200:729): prog-id=77 op=LOAD
+[  409.455625] telemetryd[812]: uploaded batch 3386 (195 records, 82 ms)
+[  409.564433] telemetryd[812]: uploaded batch 5020 (148 records, 16 ms)
+[  409.618305] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  409.818530] gnssd[701]: fix 3D sats=9 hdop=1.6
+[  410.136864] telemetryd[812]: uploaded batch 1532 (163 records, 20 ms)
+[  410.310224] gnssd[701]: fix 3D sats=9 hdop=1.3
+[  410.606451] systemd[1]: Starting Telemetry Collector...
+[  410.957033] audit: type=1334 audit(410.957:618): prog-id=26 op=LOAD
+[  411.084118] ota-agent[790]: checked for updates, none available
+[  411.379350] telemetryd[812]: uploaded batch 7825 (42 records, 79 ms)
+[  411.555097] ota-agent[790]: checked for updates, none available
+[  411.853312] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  411.913620] systemd[1]: Starting Telemetry Collector...
+[  412.228396] telemetryd[812]: uploaded batch 8413 (320 records, 82 ms)
+[  412.553203] systemd[1]: Starting Bluetooth service...
+[  412.783029] telemetryd[812]: uploaded batch 9308 (325 records, 87 ms)
+[  412.925420] ota-agent[790]: checked for updates, none available
+[  413.056224] systemd[1]: Started Telemetry Collector.
+[  413.167169] gnssd[701]: fix 3D sats=9 hdop=1.3
+[  413.498730] systemd[1]: Starting Log rotation...
+[  413.790700] telemetryd[812]: uploaded batch 6762 (398 records, 51 ms)
+[  414.072958] telemetryd[812]: uploaded batch 7862 (254 records, 31 ms)
+[  414.257466] telemetryd[812]: uploaded batch 4862 (255 records, 39 ms)
+[  414.534859] gnssd[701]: fix 3D sats=9 hdop=2.1
+[  414.609559] systemd[1]: Starting OTA update agent...
+[  414.698181] cangw[744]: frames rx=37707 tx=9939 errors=0
+[  415.068787] ota-agent[790]: checked for updates, none available
+[  415.281407] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  415.357912] telemetryd[812]: uploaded batch 4824 (137 records, 64 ms)
+[  415.714466] gnssd[701]: fix 3D sats=12 hdop=1.4
+[  416.096602] ota-agent[790]: checked for updates, none available
+[  416.343804] gnssd[701]: fix 3D sats=11 hdop=0.6
+[  416.542763] telemetryd[812]: uploaded batch 9948 (187 records, 34 ms)
+[  416.880966] systemd[1]: Started Log rotation.
+[  417.108393] gnssd[701]: fix 3D sats=9 hdop=1.4
+[  417.308394] gnssd[701]: fix 3D sats=8 hdop=2.0
+[  417.583675] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  417.719871] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  417.963695] telemetryd[812]: uploaded batch 2388 (65 records, 70 ms)
+[  418.200628] systemd[1]: Starting GNSS daemon...
+[  418.555466] telemetryd[812]: uploaded batch 9377 (372 records, 86 ms)
+[  418.922017] systemd[1]: Starting Metrics exporter...
+[  419.223970] systemd[1]: Started Log rotation.
+[  419.504657] telemetryd[812]: uploaded batch 9387 (90 records, 41 ms)
+[  419.721755] gnssd[701]: fix 3D sats=12 hdop=1.6
+[  420.088653] gnssd[701]: fix 3D sats=7 hdop=0.7
+[  420.310866] telemetryd[812]: uploaded batch 6160 (177 records, 48 ms)
+[  420.450142] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  420.681929] gnssd[701]: fix 3D sats=9 hdop=0.7
+[  421.034874] gnssd[701]: fix 3D sats=12 hdop=0.9
+[  421.097524] telemetryd[812]: uploaded batch 2694 (72 records, 55 ms)
+[  421.456633] systemd[1]: Started OTA update agent.
+[  421.581289] telemetryd[812]: uploaded batch 3070 (116 records, 60 ms)
+[  421.735608] audit: type=1334 audit(421.736:232): prog-id=69 op=LOAD
+[  422.097841] cangw[744]: frames rx=49902 tx=1309 errors=0
+[  422.439644] cangw[744]: frames rx=53208 tx=9658 errors=0
+[  422.785511] systemd[1]: Started OTA update agent.
+[  422.882592] systemd[1]: Started OTA update agent.
+[  423.220607] cangw[744]: frames rx=79585 tx=1287 errors=0
+[  423.613809] telemetryd[812]: uploaded batch 1654 (211 records, 66 ms)
+[  424.006250] systemd[1]: Started Metrics exporter.
+[  424.214152] systemd[1]: Started Metrics exporter.
+[  424.547937] systemd[1]: Starting Bluetooth service...
+[  424.687938] telemetryd[812]: uploaded batch 3592 (54 records, 77 ms)
+[  424.887794] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  425.171807] ota-agent[790]: checked for updates, none available
+[  425.465702] telemetryd[812]: uploaded batch 6221 (299 records, 41 ms)
+[  425.558003] cangw[744]: frames rx=84192 tx=2449 errors=0
+[  425.803051] systemd[1]: Started Telemetry Collector.
+[  426.007076] telemetryd[812]: uploaded batch 6454 (332 records, 56 ms)
+[  426.392266] gnssd[701]: fix 3D sats=10 hdop=1.2
+[  426.649003] systemd[1]: Starting Telemetry Collector...
+[  426.936978] gnssd[701]: fix 3D sats=11 hdop=1.9
+[  427.054817] systemd[1]: Starting Telemetry Collector...
+[  427.264853] cangw[744]: frames rx=69269 tx=3559 errors=0
+[  427.416177] audit: type=1334 audit(427.416:900): prog-id=42 op=LOAD
+[  427.709265] gnssd[701]: fix 3D sats=6 hdop=1.7
+[  427.783737] cangw[744]: frames rx=46333 tx=4095 errors=0
+[  428.122932] ota-agent[790]: checked for updates, none available
+[  428.233736] gnssd[701]: fix 3D sats=9 hdop=0.6
+[  428.487137] telemetryd[812]: uploaded batch 8171 (294 records, 34 ms)
+[  428.549502] systemd[1]: Starting CAN bus gateway...
+[  428.733985] cangw[744]: frames rx=76665 tx=8816 errors=0
+[  428.866328] ota-agent[790]: checked for updates, none available
+[  429.204758] gnssd[701]: fix 3D sats=10 hdop=1.0
+[  429.297069] telemetryd[812]: uploaded batch 4325 (236 records, 14 ms)
+[  429.670256] systemd[1]: Started Log rotation.
+[  429.807404] telemetryd[812]: uploaded batch 3919 (359 records, 70 ms)
+[  430.162750] cangw[744]: frames rx=67719 tx=1890 errors=0
+[  430.228485] systemd[1]: Started Metrics exporter.
+[  430.387564] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  430.600818] telemetryd[812]: uploaded batch 5316 (199 records, 39 ms)
+[  430.956055] systemd[1]: Started Log rotation.
+[  431.073279] telemetryd[812]: uploaded batch 9517 (302 records, 64 ms)
+[  431.322327] telemetryd[812]: uploaded batch 2083 (306 records, 77 ms)
+[  431.634732] telemetryd[812]: uploaded batch 9488 (290 records, 67 ms)
+[  431.975495] ota-agent[790]: checked for updates, none available
+[  432.339936] audit: type=1334 audit(432.340:386): prog-id=18 op=LOAD
+[  432.651561] telemetryd[812]: uploaded batch 1225 (141 records, 19 ms)
+[  432.711533] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  432.847590] telemetryd[812]: uploaded batch 3845 (212 records, 82 ms)
+[  432.994919] telemetryd[812]: uploaded batch 5003 (294 records, 21 ms)
+[  433.274104] cangw[744]: frames rx=18356 tx=4968 errors=0
+[  433.634695] gnssd[701]: fix 3D sats=10 hdop=0.8
+[  434.016837] telemetryd[812]: uploaded batch 7841 (213 records, 55 ms)
+[  434.351247] systemd[1]: Starting Telemetry Collector...
+[  434.565813] cangw[744]: frames rx=70819 tx=9512 errors=0
+[  434.696613] systemd[1]: Started OTA update agent.
+[  434.908492] gnssd[701]: fix 3D sats=13 hdop=2.1
+[  434.992079] cangw[744]: frames rx=40502 tx=5002 errors=0
+[  435.240167] telemetryd[812]: uploaded batch 9438 (211 records, 86 ms)
+[  435.483758] cangw[744]: frames rx=62231 tx=5349 errors=0
+[  435.840867] gnssd[701]: fix 3D sats=11 hdop=1.2
+[  436.062375] gnssd[701]: fix 3D sats=7 hdop=1.5
+[  436.114639] telemetryd[812]: uploaded batch 4926 (229 records, 27 ms)
+[  436.407853] telemetryd[812]: uploaded batch 2609 (362 records, 35 ms)
+[  436.666008] telemetryd[812]: uploaded batch 8273 (215 records, 16 ms)
+[  436.771635] gnssd[701]: fix 3D sats=7 hdop=1.7
+[  437.153877] systemd[1]: Starting CAN bus gateway...
+[  437.258735] telemetryd[812]: uploaded batch 6014 (95 records, 43 ms)
+[  437.565835] gnssd[701]: fix 3D sats=9 hdop=1.8
+[  437.778832] cangw[744]: frames rx=98978 tx=7263 errors=0
+[  437.842858] telemetryd[812]: uploaded batch 8139 (250 records, 52 ms)
+[  438.054458] gnssd[701]: fix 3D sats=11 hdop=1.0
+[  438.214963] systemd[1]: Starting Metrics exporter...
+[  438.591128] ota-agent[790]: checked for updates, none available
+[  438.954509] systemd[1]: Started Metrics exporter.
+[  439.173100] telemetryd[812]: uploaded batch 4548 (284 records, 37 ms)
+[  439.449603] telemetryd[812]: uploaded batch 5092 (159 records, 57 ms)
+[  439.817765] gnssd[701]: fix 3D sats=7 hdop=2.0
+[  439.882311] telemetryd[812]: uploaded batch 2279 (111 records, 29 ms)
+[  439.969827] telemetryd[812]: uploaded batch 3281 (336 records, 64 ms)
+[  440.162174] telemetryd[812]: uploaded batch 6323 (354 records, 84 ms)
+[  440.535912] gnssd[701]: fix 3D sats=9 hdop=0.9
+[  440.682322] cangw[744]: frames rx=62616 tx=4085 errors=0
+[  440.931027] systemd[1]: Starting Telemetry Collector...
+[  440.989569] audit: type=1334 audit(440.990:560): prog-id=82 op=LOAD
+[  441.316929] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  441.457395] systemd[1]: Started CAN bus gateway.
+[  441.712506] gnssd[701]: fix 3D sats=9 hdop=1.2
+[  441.956353] telemetryd[812]: uploaded batch 5705 (293 records, 12 ms)
+[  442.308207] telemetryd[812]: uploaded batch 5078 (376 records, 21 ms)
+[  442.367613] systemd[1]: Starting Log rotation...
+[  442.586725] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  442.899235] audit: type=1334 audit(442.899:346): prog-id=96 op=LOAD
+[  443.081945] systemd[1]: Starting CAN bus gateway...
+[  443.392533] gnssd[701]: fix 3D sats=13 hdop=1.1
+[  443.761131] systemd[1]: Starting Bluetooth service...
+[  444.040034] audit: type=1334 audit(444.040:516): prog-id=16 op=LOAD
+[  444.214039] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  444.441697] cangw[744]: frames rx=25437 tx=4567 errors=0
+[  444.821418] gnssd[701]: fix 3D sats=6 hdop=0.6
+[  444.995238] gnssd[701]: fix 3D sats=9 hdop=2.0
+[  445.327104] gnssd[701]: fix 3D sats=11 hdop=1.4
+[  445.622944] gnssd[701]: fix 3D sats=14 hdop=2.0
+[  445.992537] gnssd[701]: fix 3D sats=12 hdop=0.9
+[  446.363812] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  446.647298] gnssd[701]: fix 3D sats=6 hdop=1.3
+[  446.733449] gnssd[701]: fix 3D sats=7 hdop=1.0
+[  446.884723] telemetryd[812]: uploaded batch 6953 (230 records, 59 ms)
+[  447.182874] cangw[744]: frames rx=90089 tx=3222 errors=0
+[  447.424171] telemetryd[812]: uploaded batch 1183 (190 records, 78 ms)
+[  447.520533] systemd[1]: Started CAN bus gateway.
+[  447.677380] gnssd[701]: fix 3D sats=11 hdop=1.4
+[  448.042440] telemetryd[812]: uploaded batch 3112 (213 records, 77 ms)
+[  448.275082] systemd[1]: Started CAN bus gateway.
+[  448.601375] systemd[1]: Starting CAN bus gateway...
+[  448.896286] systemd[1]: Starting Telemetry Collector...
+[  449.246704] telemetryd[812]: uploaded batch 1010 (377 records, 23 ms)
+[  449.359129] telemetryd[812]: uploaded batch 7033 (268 records, 49 ms)
+[  449.742747] cangw[744]: frames rx=50321 tx=6197 errors=0
+[  449.955707] telemetryd[812]: uploaded batch 6392 (198 records, 54 ms)
+[  450.173092] gnssd[701]: fix 3D sats=12 hdop=1.3
+[  450.480308] gnssd[701]: fix 3D sats=9 hdop=2.1
+[  450.530859] telemetryd[812]: uploaded batch 6855 (281 records, 14 ms)
+[  450.923742] cangw[744]: frames rx=47869 tx=7984 errors=0
+[  451.136295] gnssd[701]: fix 3D sats=6 hdop=2.0
+[  451.353489] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  451.448513] systemd[1]: Started Log rotation.
+[  451.657280] telemetryd[812]: uploaded batch 6605 (186 records, 89 ms)
+[  452.027576] cangw[744]: frames rx=94759 tx=5554 errors=0
+[  452.257973] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  452.632655] telemetryd[812]: uploaded batch 1726 (248 records, 68 ms)
+[  452.849876] systemd[1]: Starting OTA update agent...
+[  453.191333] audit: type=1334 audit(453.191:320): prog-id=84 op=LOAD
+[  453.518668] telemetryd[812]: uploaded batch 8753 (288 records, 75 ms)
+[  453.872644] gnssd[701]: fix 3D sats=10 hdop=1.3
+[  454.224575] telemetryd[812]: uploaded batch 9847 (262 records, 37 ms)
+[  454.484163] telemetryd[812]: uploaded batch 6144 (377 records, 52 ms)
+[  454.761806] cangw[744]: frames rx=46216 tx=1868 errors=0
+[  454.900869] gnssd[701]: fix 3D sats=12 hdop=1.0
+[  455.116273] cangw[744]: frames rx=85291 tx=1053 errors=0
+[  455.490425] telemetryd[812]: uploaded batch 3279 (133 records, 80 ms)
+[  455.699127] systemd[1]: Starting GNSS daemon...
+[  455.877390] telemetryd[812]: uploaded batch 9547 (98 records, 47 ms)
+[  456.170416] gnssd[701]: fix 3D sats=11 hdop=1.4
+[  456.536121] telemetryd[812]: uploaded batch 1528 (362 records, 79 ms)
+[  456.869962] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  457.051185] telemetryd[812]: uploaded batch 2878 (283 records, 64 ms)
+[  457.366698] systemd[1]: Started CAN bus gateway.
+[  457.746964] cangw[744]: frames rx=63575 tx=4358 errors=0
+[  457.934321] gnssd[701]: fix 3D sats=6 hdop=1.9
+[  458.254138] gnssd[701]: fix 3D sats=14 hdop=0.6
+[  458.541925] gnssd[701]: fix 3D sats=11 hdop=1.5
+[  458.593379] telemetryd[812]: uploaded batch 6673 (278 records, 56 ms)
+[  458.704641] telemetryd[812]: uploaded batch 1823 (299 records, 48 ms)
+[  458.865153] audit: type=1334 audit(458.865:278): prog-id=74 op=LOAD
+[  459.015295] telemetryd[812]: uploaded batch 5600 (47 records, 41 ms)
+[  459.232048] systemd[1]: Starting CAN bus gateway...
+[  459.550663] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  459.930685] cangw[744]: frames rx=37584 tx=5150 errors=0
+[  460.323467] gnssd[701]: fix 3D sats=10 hdop=0.7
+[  460.643776] telemetryd[812]: uploaded batch 5481 (364 records, 71 ms)
+[  460.698399] gnssd[701]: fix 3D sats=13 hdop=1.6
+[  460.760632] gnssd[701]: fix 3D sats=9 hdop=1.0
+[  460.949262] cangw[744]: frames rx=93603 tx=6973 errors=0
+[  461.240791] systemd[1]: Started Telemetry Collector.
+[  461.555578] gnssd[701]: fix 3D sats=12 hdop=1.9
+[  461.853784] telemetryd[812]: uploaded batch 3138 (84 records, 12 ms)
+[  462.087266] ota-agent[790]: checked for updates, none available
+[  462.179487] telemetryd[812]: uploaded batch 8605 (156 records, 77 ms)
+[  462.304080] cangw[744]: frames rx=30014 tx=7985 errors=0
+[  462.418471] telemetryd[812]: uploaded batch 3742 (121 records, 20 ms)
+[  462.592333] systemd[1]: Started OTA update agent.
+[  462.677761] telemetryd[812]: uploaded batch 3548 (204 records, 40 ms)
+[  462.822727] telemetryd[812]: uploaded batch 6890 (287 records, 71 ms)
+[  463.127906] ota-agent[790]: checked for updates, none available
+[  463.265433] telemetryd[812]: uploaded batch 6868 (269 records, 77 ms)
+[  463.536399] gnssd[701]: fix 3D sats=14 hdop=1.3
+[  463.694382] telemetryd[812]: uploaded batch 2250 (127 records, 53 ms)
+[  463.853174] telemetryd[812]: uploaded batch 7072 (176 records, 71 ms)
+[  463.931504] telemetryd[812]: uploaded batch 8718 (334 records, 84 ms)
+[  464.225126] telemetryd[812]: uploaded batch 1338 (317 records, 33 ms)
+[  464.451366] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  464.529131] audit: type=1334 audit(464.529:173): prog-id=82 op=LOAD
+[  464.651813] systemd[1]: Started CAN bus gateway.
+[  465.025095] systemd[1]: Started OTA update agent.
+[  465.268509] audit: type=1334 audit(465.269:707): prog-id=10 op=LOAD
+[  465.497308] telemetryd[812]: uploaded batch 9185 (122 records, 60 ms)
+[  465.641035] cangw[744]: frames rx=88406 tx=9468 errors=0
+[  465.738216] gnssd[701]: fix 3D sats=8 hdop=1.8
+[  466.077508] telemetryd[812]: uploaded batch 7238 (116 records, 17 ms)
+[  466.368319] telemetryd[812]: uploaded batch 9807 (250 records, 14 ms)
+[  466.497929] ota-agent[790]: checked for updates, none available
+[  466.863478] cangw[744]: frames rx=21645 tx=2731 errors=0
+[  466.920705] ota-agent[790]: checked for updates, none available
+[  467.081036] cangw[744]: frames rx=88918 tx=4082 errors=0
+[  467.365482] gnssd[701]: fix 3D sats=8 hdop=1.7
+[  467.517763] telemetryd[812]: uploaded batch 1579 (248 records, 33 ms)
+[  467.797548] telemetryd[812]: uploaded batch 6464 (47 records, 32 ms)
+[  468.107486] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  468.320129] cangw[744]: frames rx=23524 tx=5861 errors=0
+[  468.714785] gnssd[701]: fix 3D sats=14 hdop=0.8
+[  468.982550] gnssd[701]: fix 3D sats=12 hdop=1.9
+[  469.364222] telemetryd[812]: uploaded batch 1573 (334 records, 38 ms)
+[  469.712438] telemetryd[812]: uploaded batch 2996 (307 records, 49 ms)
+[  469.896643] systemd[1]: Starting GNSS daemon...
+[  470.247671] cangw[744]: frames rx=61158 tx=9188 errors=0
+[  470.548528] cangw[744]: frames rx=84932 tx=3246 errors=0
+[  470.729737] telemetryd[812]: uploaded batch 8591 (344 records, 90 ms)
+[  470.998261] telemetryd[812]: uploaded batch 3635 (67 records, 55 ms)
+[  471.130825] audit: type=1334 audit(471.131:365): prog-id=41 op=LOAD
+[  471.231014] telemetryd[812]: uploaded batch 1441 (137 records, 25 ms)
+[  471.342259] systemd[1]: Starting Metrics exporter...
+[  471.691035] systemd[1]: Started Log rotation.
+[  471.958102] audit: type=1334 audit(471.958:863): prog-id=98 op=LOAD
+[  472.051901] systemd[1]: Starting Bluetooth service...
+[  472.203242] ota-agent[790]: checked for updates, none available
+[  472.555541] gnssd[701]: fix 3D sats=11 hdop=1.7
+[  472.781489] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  473.027971] systemd[1]: Starting Bluetooth service...
+[  473.365617] gnssd[701]: fix 3D sats=8 hdop=1.1
+[  473.679775] systemd[1]: Starting Bluetooth service...
+[  473.937043] audit: type=1334 audit(473.937:791): prog-id=55 op=LOAD
+[  474.172010] telemetryd[812]: uploaded batch 9886 (79 records, 37 ms)
+[  474.528998] gnssd[701]: fix 3D sats=8 hdop=0.7
+[  474.899164] gnssd[701]: fix 3D sats=7 hdop=0.7
+[  475.226427] systemd[1]: Starting OTA update agent...
+[  475.320814] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  475.700627] gnssd[701]: fix 3D sats=9 hdop=2.1
+[  475.971110] telemetryd[812]: uploaded batch 5149 (283 records, 86 ms)
+[  476.340011] audit: type=1334 audit(476.340:687): prog-id=12 op=LOAD
+[  476.688095] telemetryd[812]: uploaded batch 3878 (102 records, 47 ms)
+[  476.964043] telemetryd[812]: uploaded batch 5106 (312 records, 80 ms)
+[  477.232314] telemetryd[812]: uploaded batch 7909 (76 records, 77 ms)
+[  477.554540] systemd[1]: Started Log rotation.
+[  477.849534] telemetryd[812]: uploaded batch 5147 (93 records, 54 ms)
+[  478.101902] systemd[1]: Starting Telemetry Collector...
+[  478.303082] gnssd[701]: fix 3D sats=10 hdop=2.0
+[  478.525628] telemetryd[812]: uploaded batch 1734 (108 records, 81 ms)
+[  478.618820] gnssd[701]: fix 3D sats=8 hdop=1.0
+[  478.800298] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  479.145985] cangw[744]: frames rx=99375 tx=2815 errors=0
+[  479.242371] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  479.586858] systemd[1]: Starting OTA update agent...
+[  479.690652] ota-agent[790]: checked for updates, none available
+[  479.918657] telemetryd[812]: uploaded batch 9256 (216 records, 80 ms)
+[  480.282448] ota-agent[790]: checked for updates, none available
+[  480.458288] gnssd[701]: fix 3D sats=13 hdop=2.2
+[  480.593215] systemd[1]: Starting CAN bus gateway...
+[  480.886113] ota-agent[790]: checked for updates, none available
+[  481.222762] gnssd[701]: fix 3D sats=12 hdop=0.9
+[  481.326376] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  481.678218] telemetryd[812]: uploaded batch 6579 (273 records, 25 ms)
+[  482.038387] telemetryd[812]: uploaded batch 7894 (51 records, 70 ms)
+[  482.199648] gnssd[701]: fix 3D sats=7 hdop=0.8
+[  482.463464] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  482.770835] systemd[1]: Starting Bluetooth service...
+[  482.989694] telemetryd[812]: uploaded batch 2251 (89 records, 20 ms)
+[  483.252773] cangw[744]: frames rx=54604 tx=8024 errors=0
+[  483.356795] telemetryd[812]: uploaded batch 7342 (294 records, 34 ms)
+[  483.457583] telemetryd[812]: uploaded batch 9363 (144 records, 37 ms)
+[  483.818340] telemetryd[812]: uploaded batch 2162 (297 records, 80 ms)
+[  484.029024] systemd[1]: Starting Log rotation...
+[  484.301620] cangw[744]: frames rx=92068 tx=7919 errors=0
+[  484.571762] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  484.886366] telemetryd[812]: uploaded batch 5417 (349 records, 86 ms)
+[  485.123341] telemetryd[812]: uploaded batch 6055 (173 records, 13 ms)
+[  485.493710] gnssd[701]: fix 3D sats=6 hdop=1.3
+[  485.620151] systemd[1]: Started Metrics exporter.
+[  485.913862] gnssd[701]: fix 3D sats=7 hdop=1.6
+[  486.164637] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  486.505771] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  486.860154] audit: type=1334 audit(486.860:452): prog-id=37 op=LOAD
+[  487.090960] systemd[1]: Started Log rotation.
+[  487.265561] telemetryd[812]: uploaded batch 3988 (176 records, 85 ms)
+[  487.444129] gnssd[701]: fix 3D sats=7 hdop=1.0
+[  487.544543] systemd[1]: Starting Log rotation...
+[  487.889288] systemd[1]: Started CAN bus gateway.
+[  488.040015] telemetryd[812]: uploaded batch 2803 (273 records, 58 ms)
+[  488.324726] ota-agent[790]: checked for updates, none available
+[  488.385569] cangw[744]: frames rx=83897 tx=4248 errors=0
+[  488.591338] gnssd[701]: fix 3D sats=7 hdop=1.0
+[  488.683848] gnssd[701]: fix 3D sats=9 hdop=1.2
+[  488.923124] gnssd[701]: fix 3D sats=13 hdop=1.3
+[  489.138619] audit: type=1334 audit(489.139:608): prog-id=54 op=LOAD
+[  489.384906] cangw[744]: frames rx=48750 tx=1333 errors=0
+[  489.640426] telemetryd[812]: uploaded batch 6886 (49 records, 46 ms)
+[  489.923828] gnssd[701]: fix 3D sats=6 hdop=1.1
+[  490.085776] telemetryd[812]: uploaded batch 2751 (308 records, 80 ms)
+[  490.396014] cangw[744]: frames rx=10579 tx=3644 errors=0
+[  490.700334] telemetryd[812]: uploaded batch 7327 (222 records, 63 ms)
+[  490.975910] telemetryd[812]: uploaded batch 6871 (140 records, 41 ms)
+[  491.106062] telemetryd[812]: uploaded batch 4678 (262 records, 67 ms)
+[  491.434530] telemetryd[812]: uploaded batch 8898 (259 records, 38 ms)
+[  491.700787] cangw[744]: frames rx=44902 tx=5936 errors=0
+[  491.989634] telemetryd[812]: uploaded batch 4524 (287 records, 84 ms)
+[  492.337599] cangw[744]: frames rx=82241 tx=6783 errors=0
+[  492.588531] telemetryd[812]: uploaded batch 6329 (361 records, 35 ms)
+[  492.764545] telemetryd[812]: uploaded batch 9226 (267 records, 21 ms)
+[  493.062360] cangw[744]: frames rx=68604 tx=8747 errors=0
+[  493.312601] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  493.571495] gnssd[701]: fix 3D sats=9 hdop=1.3
+[  493.703236] systemd[1]: Started Telemetry Collector.
+[  493.904308] telemetryd[812]: uploaded batch 8481 (73 records, 39 ms)
+[  493.976797] telemetryd[812]: uploaded batch 9347 (247 records, 28 ms)
+[  494.196855] systemd[1]: Starting Metrics exporter...
+[  494.433870] telemetryd[812]: uploaded batch 7181 (358 records, 32 ms)
+[  494.700885] cangw[744]: frames rx=98296 tx=7424 errors=0
+[  495.082806] cangw[744]: frames rx=33239 tx=7870 errors=0
+[  495.352781] cangw[744]: frames rx=82988 tx=9337 errors=0
+[  495.597985] gnssd[701]: fix 3D sats=8 hdop=0.8
+[  495.819476] systemd[1]: Starting Bluetooth service...
+[  495.974398] gnssd[701]: fix 3D sats=8 hdop=1.0
+[  496.341389] telemetryd[812]: uploaded batch 1611 (140 records, 30 ms)
+[  496.570134] gnssd[701]: fix 3D sats=13 hdop=2.1
+[  496.689480] telemetryd[812]: uploaded batch 3812 (352 records, 45 ms)
+[  496.965616] gnssd[701]: fix 3D sats=10 hdop=1.5
+[  497.046704] systemd[1]: Starting OTA update agent...
+[  497.417563] systemd[1]: Started Telemetry Collector.
+[  497.536396] ota-agent[790]: checked for updates, none available
+[  497.927784] systemd[1]: Started Telemetry Collector.
+[  498.187528] telemetryd[812]: uploaded batch 8462 (250 records, 80 ms)
+[  498.300644] gnssd[701]: fix 3D sats=12 hdop=1.9
+[  498.363864] telemetryd[812]: uploaded batch 6099 (44 records, 58 ms)
+[  498.655147] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  498.890051] cangw[744]: frames rx=12872 tx=5770 errors=0
+[  498.995182] gnssd[701]: fix 3D sats=7 hdop=1.5
+[  499.336642] telemetryd[812]: uploaded batch 2461 (64 records, 38 ms)
+[  499.568686] systemd[1]: Starting OTA update agent...
+[  499.918157] telemetryd[812]: uploaded batch 7969 (350 records, 62 ms)
+[  500.004199] telemetryd[812]: uploaded batch 5724 (317 records, 53 ms)
+[  500.210020] systemd[1]: Starting Telemetry Collector...
+[  500.445248] telemetryd[812]: uploaded batch 3048 (322 records, 75 ms)
+[  500.510554] systemd[1]: Started Bluetooth service.
+[  500.672391] systemd[1]: Started GNSS daemon.
+[  500.776523] cangw[744]: frames rx=83683 tx=6358 errors=0
+[  501.063366] audit: type=1334 audit(501.063:837): prog-id=76 op=LOAD
+[  501.152033] telemetryd[812]: uploaded batch 6866 (357 records, 40 ms)
+[  501.372795] systemd[1]: Starting Bluetooth service...
+[  501.669559] telemetryd[812]: uploaded batch 3770 (322 records, 16 ms)
+[  501.992707] cangw[744]: frames rx=66617 tx=4339 errors=0
+[  502.048976] systemd[1]: Starting Bluetooth service...
+[  502.426832] gnssd[701]: fix 3D sats=11 hdop=2.1
+[  502.516792] systemd[1]: Started GNSS daemon.
+[  502.882900] systemd[1]: Starting OTA update agent...
+[  503.253061] telemetryd[812]: uploaded batch 8851 (148 records, 78 ms)
+[  503.383959] audit: type=1334 audit(503.384:839): prog-id=18 op=LOAD
+[  503.669727] systemd[1]: Started Metrics exporter.
+[  504.044175] telemetryd[812]: uploaded batch 3487 (334 records, 88 ms)
+[  504.136098] gnssd[701]: fix 3D sats=7 hdop=1.8
+[  504.311038] systemd[1]: Started Metrics exporter.
+[  504.381798] cangw[744]: frames rx=65438 tx=7181 errors=0
+[  504.608794] telemetryd[812]: uploaded batch 1753 (227 records, 48 ms)
+[  504.940842] audit: type=1334 audit(504.941:547): prog-id=69 op=LOAD
+[  505.120677] telemetryd[812]: uploaded batch 7849 (110 records, 57 ms)
+[  505.294414] telemetryd[812]: uploaded batch 9751 (97 records, 75 ms)
+[  505.474322] gnssd[701]: fix 3D sats=9 hdop=1.8
+[  505.778801] cangw[744]: frames rx=60053 tx=2597 errors=0
+[  505.867663] gnssd[701]: fix 3D sats=11 hdop=1.3
+[  506.168059] cangw[744]: frames rx=96644 tx=9766 errors=0
+[  506.464611] systemd[1]: Started Bluetooth service.
+[  506.670482] cangw[744]: frames rx=78460 tx=4051 errors=0
+[  506.981576] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  507.107370] cangw[744]: frames rx=36760 tx=5371 errors=0
+[  507.277938] telemetryd[812]: uploaded batch 5023 (335 records, 66 ms)
+[  507.440731] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  507.703792] telemetryd[812]: uploaded batch 7494 (348 records, 79 ms)
+[  507.973295] telemetryd[812]: uploaded batch 1968 (200 records, 72 ms)
+[  508.124421] gnssd[701]: fix 3D sats=8 hdop=2.1
+[  508.498716] telemetryd[812]: uploaded batch 6906 (189 records, 72 ms)
+[  508.548939] cangw[744]: frames rx=65287 tx=5160 errors=0
+[  508.746561] telemetryd[812]: uploaded batch 2495 (120 records, 58 ms)
+[  509.098397] telemetryd[812]: uploaded batch 3949 (274 records, 40 ms)
+[  509.177747] ota-agent[790]: checked for updates, none available
+[  509.304580] telemetryd[812]: uploaded batch 6309 (359 records, 83 ms)
+[  509.516225] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  509.799568] telemetryd[812]: uploaded batch 3335 (262 records, 12 ms)
+[  509.959300] telemetryd[812]: uploaded batch 8574 (313 records, 23 ms)
+[  510.288836] gnssd[701]: fix 3D sats=7 hdop=1.8
+[  510.506562] telemetryd[812]: uploaded batch 9080 (386 records, 84 ms)
+[  510.698262] telemetryd[812]: uploaded batch 8491 (97 records, 53 ms)
+[  510.818134] gnssd[701]: fix 3D sats=14 hdop=1.7
+[  511.019946] gnssd[701]: fix 3D sats=14 hdop=1.7
+[  511.119851] systemd[1]: Started CAN bus gateway.
+[  511.271513] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  511.584452] audit: type=1334 audit(511.584:941): prog-id=14 op=LOAD
+[  511.792449] telemetryd[812]: uploaded batch 9279 (328 records, 36 ms)
+[  512.191628] audit: type=1334 audit(512.192:135): prog-id=25 op=LOAD
+[  512.332941] telemetryd[812]: uploaded batch 5125 (77 records, 37 ms)
+[  512.687421] cangw[744]: frames rx=36648 tx=2719 errors=0
+[  513.083900] telemetryd[812]: uploaded batch 5744 (80 records, 28 ms)
+[  513.225962] audit: type=1334 audit(513.226:969): prog-id=51 op=LOAD
+[  513.520309] cangw[744]: frames rx=62756 tx=9975 errors=0
+[  513.857486] telemetryd[812]: uploaded batch 9846 (344 records, 34 ms)
+[  514.075664] cangw[744]: frames rx=49974 tx=2375 errors=0
+[  514.199283] gnssd[701]: fix 3D sats=7 hdop=1.7
+[  514.331397] cangw[744]: frames rx=57778 tx=6331 errors=0
+[  514.552505] cangw[744]: frames rx=56536 tx=3527 errors=0
+[  514.723237] ota-agent[790]: checked for updates, none available
+[  515.044306] gnssd[701]: fix 3D sats=9 hdop=2.0
+[  515.338112] systemd[1]: Starting Telemetry Collector...
+[  515.575275] systemd[1]: Starting Metrics exporter...
+[  515.927570] audit: type=1334 audit(515.928:417): prog-id=69 op=LOAD
+[  516.021603] cangw[744]: frames rx=74182 tx=5289 errors=0
+[  516.099265] gnssd[701]: fix 3D sats=11 hdop=2.1
+[  516.260176] systemd[1]: Starting Bluetooth service...
+[  516.481392] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  516.684208] gnssd[701]: fix 3D sats=13 hdop=1.1
+[  516.747632] cangw[744]: frames rx=15343 tx=4535 errors=0
+[  516.828069] audit: type=1334 audit(516.828:647): prog-id=73 op=LOAD
+[  516.906205] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  517.111256] gnssd[701]: fix 3D sats=13 hdop=0.8
+[  517.491369] systemd[1]: Starting GNSS daemon...
+[  517.841360] telemetryd[812]: uploaded batch 8877 (203 records, 20 ms)
+[  518.104121] audit: type=1334 audit(518.104:659): prog-id=38 op=LOAD
+[  518.177172] systemd[1]: Starting CAN bus gateway...
+[  518.362071] telemetryd[812]: uploaded batch 7654 (266 records, 33 ms)
+[  518.582525] telemetryd[812]: uploaded batch 9551 (121 records, 65 ms)
+[  518.781661] gnssd[701]: fix 3D sats=7 hdop=2.0
+[  518.943503] cangw[744]: frames rx=57839 tx=8444 errors=0
+[  519.258863] telemetryd[812]: uploaded batch 7957 (75 records, 39 ms)
+[  519.542202] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  519.770854] systemd[1]: Started Log rotation.
+[  519.924804] gnssd[701]: fix 3D sats=14 hdop=0.8
+[  520.192657] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  520.472718] cangw[744]: frames rx=85871 tx=4326 errors=0
+[  520.697230] telemetryd[812]: uploaded batch 2728 (283 records, 85 ms)
+[  520.917873] gnssd[701]: fix 3D sats=10 hdop=1.2
+[  521.211514] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  521.302057] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  521.578333] telemetryd[812]: uploaded batch 1839 (337 records, 34 ms)
+[  521.954094] systemd[1]: Started Telemetry Collector.
+[  522.059313] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  522.399767] telemetryd[812]: uploaded batch 2235 (144 records, 43 ms)
+[  522.479588] gnssd[701]: fix 3D sats=7 hdop=0.8
+[  522.551297] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  522.884560] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  523.250608] telemetryd[812]: uploaded batch 6337 (205 records, 15 ms)
+[  523.593904] ota-agent[790]: checked for updates, none available
+[  523.693088] telemetryd[812]: uploaded batch 8565 (119 records, 82 ms)
+[  524.064115] systemd[1]: Starting Log rotation...
+[  524.386523] gnssd[701]: fix 3D sats=12 hdop=0.8
+[  524.717034] systemd[1]: Starting GNSS daemon...
+[  524.781402] gnssd[701]: fix 3D sats=11 hdop=1.3
+[  524.877843] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  525.022433] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  525.368399] ota-agent[790]: checked for updates, none available
+[  525.659635] systemd[1]: Starting GNSS daemon...
+[  525.953963] audit: type=1334 audit(525.954:336): prog-id=82 op=LOAD
+[  526.218381] telemetryd[812]: uploaded batch 9309 (389 records, 32 ms)
+[  526.347925] systemd[1]: Starting Metrics exporter...
+[  526.746801] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  527.002296] gnssd[701]: fix 3D sats=8 hdop=2.0
+[  527.380946] gnssd[701]: fix 3D sats=7 hdop=0.8
+[  527.449167] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  527.612374] gnssd[701]: fix 3D sats=7 hdop=1.4
+[  527.958260] systemd[1]: Started Bluetooth service.
+[  528.258984] telemetryd[812]: uploaded batch 9318 (313 records, 53 ms)
+[  528.394275] telemetryd[812]: uploaded batch 2437 (89 records, 48 ms)
+[  528.483958] cangw[744]: frames rx=50517 tx=3245 errors=0
+[  528.642773] telemetryd[812]: uploaded batch 6539 (63 records, 22 ms)
+[  529.030958] systemd[1]: Started CAN bus gateway.
+[  529.324687] audit: type=1334 audit(529.325:764): prog-id=27 op=LOAD
+[  529.481790] gnssd[701]: fix 3D sats=9 hdop=1.0
+[  529.582211] systemd[1]: Started Log rotation.
+[  529.772971] telemetryd[812]: uploaded batch 8350 (185 records, 67 ms)
+[  530.155847] telemetryd[812]: uploaded batch 9766 (116 records, 74 ms)
+[  530.229148] systemd[1]: Starting CAN bus gateway...
+[  530.383015] systemd[1]: Started Metrics exporter.
+[  530.717055] telemetryd[812]: uploaded batch 7620 (311 records, 31 ms)
+[  530.993412] telemetryd[812]: uploaded batch 8066 (181 records, 56 ms)
+[  531.178894] gnssd[701]: fix 3D sats=13 hdop=2.1
+[  531.358727] ota-agent[790]: checked for updates, none available
+[  531.675684] cangw[744]: frames rx=28022 tx=6018 errors=0
+[  531.877890] gnssd[701]: fix 3D sats=7 hdop=1.5
+[  532.070868] gnssd[701]: fix 3D sats=10 hdop=1.8
+[  532.461655] audit: type=1334 audit(532.462:639): prog-id=41 op=LOAD
+[  532.543036] gnssd[701]: fix 3D sats=13 hdop=1.5
+[  532.702221] cangw[744]: frames rx=62706 tx=7336 errors=0
+[  532.891360] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  533.048014] systemd[1]: Started Metrics exporter.
+[  533.327881] gnssd[701]: fix 3D sats=9 hdop=0.9
+[  533.389340] gnssd[701]: fix 3D sats=10 hdop=2.0
+[  533.725398] ota-agent[790]: checked for updates, none available
+[  533.797325] gnssd[701]: fix 3D sats=6 hdop=2.1
+[  533.852842] systemd[1]: Started OTA update agent.
+[  534.249041] telemetryd[812]: uploaded batch 9340 (71 records, 48 ms)
+[  534.362331] cangw[744]: frames rx=82647 tx=1564 errors=0
+[  534.677510] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  534.878692] telemetryd[812]: uploaded batch 4818 (359 records, 62 ms)
+[  535.190184] cangw[744]: frames rx=28285 tx=7335 errors=0
+[  535.562762] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  535.718667] telemetryd[812]: uploaded batch 2572 (256 records, 32 ms)
+[  536.071956] gnssd[701]: fix 3D sats=11 hdop=1.4
+[  536.316121] gnssd[701]: fix 3D sats=8 hdop=1.1
+[  536.489386] telemetryd[812]: uploaded batch 5889 (131 records, 49 ms)
+[  536.840181] telemetryd[812]: uploaded batch 9024 (259 records, 46 ms)
+[  536.961184] telemetryd[812]: uploaded batch 8081 (61 records, 34 ms)
+[  537.205992] gnssd[701]: fix 3D sats=8 hdop=0.7
+[  537.523010] cangw[744]: frames rx=78538 tx=1138 errors=0
+[  537.847768] telemetryd[812]: uploaded batch 7161 (214 records, 37 ms)
+[  537.967686] systemd[1]: Started Telemetry Collector.
+[  538.287028] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  538.458063] telemetryd[812]: uploaded batch 3608 (84 records, 63 ms)
+[  538.736802] gnssd[701]: fix 3D sats=8 hdop=1.0
+[  539.058392] cangw[744]: frames rx=13846 tx=4092 errors=0
+[  539.173409] audit: type=1334 audit(539.173:715): prog-id=50 op=LOAD
+[  539.244375] telemetryd[812]: uploaded batch 8358 (310 records, 44 ms)
+[  539.324662] audit: type=1334 audit(539.325:798): prog-id=50 op=LOAD
+[  539.619391] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  539.988113] gnssd[701]: fix 3D sats=9 hdop=2.0
+[  540.282746] telemetryd[812]: uploaded batch 2677 (100 records, 18 ms)
+[  540.508533] cangw[744]: frames rx=93517 tx=3442 errors=0
+[  540.597163] telemetryd[812]: uploaded batch 9136 (167 records, 69 ms)
+[  540.971174] gnssd[701]: fix 3D sats=8 hdop=2.1
+[  541.288514] gnssd[701]: fix 3D sats=8 hdop=1.0
+[  541.589414] telemetryd[812]: uploaded batch 7614 (301 records, 41 ms)
+[  541.793636] audit: type=1334 audit(541.794:545): prog-id=32 op=LOAD
+[  542.126793] gnssd[701]: fix 3D sats=13 hdop=1.1
+[  542.237629] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  542.600334] gnssd[701]: fix 3D sats=8 hdop=1.5
+[  542.992209] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  543.334444] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  543.581486] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  543.913254] cangw[744]: frames rx=51047 tx=4700 errors=0
+[  544.221654] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  544.389937] telemetryd[812]: uploaded batch 5671 (228 records, 48 ms)
+[  544.678312] telemetryd[812]: uploaded batch 6641 (46 records, 12 ms)
+[  544.985837] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  545.144566] telemetryd[812]: uploaded batch 7582 (336 records, 28 ms)
+[  545.388765] telemetryd[812]: uploaded batch 6818 (102 records, 77 ms)
+[  545.728161] cangw[744]: frames rx=20717 tx=8250 errors=0
+[  545.891225] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  545.942777] cangw[744]: frames rx=53505 tx=8470 errors=0
+[  546.149871] telemetryd[812]: uploaded batch 7895 (200 records, 42 ms)
+[  546.547758] cangw[744]: frames rx=29059 tx=7406 errors=0
+[  546.624395] ota-agent[790]: checked for updates, none available
+[  546.908613] gnssd[701]: fix 3D sats=6 hdop=1.8
+[  547.115725] gnssd[701]: fix 3D sats=7 hdop=0.9
+[  547.420570] cangw[744]: frames rx=70636 tx=6069 errors=0
+[  547.532191] gnssd[701]: fix 3D sats=10 hdop=2.1
+[  547.756727] gnssd[701]: fix 3D sats=13 hdop=1.6
+[  547.907061] telemetryd[812]: uploaded batch 3408 (89 records, 53 ms)
+[  548.188733] audit: type=1334 audit(548.189:149): prog-id=85 op=LOAD
+[  548.239804] gnssd[701]: fix 3D sats=14 hdop=1.9
+[  548.544725] telemetryd[812]: uploaded batch 4741 (323 records, 15 ms)
+[  548.817872] telemetryd[812]: uploaded batch 5119 (86 records, 37 ms)
+[  549.002697] systemd[1]: Started Bluetooth service.
+[  549.257001] systemd[1]: Starting Bluetooth service...
+[  549.353261] telemetryd[812]: uploaded batch 4971 (164 records, 30 ms)
+[  549.655920] systemd[1]: Started Bluetooth service.
+[  549.966034] cangw[744]: frames rx=70042 tx=2269 errors=0
+[  550.196899] cangw[744]: frames rx=34364 tx=8665 errors=0
+[  550.415328] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  550.522760] systemd[1]: Starting Telemetry Collector...
+[  550.587902] telemetryd[812]: uploaded batch 2470 (184 records, 87 ms)
+[  550.815116] gnssd[701]: fix 3D sats=8 hdop=1.2
+[  551.026629] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  551.336914] systemd[1]: Started Log rotation.
+[  551.446655] gnssd[701]: fix 3D sats=8 hdop=1.2
+[  551.728037] systemd[1]: Started Telemetry Collector.
+[  551.880107] audit: type=1334 audit(551.880:190): prog-id=43 op=LOAD
+[  552.062451] cangw[744]: frames rx=87464 tx=7421 errors=0
+[  552.444546] telemetryd[812]: uploaded batch 9037 (306 records, 81 ms)
+[  552.564839] audit: type=1334 audit(552.565:493): prog-id=63 op=LOAD
+[  552.841459] gnssd[701]: fix 3D sats=11 hdop=1.5
+[  553.131115] telemetryd[812]: uploaded batch 5022 (222 records, 20 ms)
+[  553.391303] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  553.654282] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  553.793239] telemetryd[812]: uploaded batch 9406 (181 records, 43 ms)
+[  553.897750] systemd[1]: Starting GNSS daemon...
+[  554.146563] audit: type=1334 audit(554.147:420): prog-id=50 op=LOAD
+[  554.392464] systemd[1]: Starting OTA update agent...
+[  554.638622] telemetryd[812]: uploaded batch 8067 (301 records, 33 ms)
+[  554.929292] gnssd[701]: fix 3D sats=12 hdop=2.1
+[  555.253010] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  555.409151] telemetryd[812]: uploaded batch 5701 (142 records, 43 ms)
+[  555.723758] telemetryd[812]: uploaded batch 6034 (242 records, 19 ms)
+[  556.059580] gnssd[701]: fix 3D sats=13 hdop=1.5
+[  556.267839] telemetryd[812]: uploaded batch 7896 (317 records, 80 ms)
+[  556.588168] telemetryd[812]: uploaded batch 5059 (174 records, 31 ms)
+[  556.984124] telemetryd[812]: uploaded batch 1908 (316 records, 23 ms)
+[  557.039774] telemetryd[812]: uploaded batch 1090 (150 records, 56 ms)
+[  557.430325] audit: type=1334 audit(557.430:462): prog-id=65 op=LOAD
+[  557.648297] telemetryd[812]: uploaded batch 4126 (358 records, 79 ms)
+[  557.774746] cangw[744]: frames rx=14830 tx=6870 errors=0
+[  558.095350] telemetryd[812]: uploaded batch 9256 (61 records, 49 ms)
+[  558.272375] telemetryd[812]: uploaded batch 6605 (289 records, 14 ms)
+[  558.482722] telemetryd[812]: uploaded batch 8384 (63 records, 82 ms)
+[  558.661116] telemetryd[812]: uploaded batch 9190 (95 records, 40 ms)
+[  559.053262] gnssd[701]: fix 3D sats=7 hdop=1.1
+[  559.146283] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  559.278013] gnssd[701]: fix 3D sats=14 hdop=1.2
+[  559.653856] audit: type=1334 audit(559.654:205): prog-id=62 op=LOAD
+[  559.974124] ota-agent[790]: checked for updates, none available
+[  560.319816] cangw[744]: frames rx=55765 tx=3977 errors=0
+[  560.659693] systemd[1]: Started OTA update agent.
+[  560.860537] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  560.972117] systemd[1]: Starting Telemetry Collector...
+[  561.098474] telemetryd[812]: uploaded batch 6267 (371 records, 84 ms)
+[  561.241944] telemetryd[812]: uploaded batch 2931 (106 records, 62 ms)
+[  561.314835] telemetryd[812]: uploaded batch 3506 (203 records, 40 ms)
+[  561.573979] systemd[1]: Starting Bluetooth service...
+[  561.721327] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  561.784207] gnssd[701]: fix 3D sats=13 hdop=2.1
+[  562.118911] cangw[744]: frames rx=52305 tx=6652 errors=0
+[  562.333040] systemd[1]: Starting Telemetry Collector...
+[  562.439727] systemd[1]: Starting GNSS daemon...
+[  562.597812] systemd[1]: Started OTA update agent.
+[  562.806697] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  563.050915] telemetryd[812]: uploaded batch 7016 (293 records, 70 ms)
+[  563.133166] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  563.217474] telemetryd[812]: uploaded batch 1933 (127 records, 46 ms)
+[  563.489199] gnssd[701]: fix 3D sats=8 hdop=2.1
+[  563.803925] gnssd[701]: fix 3D sats=8 hdop=1.4
+[  564.013226] telemetryd[812]: uploaded batch 3599 (347 records, 82 ms)
+[  564.264058] systemd[1]: Started Bluetooth service.
+[  564.595906] ota-agent[790]: checked for updates, none available
+[  564.939182] telemetryd[812]: uploaded batch 2552 (251 records, 55 ms)
+[  565.018542] telemetryd[812]: uploaded batch 7182 (393 records, 24 ms)
+[  565.148927] systemd[1]: Started CAN bus gateway.
+[  565.315317] systemd[1]: Started Telemetry Collector.
+[  565.408505] telemetryd[812]: uploaded batch 8591 (169 records, 70 ms)
+[  565.594523] systemd[1]: Starting Bluetooth service...
+[  565.928576] cangw[744]: frames rx=67678 tx=9143 errors=0
+[  566.210108] audit: type=1334 audit(566.210:594): prog-id=17 op=LOAD
+[  566.298178] gnssd[701]: fix 3D sats=6 hdop=0.8
+[  566.446546] ota-agent[790]: checked for updates, none available
+[  566.746857] telemetryd[812]: uploaded batch 6876 (227 records, 74 ms)
+[  566.821294] telemetryd[812]: uploaded batch 9321 (281 records, 41 ms)
+[  567.150440] systemd[1]: Starting Metrics exporter...
+[  567.438009] systemd[1]: Started Log rotation.
+[  567.576954] audit: type=1334 audit(567.577:298): prog-id=34 op=LOAD
+[  567.944545] telemetryd[812]: uploaded batch 6764 (305 records, 12 ms)
+[  568.293396] cangw[744]: frames rx=84503 tx=8200 errors=0
+[  568.556923] audit: type=1334 audit(568.557:625): prog-id=13 op=LOAD
+[  568.889403] telemetryd[812]: uploaded batch 1871 (270 records, 78 ms)
+[  569.095165] cangw[744]: frames rx=47561 tx=5797 errors=0
+[  569.371150] systemd[1]: Starting Bluetooth service...
+[  569.730469] gnssd[701]: fix 3D sats=7 hdop=1.8
+[  569.936042] audit: type=1334 audit(569.936:885): prog-id=41 op=LOAD
+[  570.304917] systemd[1]: Started Bluetooth service.
+[  570.624070] cangw[744]: frames rx=97062 tx=4476 errors=0
+[  570.778527] gnssd[701]: fix 3D sats=7 hdop=0.9
+[  571.158980] gnssd[701]: fix 3D sats=13 hdop=2.0
+[  571.511180] systemd[1]: Starting Telemetry Collector...
+[  571.754428] telemetryd[812]: uploaded batch 5880 (373 records, 51 ms)
+[  572.015483] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  572.361483] systemd[1]: Started Bluetooth service.
+[  572.440280] telemetryd[812]: uploaded batch 2299 (155 records, 61 ms)
+[  572.743761] cangw[744]: frames rx=81703 tx=2442 errors=0
+[  572.920611] telemetryd[812]: uploaded batch 5931 (297 records, 79 ms)
+[  573.246266] systemd[1]: Starting Bluetooth service...
+[  573.640095] systemd[1]: Started Bluetooth service.
+[  573.873671] telemetryd[812]: uploaded batch 5081 (381 records, 77 ms)
+[  574.245644] telemetryd[812]: uploaded batch 6765 (288 records, 69 ms)
+[  574.376417] telemetryd[812]: uploaded batch 8079 (325 records, 49 ms)
+[  574.547155] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  574.701665] systemd[1]: Starting OTA update agent...
+[  574.881461] systemd[1]: Started Bluetooth service.
+[  575.157083] telemetryd[812]: uploaded batch 9678 (120 records, 19 ms)
+[  575.274297] telemetryd[812]: uploaded batch 3576 (392 records, 28 ms)
+[  575.392493] telemetryd[812]: uploaded batch 1307 (276 records, 78 ms)
+[  575.769015] telemetryd[812]: uploaded batch 8109 (202 records, 36 ms)
+[  576.139956] systemd[1]: Started Bluetooth service.
+[  576.277123] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  576.427417] telemetryd[812]: uploaded batch 1424 (113 records, 80 ms)
+[  576.802451] cangw[744]: frames rx=71952 tx=4378 errors=0
+[  576.936307] gnssd[701]: fix 3D sats=7 hdop=0.8
+[  577.076228] ota-agent[790]: checked for updates, none available
+[  577.182556] systemd[1]: Started Metrics exporter.
+[  577.429174] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  577.739184] telemetryd[812]: uploaded batch 9225 (349 records, 76 ms)
+[  577.960661] telemetryd[812]: uploaded batch 2657 (341 records, 51 ms)
+[  578.308947] gnssd[701]: fix 3D sats=10 hdop=2.1
+[  578.385643] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  578.629946] systemd[1]: Started Metrics exporter.
+[  578.854035] systemd[1]: Starting CAN bus gateway...
+[  578.972937] cangw[744]: frames rx=18304 tx=6802 errors=0
+[  579.201836] telemetryd[812]: uploaded batch 9279 (344 records, 75 ms)
+[  579.354876] systemd[1]: Starting CAN bus gateway...
+[  579.745724] gnssd[701]: fix 3D sats=10 hdop=0.9
+[  580.089501] cangw[744]: frames rx=80986 tx=3430 errors=0
+[  580.165774] systemd[1]: Starting Telemetry Collector...
+[  580.337787] audit: type=1334 audit(580.338:708): prog-id=69 op=LOAD
+[  580.657588] systemd[1]: Started OTA update agent.
+[  580.896851] telemetryd[812]: uploaded batch 6763 (232 records, 48 ms)
+[  581.243757] cangw[744]: frames rx=43135 tx=9982 errors=0
+[  581.359251] gnssd[701]: fix 3D sats=10 hdop=1.0
+[  581.472216] telemetryd[812]: uploaded batch 9337 (256 records, 56 ms)
+[  581.683869] gnssd[701]: fix 3D sats=9 hdop=2.0
+[  582.076457] gnssd[701]: fix 3D sats=11 hdop=1.1
+[  582.469113] cangw[744]: frames rx=92690 tx=7023 errors=0
+[  582.726978] audit: type=1334 audit(582.727:246): prog-id=24 op=LOAD
+[  582.857414] systemd[1]: Starting Bluetooth service...
+[  583.092600] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  583.161235] systemd[1]: Started CAN bus gateway.
+[  583.520975] gnssd[701]: fix 3D sats=14 hdop=2.0
+[  583.646245] gnssd[701]: fix 3D sats=12 hdop=2.0
+[  583.988398] telemetryd[812]: uploaded batch 7950 (381 records, 52 ms)
+[  584.147790] gnssd[701]: fix 3D sats=8 hdop=1.3
+[  584.217753] telemetryd[812]: uploaded batch 5490 (308 records, 24 ms)
+[  584.314239] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  584.639452] gnssd[701]: fix 3D sats=9 hdop=2.0
+[  584.945565] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  585.291329] gnssd[701]: fix 3D sats=10 hdop=1.1
+[  585.390402] telemetryd[812]: uploaded batch 3073 (240 records, 65 ms)
+[  585.751557] cangw[744]: frames rx=73124 tx=5144 errors=0
+[  585.841386] audit: type=1334 audit(585.841:557): prog-id=99 op=LOAD
+[  586.137307] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  586.213273] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  586.554137] gnssd[701]: fix 3D sats=11 hdop=1.6
+[  586.728199] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  586.787996] telemetryd[812]: uploaded batch 6598 (106 records, 27 ms)
+[  586.878685] ota-agent[790]: checked for updates, none available
+[  587.040686] systemd[1]: Started Bluetooth service.
+[  587.377604] systemd[1]: Starting Metrics exporter...
+[  587.511534] systemd[1]: Started OTA update agent.
+[  587.645776] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  587.706355] telemetryd[812]: uploaded batch 2846 (319 records, 26 ms)
+[  588.028755] systemd[1]: Started GNSS daemon.
+[  588.311476] systemd[1]: Started OTA update agent.
+[  588.637701] telemetryd[812]: uploaded batch 2764 (310 records, 77 ms)
+[  588.897427] audit: type=1334 audit(588.897:465): prog-id=29 op=LOAD
+[  588.961755] telemetryd[812]: uploaded batch 6332 (305 records, 43 ms)
+[  589.128029] gnssd[701]: fix 3D sats=8 hdop=0.7
+[  589.216726] telemetryd[812]: uploaded batch 5828 (104 records, 90 ms)
+[  589.354767] systemd[1]: Started GNSS daemon.
+[  589.490139] gnssd[701]: fix 3D sats=9 hdop=1.9
+[  589.573003] cangw[744]: frames rx=43479 tx=6506 errors=0
+[  589.646731] gnssd[701]: fix 3D sats=9 hdop=2.1
+[  589.897785] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  590.293220] cangw[744]: frames rx=14820 tx=7996 errors=0
+[  590.687511] telemetryd[812]: uploaded batch 7902 (392 records, 52 ms)
+[  590.910926] telemetryd[812]: uploaded batch 1940 (178 records, 44 ms)
+[  591.076469] systemd[1]: Started Metrics exporter.
+[  591.420964] telemetryd[812]: uploaded batch 3605 (182 records, 45 ms)
+[  591.748973] gnssd[701]: fix 3D sats=14 hdop=0.7
+[  591.963492] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  592.048647] gnssd[701]: fix 3D sats=12 hdop=1.7
+[  592.300458] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  592.460420] gnssd[701]: fix 3D sats=12 hdop=1.7
+[  592.757414] telemetryd[812]: uploaded batch 3346 (53 records, 57 ms)
+[  592.920975] systemd[1]: Started Bluetooth service.
+[  593.140175] ota-agent[790]: checked for updates, none available
+[  593.357703] gnssd[701]: fix 3D sats=8 hdop=0.7
+[  593.552454] telemetryd[812]: uploaded batch 5148 (83 records, 38 ms)
+[  593.642442] systemd[1]: Starting GNSS daemon...
+[  593.695503] systemd[1]: Starting OTA update agent...
+[  593.814868] gnssd[701]: fix 3D sats=11 hdop=0.8
+[  594.115192] systemd[1]: Starting OTA update agent...
+[  594.456514] gnssd[701]: fix 3D sats=12 hdop=0.8
+[  594.569936] telemetryd[812]: uploaded batch 2956 (365 records, 61 ms)
+[  594.628222] systemd[1]: Starting OTA update agent...
+[  595.009502] telemetryd[812]: uploaded batch 1717 (338 records, 47 ms)
+[  595.233256] systemd[1]: Starting Telemetry Collector...
+[  595.363206] telemetryd[812]: uploaded batch 9305 (69 records, 18 ms)
+[  595.454847] audit: type=1334 audit(595.455:180): prog-id=84 op=LOAD
+[  595.787750] systemd[1]: Starting Bluetooth service...
+[  596.162012] telemetryd[812]: uploaded batch 2715 (191 records, 76 ms)
+[  596.328437] systemd[1]: Starting GNSS daemon...
+[  596.440050] gnssd[701]: fix 3D sats=9 hdop=0.6
+[  596.546162] telemetryd[812]: uploaded batch 4226 (136 records, 86 ms)
+[  596.731514] telemetryd[812]: uploaded batch 2843 (324 records, 67 ms)
+[  597.076043] systemd[1]: Starting Bluetooth service...
+[  597.164108] systemd[1]: Started OTA update agent.
+[  597.393908] gnssd[701]: fix 3D sats=10 hdop=0.7
+[  597.554152] telemetryd[812]: uploaded batch 7701 (258 records, 62 ms)
+[  597.852175] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  597.909057] cangw[744]: frames rx=75153 tx=2382 errors=0
+[  598.036399] telemetryd[812]: uploaded batch 6315 (193 records, 70 ms)
+[  598.347647] systemd[1]: Starting CAN bus gateway...
+[  598.639047] gnssd[701]: fix 3D sats=13 hdop=0.9
+[  598.795399] audit: type=1334 audit(598.795:494): prog-id=38 op=LOAD
+[  599.051867] telemetryd[812]: uploaded batch 9255 (46 records, 53 ms)
+[  599.210683] cangw[744]: frames rx=14580 tx=7507 errors=0
+[  599.537226] cangw[744]: frames rx=43936 tx=2911 errors=0
+[  599.756616] cangw[744]: frames rx=98724 tx=4810 errors=0
+[  599.864368] audit: type=1334 audit(599.864:749): prog-id=41 op=LOAD
+[  600.011453] telemetryd[812]: uploaded batch 4450 (357 records, 50 ms)
+[  600.316861] telemetryd[812]: uploaded batch 8741 (119 records, 72 ms)
+[  600.619361] gnssd[701]: fix 3D sats=14 hdop=2.0
+[  600.828863] gnssd[701]: fix 3D sats=11 hdop=1.1
+[  600.989997] ota-agent[790]: checked for updates, none available
+[  601.335779] gnssd[701]: fix 3D sats=10 hdop=1.6
+[  601.573158] telemetryd[812]: uploaded batch 7624 (289 records, 44 ms)
+[  601.787239] systemd[1]: Started CAN bus gateway.
+[  601.968343] cangw[744]: frames rx=20389 tx=7156 errors=0
+[  602.176141] telemetryd[812]: uploaded batch 8171 (291 records, 54 ms)
+[  602.497595] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  602.739581] systemd[1]: Started Bluetooth service.
+[  602.800052] gnssd[701]: fix 3D sats=12 hdop=1.2
+[  603.092204] telemetryd[812]: uploaded batch 5366 (361 records, 32 ms)
+[  603.153034] telemetryd[812]: uploaded batch 7754 (96 records, 14 ms)
+[  603.418561] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  603.670727] telemetryd[812]: uploaded batch 3201 (122 records, 81 ms)
+[  603.912293] cangw[744]: frames rx=30727 tx=5246 errors=0
+[  604.282565] audit: type=1334 audit(604.283:806): prog-id=82 op=LOAD
+[  604.479737] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  604.764629] ota-agent[790]: checked for updates, none available
+[  605.038462] telemetryd[812]: uploaded batch 3719 (108 records, 76 ms)
+[  605.191299] ota-agent[790]: checked for updates, none available
+[  605.444329] ota-agent[790]: checked for updates, none available
+[  605.585169] gnssd[701]: fix 3D sats=6 hdop=1.7
+[  605.848829] telemetryd[812]: uploaded batch 4356 (183 records, 55 ms)
+[  606.072223] gnssd[701]: fix 3D sats=8 hdop=2.1
+[  606.170710] systemd[1]: Started Metrics exporter.
+[  606.231806] ota-agent[790]: checked for updates, none available
+[  606.316454] audit: type=1334 audit(606.316:602): prog-id=72 op=LOAD
+[  606.523116] audit: type=1334 audit(606.523:774): prog-id=67 op=LOAD
+[  606.796351] ota-agent[790]: checked for updates, none available
+[  606.898859] audit: type=1334 audit(606.899:610): prog-id=89 op=LOAD
+[  606.959980] telemetryd[812]: uploaded batch 1135 (323 records, 48 ms)
+[  607.318173] gnssd[701]: fix 3D sats=14 hdop=2.0
+[  607.370021] systemd[1]: Started Bluetooth service.
+[  607.652853] systemd[1]: Starting Telemetry Collector...
+[  607.781382] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  608.139542] systemd[1]: Started GNSS daemon.
+[  608.476830] systemd[1]: Starting Telemetry Collector...
+[  608.749161] telemetryd[812]: uploaded batch 1862 (92 records, 69 ms)
+[  609.048357] gnssd[701]: fix 3D sats=13 hdop=2.1
+[  609.101346] systemd[1]: Starting Bluetooth service...
+[  609.378655] systemd[1]: Starting Bluetooth service...
+[  609.570380] audit: type=1334 audit(609.570:342): prog-id=84 op=LOAD
+[  609.711947] gnssd[701]: fix 3D sats=6 hdop=1.3
+[  610.034496] cangw[744]: frames rx=44310 tx=8186 errors=0
+[  610.215341] cangw[744]: frames rx=61955 tx=1312 errors=0
+[  610.591414] gnssd[701]: fix 3D sats=12 hdop=1.7
+[  610.737274] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  611.042437] telemetryd[812]: uploaded batch 9441 (101 records, 20 ms)
+[  611.415536] telemetryd[812]: uploaded batch 7799 (266 records, 83 ms)
+[  611.777088] systemd[1]: Starting Log rotation...
+[  612.030607] gnssd[701]: fix 3D sats=7 hdop=1.4
+[  612.162282] telemetryd[812]: uploaded batch 5268 (270 records, 51 ms)
+[  612.225130] gnssd[701]: fix 3D sats=13 hdop=1.5
+[  612.354416] audit: type=1334 audit(612.354:137): prog-id=36 op=LOAD
+[  612.745094] cangw[744]: frames rx=82552 tx=3714 errors=0
+[  612.956412] telemetryd[812]: uploaded batch 6066 (157 records, 27 ms)
+[  613.264803] cangw[744]: frames rx=57475 tx=9876 errors=0
+[  613.355354] systemd[1]: Starting Telemetry Collector...
+[  613.461609] gnssd[701]: fix 3D sats=10 hdop=1.1
+[  613.680705] gnssd[701]: fix 3D sats=6 hdop=0.9
+[  613.926967] telemetryd[812]: uploaded batch 5287 (210 records, 44 ms)
+[  614.107179] telemetryd[812]: uploaded batch 3094 (342 records, 62 ms)
+[  614.242731] gnssd[701]: fix 3D sats=6 hdop=1.0
+[  614.449421] systemd[1]: Started Bluetooth service.
+[  614.642129] systemd[1]: Started CAN bus gateway.
+[  614.928001] telemetryd[812]: uploaded batch 1547 (209 records, 38 ms)
+[  615.070774] telemetryd[812]: uploaded batch 8782 (388 records, 85 ms)
+[  615.456475] gnssd[701]: fix 3D sats=12 hdop=1.5
+[  615.674757] cangw[744]: frames rx=42874 tx=4153 errors=0
+[  616.027155] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  616.380793] telemetryd[812]: uploaded batch 6144 (233 records, 76 ms)
+[  616.659250] telemetryd[812]: uploaded batch 5608 (364 records, 29 ms)
+[  616.805645] telemetryd[812]: uploaded batch 1133 (78 records, 31 ms)
+[  617.002219] telemetryd[812]: uploaded batch 8184 (362 records, 81 ms)
+[  617.240539] systemd[1]: Started Metrics exporter.
+[  617.332756] gnssd[701]: fix 3D sats=7 hdop=1.8
+[  617.469701] systemd[1]: Starting OTA update agent...
+[  617.659902] gnssd[701]: fix 3D sats=13 hdop=0.8
+[  617.918323] telemetryd[812]: uploaded batch 3021 (191 records, 28 ms)
+[  618.118172] gnssd[701]: fix 3D sats=8 hdop=1.8
+[  618.252989] cangw[744]: frames rx=77538 tx=3624 errors=0
+[  618.636478] telemetryd[812]: uploaded batch 2903 (318 records, 79 ms)
+[  618.835456] cangw[744]: frames rx=50155 tx=7964 errors=0
+[  619.142662] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  619.224091] telemetryd[812]: uploaded batch 8352 (80 records, 71 ms)
+[  619.287650] telemetryd[812]: uploaded batch 5195 (350 records, 59 ms)
+[  619.590891] cangw[744]: frames rx=45739 tx=2442 errors=0
+[  619.845194] cangw[744]: frames rx=32065 tx=3403 errors=0
+[  620.146314] gnssd[701]: fix 3D sats=11 hdop=2.2
+[  620.209462] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  620.587430] gnssd[701]: fix 3D sats=7 hdop=1.7
+[  620.673967] gnssd[701]: fix 3D sats=8 hdop=1.4
+[  620.801590] gnssd[701]: fix 3D sats=9 hdop=0.9
+[  621.093596] audit: type=1334 audit(621.094:861): prog-id=87 op=LOAD
+[  621.223752] telemetryd[812]: uploaded batch 1399 (309 records, 37 ms)
+[  621.398042] telemetryd[812]: uploaded batch 5774 (399 records, 90 ms)
+[  621.603754] gnssd[701]: fix 3D sats=14 hdop=1.9
+[  621.715831] systemd[1]: Started OTA update agent.
+[  621.946696] gnssd[701]: fix 3D sats=8 hdop=1.2
+[  622.182807] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  622.332457] gnssd[701]: fix 3D sats=7 hdop=0.7
+[  622.606821] telemetryd[812]: uploaded batch 1947 (71 records, 84 ms)
+[  622.824519] telemetryd[812]: uploaded batch 9877 (378 records, 48 ms)
+[  622.948285] telemetryd[812]: uploaded batch 4270 (376 records, 31 ms)
+[  623.074569] cangw[744]: frames rx=79446 tx=4258 errors=0
+[  623.321600] telemetryd[812]: uploaded batch 7574 (145 records, 80 ms)
+[  623.708140] telemetryd[812]: uploaded batch 1809 (313 records, 15 ms)
+[  624.019868] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  624.093373] gnssd[701]: fix 3D sats=13 hdop=1.3
+[  624.147152] cangw[744]: frames rx=93712 tx=4092 errors=0
+[  624.309288] gnssd[701]: fix 3D sats=11 hdop=0.8
+[  624.493838] systemd[1]: Started CAN bus gateway.
+[  624.690775] cangw[744]: frames rx=82472 tx=9972 errors=0
+[  625.071740] telemetryd[812]: uploaded batch 1411 (338 records, 88 ms)
+[  625.181435] ota-agent[790]: checked for updates, none available
+[  625.382059] ota-agent[790]: checked for updates, none available
+[  625.602382] audit: type=1334 audit(625.602:290): prog-id=92 op=LOAD
+[  625.706997] telemetryd[812]: uploaded batch 8147 (269 records, 41 ms)
+[  625.906854] telemetryd[812]: uploaded batch 5009 (91 records, 87 ms)
+[  626.110082] systemd[1]: Starting Telemetry Collector...
+[  626.407129] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  626.512843] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  626.645470] telemetryd[812]: uploaded batch 7488 (147 records, 60 ms)
+[  626.832663] telemetryd[812]: uploaded batch 5794 (274 records, 14 ms)
+[  626.950067] systemd[1]: Started GNSS daemon.
+[  627.148483] cangw[744]: frames rx=29910 tx=8687 errors=0
+[  627.491168] telemetryd[812]: uploaded batch 6802 (109 records, 63 ms)
+[  627.821035] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  627.963875] telemetryd[812]: uploaded batch 6616 (368 records, 60 ms)
+[  628.089781] gnssd[701]: fix 3D sats=12 hdop=1.5
+[  628.427081] systemd[1]: Started OTA update agent.
+[  628.671046] systemd[1]: Started Telemetry Collector.
+[  628.923876] cangw[744]: frames rx=55397 tx=4502 errors=0
+[  629.135837] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  629.242138] audit: type=1334 audit(629.242:530): prog-id=52 op=LOAD
+[  629.401546] systemd[1]: Starting GNSS daemon...
+[  629.741952] systemd[1]: Starting Log rotation...
+[  629.910948] telemetryd[812]: uploaded batch 7982 (262 records, 24 ms)
+[  630.041790] gnssd[701]: fix 3D sats=7 hdop=1.5
+[  630.349455] audit: type=1334 audit(630.349:892): prog-id=35 op=LOAD
+[  630.549171] cangw[744]: frames rx=44366 tx=4284 errors=0
+[  630.698210] audit: type=1334 audit(630.698:719): prog-id=60 op=LOAD
+[  630.844132] cangw[744]: frames rx=15463 tx=3763 errors=0
+[  631.072243] gnssd[701]: fix 3D sats=13 hdop=1.9
+[  631.459020] systemd[1]: Started Bluetooth service.
+[  631.655011] systemd[1]: Started GNSS daemon.
+[  631.997236] ota-agent[790]: checked for updates, none available
+[  632.221093] systemd[1]: Starting Log rotation...
+[  632.287685] cangw[744]: frames rx=63505 tx=9816 errors=0
+[  632.654429] systemd[1]: Starting Bluetooth service...
+[  632.762317] telemetryd[812]: uploaded batch 2613 (163 records, 12 ms)
+[  632.911847] systemd[1]: Started OTA update agent.
+[  633.078796] telemetryd[812]: uploaded batch 8544 (221 records, 82 ms)
+[  633.267660] telemetryd[812]: uploaded batch 7061 (291 records, 60 ms)
+[  633.577085] systemd[1]: Started Telemetry Collector.
+[  633.673797] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  633.759654] telemetryd[812]: uploaded batch 4400 (106 records, 62 ms)
+[  634.122994] telemetryd[812]: uploaded batch 1913 (214 records, 25 ms)
+[  634.374334] systemd[1]: Started Telemetry Collector.
+[  634.525848] systemd[1]: Starting Log rotation...
+[  634.718143] telemetryd[812]: uploaded batch 5002 (397 records, 25 ms)
+[  635.083021] cangw[744]: frames rx=56295 tx=2196 errors=0
+[  635.335346] cangw[744]: frames rx=85685 tx=3512 errors=0
+[  635.645798] cangw[744]: frames rx=77891 tx=2708 errors=0
+[  635.858621] cangw[744]: frames rx=70981 tx=9990 errors=0
+[  636.241516] cangw[744]: frames rx=40236 tx=2632 errors=0
+[  636.622043] gnssd[701]: fix 3D sats=8 hdop=1.5
+[  636.957542] gnssd[701]: fix 3D sats=13 hdop=0.8
+[  637.114365] systemd[1]: Starting Bluetooth service...
+[  637.242323] cangw[744]: frames rx=50848 tx=1725 errors=0
+[  637.476643] systemd[1]: Started Metrics exporter.
+[  637.738136] cangw[744]: frames rx=87942 tx=2996 errors=0
+[  638.088776] audit: type=1334 audit(638.089:175): prog-id=72 op=LOAD
+[  638.370584] systemd[1]: Started OTA update agent.
+[  638.688240] cangw[744]: frames rx=84166 tx=7963 errors=0
+[  638.821415] gnssd[701]: fix 3D sats=9 hdop=1.3
+[  639.204454] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  639.421170] telemetryd[812]: uploaded batch 3237 (66 records, 87 ms)
+[  639.679901] telemetryd[812]: uploaded batch 8986 (91 records, 61 ms)
+[  639.932778] telemetryd[812]: uploaded batch 8978 (120 records, 57 ms)
+[  640.069084] gnssd[701]: fix 3D sats=12 hdop=1.4
+[  640.267865] telemetryd[812]: uploaded batch 3516 (100 records, 66 ms)
+[  640.336922] telemetryd[812]: uploaded batch 2712 (223 records, 74 ms)
+[  640.418028] gnssd[701]: fix 3D sats=7 hdop=0.6
+[  640.649102] telemetryd[812]: uploaded batch 6874 (218 records, 13 ms)
+[  641.026146] cangw[744]: frames rx=40677 tx=8762 errors=0
+[  641.093985] telemetryd[812]: uploaded batch 7420 (69 records, 20 ms)
+[  641.227109] cangw[744]: frames rx=50530 tx=5042 errors=0
+[  641.560033] telemetryd[812]: uploaded batch 2629 (106 records, 74 ms)
+[  641.929902] cangw[744]: frames rx=47700 tx=1894 errors=0
+[  641.984990] telemetryd[812]: uploaded batch 1310 (252 records, 65 ms)
+[  642.048398] telemetryd[812]: uploaded batch 6928 (275 records, 78 ms)
+[  642.387338] telemetryd[812]: uploaded batch 9918 (141 records, 50 ms)
+[  642.763640] systemd[1]: Starting Metrics exporter...
+[  642.852519] telemetryd[812]: uploaded batch 8158 (289 records, 63 ms)
+[  643.017905] telemetryd[812]: uploaded batch 8079 (241 records, 78 ms)
+[  643.358330] telemetryd[812]: uploaded batch 3066 (331 records, 44 ms)
+[  643.565717] systemd[1]: Started Telemetry Collector.
+[  643.696861] cangw[744]: frames rx=17767 tx=2432 errors=0
+[  644.088900] telemetryd[812]: uploaded batch 7407 (351 records, 66 ms)
+[  644.420050] cangw[744]: frames rx=14161 tx=2553 errors=0
+[  644.750138] telemetryd[812]: uploaded batch 1115 (71 records, 23 ms)
+[  644.827982] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  644.915050] ota-agent[790]: checked for updates, none available
+[  644.980511] systemd[1]: Starting Metrics exporter...
+[  645.272848] gnssd[701]: fix 3D sats=11 hdop=1.7
+[  645.343596] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  645.452694] gnssd[701]: fix 3D sats=10 hdop=1.9
+[  645.637642] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  645.880965] systemd[1]: Started Metrics exporter.
+[  646.067469] gnssd[701]: fix 3D sats=14 hdop=2.2
+[  646.175014] gnssd[701]: fix 3D sats=8 hdop=1.3
+[  646.275410] gnssd[701]: fix 3D sats=10 hdop=2.2
+[  646.511917] audit: type=1334 audit(646.512:459): prog-id=61 op=LOAD
+[  646.874128] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  646.944846] telemetryd[812]: uploaded batch 9249 (227 records, 56 ms)
+[  647.139996] audit: type=1334 audit(647.140:288): prog-id=92 op=LOAD
+[  647.414095] gnssd[701]: fix 3D sats=9 hdop=2.2
+[  647.653363] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  647.974132] systemd[1]: Starting Log rotation...
+[  648.240392] telemetryd[812]: uploaded batch 2902 (60 records, 52 ms)
+[  648.431121] ota-agent[790]: checked for updates, none available
+[  648.566608] cangw[744]: frames rx=85705 tx=5412 errors=0
+[  648.852317] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  649.167960] cangw[744]: frames rx=22815 tx=6155 errors=0
+[  649.333406] systemd[1]: Started Log rotation.
+[  649.709410] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  649.935099] ota-agent[790]: checked for updates, none available
+[  650.014380] cangw[744]: frames rx=43360 tx=4195 errors=0
+[  650.177913] telemetryd[812]: uploaded batch 8083 (133 records, 77 ms)
+[  650.441947] gnssd[701]: fix 3D sats=11 hdop=0.7
+[  650.547451] telemetryd[812]: uploaded batch 2920 (40 records, 88 ms)
+[  650.729701] gnssd[701]: fix 3D sats=7 hdop=1.5
+[  651.085647] audit: type=1334 audit(651.086:349): prog-id=87 op=LOAD
+[  651.394147] audit: type=1334 audit(651.394:982): prog-id=29 op=LOAD
+[  651.539679] cangw[744]: frames rx=30138 tx=5963 errors=0
+[  651.823813] cangw[744]: frames rx=76051 tx=2423 errors=0
+[  652.090114] gnssd[701]: fix 3D sats=6 hdop=1.2
+[  652.150665] systemd[1]: Starting OTA update agent...
+[  652.430084] gnssd[701]: fix 3D sats=7 hdop=2.1
+[  652.678984] telemetryd[812]: uploaded batch 6698 (196 records, 68 ms)
+[  652.965545] cangw[744]: frames rx=80317 tx=2835 errors=0
+[  653.111929] systemd[1]: Started Metrics exporter.
+[  653.316681] telemetryd[812]: uploaded batch 6283 (277 records, 37 ms)
+[  653.674550] telemetryd[812]: uploaded batch 4642 (125 records, 32 ms)
+[  653.792749] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  654.046907] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  654.285398] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  654.401124] ota-agent[790]: checked for updates, none available
+[  654.627986] telemetryd[812]: uploaded batch 4889 (101 records, 67 ms)
+[  654.765764] telemetryd[812]: uploaded batch 2367 (297 records, 58 ms)
+[  655.052505] audit: type=1334 audit(655.053:776): prog-id=72 op=LOAD
+[  655.423992] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  655.611553] gnssd[701]: fix 3D sats=8 hdop=0.8
+[  655.817986] systemd[1]: Starting GNSS daemon...
+[  656.081189] systemd[1]: Starting Log rotation...
+[  656.310605] gnssd[701]: fix 3D sats=14 hdop=1.7
+[  656.673698] gnssd[701]: fix 3D sats=14 hdop=0.9
+[  656.827500] gnssd[701]: fix 3D sats=11 hdop=0.6
+[  656.985069] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  657.183339] audit: type=1334 audit(657.183:981): prog-id=61 op=LOAD
+[  657.409459] systemd[1]: Starting GNSS daemon...
+[  657.522937] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  657.841406] gnssd[701]: fix 3D sats=14 hdop=1.8
+[  658.165534] telemetryd[812]: uploaded batch 7073 (373 records, 23 ms)
+[  658.489783] gnssd[701]: fix 3D sats=7 hdop=1.4
+[  658.771224] systemd[1]: Started GNSS daemon.
+[  659.080044] gnssd[701]: fix 3D sats=12 hdop=1.6
+[  659.432157] systemd[1]: Started Bluetooth service.
+[  659.831832] telemetryd[812]: uploaded batch 5835 (290 records, 78 ms)
+[  660.128890] telemetryd[812]: uploaded batch 6746 (123 records, 47 ms)
+[  660.389888] gnssd[701]: fix 3D sats=14 hdop=1.3
+[  660.516363] systemd[1]: Starting Metrics exporter...
+[  660.875906] telemetryd[812]: uploaded batch 6498 (320 records, 70 ms)
+[  661.269228] telemetryd[812]: uploaded batch 7172 (144 records, 19 ms)
+[  661.419852] systemd[1]: Started OTA update agent.
+[  661.709995] telemetryd[812]: uploaded batch 3186 (116 records, 50 ms)
+[  661.954376] telemetryd[812]: uploaded batch 2102 (43 records, 58 ms)
+[  662.127983] cangw[744]: frames rx=42295 tx=4316 errors=0
+[  662.291638] gnssd[701]: fix 3D sats=13 hdop=2.1
+[  662.637990] audit: type=1334 audit(662.638:824): prog-id=13 op=LOAD
+[  662.774407] cangw[744]: frames rx=34646 tx=3464 errors=0
+[  662.893304] cangw[744]: frames rx=70334 tx=2210 errors=0
+[  663.102158] systemd[1]: Starting Log rotation...
+[  663.171102] ota-agent[790]: checked for updates, none available
+[  663.532570] telemetryd[812]: uploaded batch 4411 (373 records, 47 ms)
+[  663.692332] gnssd[701]: fix 3D sats=12 hdop=1.3
+[  663.788591] cangw[744]: frames rx=63068 tx=6831 errors=0
+[  663.963912] telemetryd[812]: uploaded batch 2815 (53 records, 58 ms)
+[  664.290290] telemetryd[812]: uploaded batch 6833 (273 records, 16 ms)
+[  664.630640] gnssd[701]: fix 3D sats=8 hdop=2.0
+[  664.820339] systemd[1]: Starting Metrics exporter...
+[  665.090221] systemd[1]: Started Telemetry Collector.
+[  665.403642] audit: type=1334 audit(665.404:637): prog-id=89 op=LOAD
+[  665.479855] gnssd[701]: fix 3D sats=10 hdop=1.0
+[  665.705850] systemd[1]: Starting Metrics exporter...
+[  666.011901] gnssd[701]: fix 3D sats=12 hdop=1.8
+[  666.075590] systemd[1]: Started Log rotation.
+[  666.349921] telemetryd[812]: uploaded batch 7255 (259 records, 23 ms)
+[  666.498343] systemd[1]: Started Bluetooth service.
+[  666.767217] telemetryd[812]: uploaded batch 1033 (180 records, 23 ms)
+[  666.861055] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  666.990458] gnssd[701]: fix 3D sats=12 hdop=1.0
+[  667.202036] telemetryd[812]: uploaded batch 9931 (237 records, 34 ms)
+[  667.376961] telemetryd[812]: uploaded batch 3877 (91 records, 84 ms)
+[  667.460529] telemetryd[812]: uploaded batch 5216 (229 records, 47 ms)
+[  667.520361] audit: type=1334 audit(667.520:697): prog-id=82 op=LOAD
+[  667.751112] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  668.126653] systemd[1]: Starting Telemetry Collector...
+[  668.192461] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  668.390818] systemd[1]: Starting GNSS daemon...
+[  668.776490] cangw[744]: frames rx=35582 tx=8918 errors=0
+[  669.104847] systemd[1]: Starting CAN bus gateway...
+[  669.260856] telemetryd[812]: uploaded batch 2234 (333 records, 25 ms)
+[  669.318787] systemd[1]: Started Bluetooth service.
+[  669.627841] ota-agent[790]: checked for updates, none available
+[  669.734231] audit: type=1334 audit(669.734:742): prog-id=31 op=LOAD
+[  669.889203] gnssd[701]: fix 3D sats=6 hdop=1.3
+[  670.078462] gnssd[701]: fix 3D sats=14 hdop=0.9
+[  670.174417] telemetryd[812]: uploaded batch 6490 (378 records, 29 ms)
+[  670.548499] telemetryd[812]: uploaded batch 8179 (287 records, 58 ms)
+[  670.637748] audit: type=1334 audit(670.638:810): prog-id=72 op=LOAD
+[  671.022436] bcmgenet fd580000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[  671.374430] audit: type=1334 audit(671.374:919): prog-id=98 op=LOAD
+[  671.532980] systemd[1]: Starting OTA update agent...

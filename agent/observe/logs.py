@@ -78,11 +78,15 @@ def excerpt(lines: list[str], evidence: list[Evidence], window: int = 3, max_lin
     for i, line in enumerate(lines, start=1):
         if CONTEXT_RE.search(line):
             keep.add(i)
+    if not keep:
+        # No evidence and no context lines: show the head and the tail, because the absence of an
+        # error is itself the clue (a capture that stops, a root device that never appears).
+        # Iteration 4 fix: this check used to run after the banner was added, so a log with a banner
+        # but no evidence produced a one-line excerpt.
+        keep = set(range(1, min(len(lines), 30) + 1)) | set(range(max(1, len(lines) - 30), len(lines) + 1))
     banner_idx = next((i for i, ln in enumerate(lines, start=1) if BANNER_RE.search(ln)), None)
     if banner_idx:
         keep.add(banner_idx)
-    if not keep:  # nothing matched: give the head and the tail
-        keep = set(range(1, min(len(lines), 30) + 1)) | set(range(max(1, len(lines) - 30), len(lines) + 1))
     ordered = sorted(keep)[:max_lines]
     out, prev = [], None
     for i in ordered:

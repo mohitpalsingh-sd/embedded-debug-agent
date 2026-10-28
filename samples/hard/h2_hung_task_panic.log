@@ -1,0 +1,52 @@
+U-Boot 2023.04-lf_v2023.04 (Oct 07 2026 - 09:02:11 +0000)
+CPU:   i.MX8MP[8] rev1.1 1600 MHz (running at 1200 MHz)
+Reset cause: POR
+Model: NXP i.MX8MPlus EVK board
+DRAM:  6 GiB
+Starting kernel ...
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd034]
+[    0.000000] Linux version 6.6.23-lts-next-gecb1b8a613ee (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: NXP i.MX8MPlus EVK board
+[    0.000000] Kernel command line: console=ttymxc1,115200 root=/dev/mmcblk2p2 rootwait rw hung_task_panic=1 panic=5
+[    1.851230] mmc2: SDHCI controller on 30b60000.mmc [30b60000.mmc] using ADMA
+[    2.012204] mmc2: new HS400 Enhanced strobe MMC card at address 0001
+[    2.020113] mmcblk2: mmc2:0001 IB2932 29.1 GiB
+[    2.811402] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    3.204118] systemd[1]: Reached target Basic System.
+[    3.390221] systemd[1]: Starting Telemetry log writer...
+[    3.402118] systemd[1]: Started Telemetry log writer.
+[    4.001220] systemd[1]: Reached target Multi-User System.
+[   41.660210] mmc2: Timeout waiting for hardware interrupt.
+[   41.660418] mmc2: sdhci: ============ SDHCI REGISTER DUMP ===========
+[   41.660602] mmc2: sdhci: Sys addr:  0x00000000 | Version:  0x00000002
+[   41.660801] mmc2: sdhci: Present:   0x01f88008 | Host ctl: 0x00000031
+[   41.661002] mmc2: sdhci: ============================================
+[  245.120332] INFO: task logwriter:412 blocked for more than 122 seconds.
+[  245.120501]       Not tainted 6.6.23-lts-next-gecb1b8a613ee #1
+[  245.120600] "echo 0 > /proc/sys/kernel/hung_task_timeout_secs" disables this message.
+[  245.120702] task:logwriter       state:D stack:0     pid:412   ppid:1      flags:0x00000004
+[  245.120801] Call trace:
+[  245.120902]  __switch_to+0xe0/0x1a8
+[  245.121001]  __schedule+0x2cc/0x8a0
+[  245.121102]  schedule+0x5c/0xd8
+[  245.121201]  io_schedule+0x44/0x70
+[  245.121302]  bit_wait_io+0x1c/0x68
+[  245.121401]  __wait_on_bit+0x58/0x140
+[  245.121502]  out_of_line_wait_on_bit+0x84/0xb0
+[  245.121601]  __wait_on_buffer+0x34/0x48
+[  245.121702]  jbd2_journal_commit_transaction+0x1104/0x1a20
+[  245.121801] Kernel panic - not syncing: hung_task: blocked tasks
+[  245.121902] CPU: 1 PID: 61 Comm: khungtaskd Not tainted 6.6.23-lts-next-gecb1b8a613ee #1
+[  245.122001] Hardware name: NXP i.MX8MPlus EVK board (DT)
+[  245.122102] Call trace:
+[  245.122201]  dump_backtrace+0x9c/0x128
+[  245.122302]  show_stack+0x20/0x38
+[  245.122401]  dump_stack_lvl+0x48/0x60
+[  245.122502]  panic+0x168/0x330
+[  245.122601]  watchdog+0x2b0/0x548
+[  245.122702]  kthread+0xf8/0x108
+[  245.122801]  ret_from_fork+0x10/0x20
+[  245.122902] SMP: stopping secondary CPUs
+[  245.123001] Kernel Offset: disabled
+[  245.123102] Rebooting in 5 seconds..
+[  245.123201] ---[ end Kernel panic - not syncing: hung_task: blocked tasks ]---

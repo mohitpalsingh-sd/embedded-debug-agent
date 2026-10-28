@@ -16,6 +16,10 @@ and writes one CSV row per run plus a summary per tier to `eval/results/` (gitig
 | `escalations`, `escalation_rate` | Calls that failed twice locally and were answered by the cloud |
 | `without_escalation` | Fidelity, latency and tokens for the calls that stayed local (only when some escalated) |
 | `p95_latency_ms` | 95th-percentile latency: the slow tail an engineer actually waits through |
+| `by_difficulty` | Accuracy, regex baseline, misleading-prior accuracy, fidelity and errors for easy and hard scenarios separately |
+| `per_scenario` | For each scenario and prior: the label, the regex verdict, and every answer the model gave |
+
+Error rows keep the model's last raw reply (`last_reply` column), so a failure can be read and quoted.
 
 ```
 python eval/run_eval.py --tiers mock                                   # offline, no model
@@ -24,6 +28,7 @@ python eval/run_eval.py --tiers local --local-model llama3.2:3b ...    # another
 python eval/run_eval.py --tiers cloud --repeats 3 --prompt v2          # hosted model
 python eval/run_eval.py ... --label NAME --publish                     # keep it in docs/results/
 python eval/run_eval.py --tiers local ... --no-escalation              # pure local: failures stay errors
+python eval/run_eval.py --tiers local --only hard ...                  # just the eight hard scenarios
 python eval/run_eval.py ... --skip-preflight --fail-fast 0             # disable the safety checks
 python eval/plot.py                                                     # chart + table from published batches
 ```

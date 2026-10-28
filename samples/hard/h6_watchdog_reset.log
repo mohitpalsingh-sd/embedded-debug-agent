@@ -1,0 +1,34 @@
+U-Boot 2023.04-lf_v2023.04 (Oct 07 2026 - 09:02:11 +0000)
+CPU:   i.MX8MP[8] rev1.1 1600 MHz (running at 1200 MHz)
+Reset cause: POR
+Model: NXP i.MX8MPlus EVK board
+DRAM:  6 GiB
+Starting kernel ...
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd034]
+[    0.000000] Linux version 6.6.23-lts-next-gecb1b8a613ee (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: NXP i.MX8MPlus EVK board
+[    0.000000] Kernel command line: console=ttymxc1,115200 root=/dev/mmcblk2p2 rootwait rw
+[    2.811402] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    2.902113] systemd[1]: Using hardware watchdog 'imx2+ watchdog', version 0, device /dev/watchdog0
+[    2.902330] systemd[1]: Watchdog running with a timeout of 30s.
+[    3.204118] systemd[1]: Reached target Basic System.
+[    3.390221] systemd[1]: Starting CAN bus gateway...
+[    3.402118] systemd[1]: Started CAN bus gateway.
+[    3.512004] flexcan 308c0000.can can0: bitrate error 0.0%
+[    3.620330] systemd[1]: Starting Video encoder service...
+[    3.811402] imx-sdma 30bd0000.dma-controller: loaded firmware 4.6
+[    3.990218] vpu_enc 38330000.vpu_enc: firmware loaded, starting encoder
+U-Boot SPL 2023.04-lf_v2023.04 (Oct 07 2026 - 09:02:11 +0000)
+DDRINFO: start DRAM init
+DDRINFO: DRAM rate 4000MTS
+Normal Boot
+Trying to boot from BOOTROM
+
+U-Boot 2023.04-lf_v2023.04 (Oct 07 2026 - 09:02:11 +0000)
+
+CPU:   i.MX8MP[8] rev1.1 1600 MHz (running at 1200 MHz)
+Reset cause: WDOG
+Model: NXP i.MX8MPlus EVK board
+DRAM:  6 GiB
+MMC:   FSL_SDHC: 1, FSL_SDHC: 2
+Hit any key to stop autoboot:  0

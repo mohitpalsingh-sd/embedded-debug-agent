@@ -72,16 +72,21 @@ def preflight(tiers: list[str], settings: Settings) -> list[str]:
                 if type(e).__name__ in ("AuthenticationError", "PermissionDeniedError", "NotFoundError"):
                     problems.append(f"The cloud check failed for '{settings.cloud_model}' ({type(e).__name__}: {e}).")
     return problems
-FIELDS = ["tier", "model", "prompt", "temperature", "scenario", "repeat", "prior", "label", "predicted", "correct",
+FIELDS = ["tier", "model", "prompt", "temperature", "scenario", "difficulty", "repeat", "prior", "label", "predicted", "correct",
           "confidence", "baseline", "baseline_correct", "latency_ms", "in_tok", "out_tok", "cost_usd", "route",
-          "escalated", "evidence_fidelity", "evidence_ok", "evidence_total", "error"]
+          "escalated", "evidence_fidelity", "evidence_ok", "evidence_total", "error", "last_reply"]
 
 
 def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, mock: bool = False, prompt: str | None = None,
         temperature: float | None = None, local_model: str | None = None, cloud_model: str | None = None,
         label: str | None = None, publish: bool = False, publish_dir: Path | None = None,
-        factory: Callable | None = None, no_escalation: bool = False, fail_fast: int = 3, check: bool = True) -> dict:
+        factory: Callable | None = None, no_escalation: bool = False, fail_fast: int = 3, check: bool = True,
+        only: str | None = None) -> dict:
     scenarios = yaml.safe_load(scenarios_path.read_text())["scenarios"]
+    if only:
+        scenarios = [sc for sc in scenarios if sc.get("difficulty", "easy") == only]
+        if not scenarios:
+            raise BatchAborted(f"No scenarios have difficulty '{only}'.")
     overrides = {"triage_prompt": prompt, "temperature": temperature, "local_model": local_model, "cloud_model": cloud_model}
     settings = Settings().model_copy(update={k: v for k, v in overrides.items() if v is not None})
     pricing = load_pricing(settings.pricing)
@@ -109,12 +114,13 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                     orch = Orchestrator(llm, decision, mem, settings.prompts_dir, out_dir / "runs", triage_prompt=settings.triage_prompt)
                     row = {"tier": tier, "prompt": settings.triage_prompt,
                            "temperature": "provider default" if tier == "cloud" else settings.temperature, "scenario": sc["id"],
-                           "repeat": rep, "prior": prior, "label": sc["label"], "baseline": baseline,
+                           "difficulty": sc.get("difficulty", "easy"), "repeat": rep, "prior": prior, "label": sc["label"], "baseline": baseline,
                            "baseline_correct": int(baseline == sc["label"]), "error": ""}
                     try:
                         r = orch.run_triage(lines, ctx, source=sc["log"])
                     except Exception as e:  # a failed run is a result, not a crash
-                        row.update({"model": "", "predicted": "error", "correct": 0, "error": f"{type(e).__name__}: {e}"[:300]})
+                        row.update({"model": "", "predicted": "error", "correct": 0, "error": f"{type(e).__name__}: {e}"[:600],
+                                    "last_reply": (getattr(e, "last_reply", "") or "")[:600]})
                         rows.append(row)
                         tier_rows.append(row)
                         _maybe_abort(tier, tier_rows, fail_fast)
@@ -144,7 +150,7 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
         "args": {"tiers": tiers, "repeats": repeats, "prompt": settings.triage_prompt, "temperature": settings.temperature,
                  "local_model": settings.local_model, "cloud_model": settings.cloud_model, "scenarios": str(scenarios_path.name),
                  "cloud_max_tokens": settings.cloud_max_tokens, "cloud_effort": settings.cloud_effort or "provider default",
-                 "no_escalation": no_escalation},
+                 "no_escalation": no_escalation, "only": only or "all"},
         "notes": (["temperature applies to the local tier only: the cloud API no longer accepts sampling parameters, "
                    "so cloud runs use the provider's default sampling"] if "cloud" in tiers else []),
         "pricing_checked_on": pricing.get("checked_on"),
@@ -229,9 +235,43 @@ def summarize(rows: list[dict]) -> dict:
                 "mean_latency_ms": _mean([r.get("latency_ms") for r in direct]),
                 "mean_tokens": _mean([(r.get("in_tok") or 0) + (r.get("out_tok") or 0) for r in direct]),
             } if escalated else None),
+            "by_difficulty": _by_difficulty(rt),
+            "per_scenario": _per_scenario(rt),
             "models": sorted({r["model"] for r in ok if r.get("model")}),
             "prompt": sorted({r["prompt"] for r in rt}),
         }
+    return out
+
+
+def _by_difficulty(rt: list[dict]) -> dict:
+    """Accuracy against the regex baseline, separately for scenarios regex handles (easy) and the ones
+    designed to defeat it (hard). The hard split is where a model has to earn its cost."""
+    out = {}
+    for d in sorted({r.get("difficulty", "easy") for r in rt}):
+        rd = [r for r in rt if r.get("difficulty", "easy") == d]
+        honest = [r for r in rd if r["prior"] == "none"]
+        mis = [r for r in rd if r["prior"] == "misleading"]
+        ok = [r for r in rd if not r["error"]]
+        out[d] = {
+            "n": len(rd),
+            "errors": len(rd) - len(ok),
+            "accuracy": round(sum(r["correct"] for r in honest) / len(honest), 3) if honest else None,
+            "baseline_accuracy": round(sum(r["baseline_correct"] for r in honest) / len(honest), 3) if honest else None,
+            "accuracy_with_misleading_prior": round(sum(r["correct"] for r in mis) / len(mis), 3) if mis else None,
+            "mean_evidence_fidelity": _mean([r.get("evidence_fidelity") for r in ok]),
+        }
+    return out
+
+
+def _per_scenario(rt: list[dict]) -> dict:
+    """What the model answered on each scenario and prior, next to the label and the regex verdict."""
+    out = {}
+    for r in rt:
+        key = r["scenario"] + ("" if r["prior"] == "none" else " (misleading)")
+        e = out.setdefault(key, {"label": r["label"], "difficulty": r.get("difficulty", "easy"), "baseline": r.get("baseline", ""), "answers": {}, "correct": 0, "n": 0})
+        e["answers"][r["predicted"]] = e["answers"].get(r["predicted"], 0) + 1
+        e["correct"] += r["correct"]
+        e["n"] += 1
     return out
 
 
@@ -250,15 +290,21 @@ if __name__ == "__main__":
     p.add_argument("--no-escalation", action="store_true", help="local tier only: never fall back to the cloud (pure local numbers)")
     p.add_argument("--fail-fast", type=int, default=3, help="stop if the first N runs of a tier fail the same way (0 = never)")
     p.add_argument("--skip-preflight", action="store_true", help="do not check the model and key before starting")
+    p.add_argument("--only", choices=["easy", "hard"], default=None, help="run only the easy or only the hard scenarios")
     a = p.parse_args()
     try:
         res = run(Path(a.scenarios), a.tiers.split(","), a.repeats, Path(a.out), prompt=a.prompt, temperature=a.temperature,
                   local_model=a.local_model, cloud_model=a.cloud_model, label=a.label, publish=a.publish,
-                  no_escalation=a.no_escalation, fail_fast=a.fail_fast, check=not a.skip_preflight)
+                  no_escalation=a.no_escalation, fail_fast=a.fail_fast, check=not a.skip_preflight, only=a.only)
     except BatchAborted as e:
         print(e, file=sys.stderr)
         sys.exit(2)
-    print(json.dumps(res["summary"]["tiers"], indent=2))
+    print(json.dumps({t: {k: v for k, v in m.items() if k != "per_scenario"} for t, m in res["summary"]["tiers"].items()}, indent=2))
+    for t, m in res["summary"]["tiers"].items():
+        print(f"\n{t}: per scenario (label / regex / answers)")
+        for sid, ps in m["per_scenario"].items():
+            mark = "ok " if ps["correct"] == ps["n"] else "MISS"
+            print(f"  {mark} {sid:40} {ps['label']:11} regex={ps['baseline']:11} {ps['answers']}")
     print("rows    ->", res["csv"])
     print("summary ->", res["summary_path"])
     if res["published"]:

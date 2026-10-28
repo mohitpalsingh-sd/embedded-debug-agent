@@ -1,0 +1,24 @@
+Starting kernel ...
+[    0.000000] Linux version 6.6.30-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: linux,dummy-virt
+[    0.800114] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    1.300002] systemd[1]: Starting File System Check on /dev/mmcblk0p4...
+[    1.310118] systemd[1]: Started Journal Service.
+[    1.402220] systemd[1]: Starting Diagnostics daemon...
+[    1.410118] systemd[1]: Started Diagnostics daemon.
+[    1.611004] diagd[640]: unhandled level 2 translation fault (11) at 0x00000010, esr 0x0000000092000006, in libdiag.so.2.1.0[ffff8e5a0000+1c000]
+[    1.611300] CPU: 1 PID: 640 Comm: diagd Not tainted 6.6.30-yocto-standard #1
+[    1.613100] systemd[1]: diagd.service: Main process exited, code=dumped, status=11/SEGV
+[    1.613300] systemd[1]: diagd.service: Failed with result 'core-dump'.
+[    1.713001] systemd[1]: diagd.service: Scheduled restart job, restart counter is at 1.
+[    1.720118] systemd[1]: Started Diagnostics daemon.
+[    1.811004] diagd[655]: diagnostics daemon ready, 4 collectors loaded
+[    2.004118] systemd[1]: Reached target Basic System.
+[   91.002114] systemd[1]: dev-mmcblk0p4.device: Job dev-mmcblk0p4.device/start timed out.
+[   91.002400] systemd[1]: Timed out waiting for device /dev/mmcblk0p4.
+[   91.002600] systemd[1]: Dependency failed for File System Check on /dev/mmcblk0p4.
+[   91.002800] systemd[1]: Dependency failed for /data.
+[   91.003000] systemd[1]: data.mount: Job data.mount/start failed with result 'dependency'.
+[   91.004100] systemd[1]: Dependency failed for Local File Systems.
+[   91.004300] systemd[1]: local-fs.target: Job local-fs.target/start failed with result 'dependency'.
+[   91.120118] systemd[1]: Reached target Multi-User System.

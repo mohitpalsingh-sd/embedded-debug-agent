@@ -102,6 +102,14 @@ python eval/run_eval.py --tiers local --temperature 0.7 --repeats 5 --prompt v2 
 python eval/plot.py      # docs/results/deployment.png and docs/results/README.md
 ```
 
+**Hard scenarios** (`samples/hard/`) are built so the regex baseline is wrong or blind; `--only hard` runs
+just those, and every summary splits accuracy by difficulty next to the baseline:
+
+```bash
+python eval/run_eval.py --tiers local --only hard --repeats 3 --prompt v2 --no-escalation --label hard-local-8b-v2 --publish
+python eval/run_eval.py --tiers cloud --only hard --repeats 3 --prompt v2 --label hard-cloud-v2 --publish
+```
+
 `--publish` copies the batch to `docs/results/<label>.csv` and `.summary.json`, which is what the
 report and appendix cite. Each summary reports accuracy, the regex baseline, accuracy under a
 misleading prior, evidence fidelity, consistency across repeats, latency, tokens, errors, and
@@ -144,7 +152,7 @@ image-mismatch reporting, platform-scoped memory, and the trusted-memory no-LLM 
 - Only the Triage sub-agent exists; Hypothesis, Probe, Verify, Regression and Skeptic are
   specified in `docs/architecture.md` but not implemented.
 - Only the replay transport works; serial, ADB, SSH and power control are interface stubs.
-- Sample logs are synthetic. Real `qemuarm64` and board captures replace them in Phase 2.
+- Sample logs, easy and hard, are synthetic. Real `qemuarm64` and board captures replace them in Phase 2.
 - The decision model is a static table (v1). The learned router needs the deployment study's labels.
 - Dollar costs need current rates in `config/pricing.yaml`; until then only tokens and latency are reported.
 - At temperature 0 repeated runs give identical answers, so consistency is measured with `--temperature`.

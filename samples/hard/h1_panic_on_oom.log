@@ -1,0 +1,49 @@
+U-Boot 2024.01 (Oct 07 2026 - 09:02:11 +0000)
+DRAM:  1.9 GiB
+RPI 4 Model B (0xc03114)
+MMC:   mmcnr@7e300000: 1, mmc@7e340000: 0
+Starting kernel ...
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]
+[    0.000000] Linux version 6.6.22-v8 (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: Raspberry Pi 4 Model B Rev 1.4
+[    0.000000] Kernel command line: coherent_pool=1M 8250.nr_uarts=1 console=ttyS0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait vm.panic_on_oom=1 panic=10
+[    0.000000] Memory: 1867436K/2061312K available (12864K kernel code, 2122K rwdata, 4172K rodata, 4544K init, 1084K bss, 128340K reserved, 65536K cma-reserved)
+[    1.102331] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    1.420118] systemd[1]: Reached target Basic System.
+[    1.588204] systemd[1]: Starting Media pipeline daemon...
+[    1.734500] systemd[1]: Started Media pipeline daemon.
+[    2.010442] systemd[1]: Reached target Multi-User System.
+[   21.904117] mediad[733]: frame cache grew to 1024 MiB, resizing pools
+[   58.311402] mediad[733]: frame cache grew to 1688 MiB, resizing pools
+[   61.230018] mediad invoked oom-killer: gfp_mask=0x140dca(GFP_HIGHUSER_MOVABLE|__GFP_COMP|__GFP_ZERO), order=0, oom_score_adj=0
+[   61.230201] CPU: 2 PID: 733 Comm: mediad Not tainted 6.6.22-v8 #1
+[   61.230300] Hardware name: Raspberry Pi 4 Model B Rev 1.4 (DT)
+[   61.230402] Call trace:
+[   61.230501]  dump_backtrace+0x9c/0x128
+[   61.230600]  show_stack+0x20/0x38
+[   61.230702]  dump_stack_lvl+0x48/0x60
+[   61.230801]  dump_header+0x4c/0x1f0
+[   61.230902]  out_of_memory+0x3c4/0x3e8
+[   61.231001]  __alloc_pages+0xa50/0xd20
+[   61.231100] Mem-Info:
+[   61.231202] active_anon:441207 inactive_anon:8311 isolated_anon:0
+[   61.231300]  active_file:98 inactive_file:131 isolated_file:0
+[   61.231402]  free:5121 free_pcp:12 free_cma:0
+[   61.231501] Tasks state (memory values in pages):
+[   61.231600] [  pid  ]   uid  tgid total_vm      rss pgtables_bytes swapents oom_score_adj name
+[   61.231702] [    733]     0   733   498112   440061  3633152        0             0 mediad
+[   61.231801] Kernel panic - not syncing: Out of memory: system-wide panic_on_oom is enabled
+[   61.231902] CPU: 2 PID: 733 Comm: mediad Not tainted 6.6.22-v8 #1
+[   61.232001] Hardware name: Raspberry Pi 4 Model B Rev 1.4 (DT)
+[   61.232100] Call trace:
+[   61.232202]  dump_backtrace+0x9c/0x128
+[   61.232301]  show_stack+0x20/0x38
+[   61.232402]  dump_stack_lvl+0x48/0x60
+[   61.232501]  panic+0x168/0x330
+[   61.232600]  out_of_memory+0x3e0/0x3e8
+[   61.232702]  __alloc_pages+0xa50/0xd20
+[   61.232801] SMP: stopping secondary CPUs
+[   61.232902] Kernel Offset: disabled
+[   61.233001] Memory Limit: none
+[   61.233102] Rebooting in 10 seconds..
+[   61.233201] ---[ end Kernel panic - not syncing: Out of memory: system-wide panic_on_oom is enabled ]---

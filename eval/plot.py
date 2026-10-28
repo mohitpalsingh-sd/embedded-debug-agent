@@ -54,9 +54,27 @@ def table(entries: list[dict]) -> str:
     return head + "\n".join(rows) + "\n"
 
 
+def difficulty_table(entries: list[dict]) -> str:
+    rows = [e for e in entries if e.get("by_difficulty")]
+    if not rows:
+        return ""
+    head = ("| Batch | Easy accuracy | Easy regex | Hard accuracy | Hard regex | Hard, misleading prior | Hard fidelity | Hard errors |\n"
+            "|---|---|---|---|---|---|---|---|\n")
+    out = []
+    for e in rows:
+        ez, hd = e["by_difficulty"].get("easy", {}), e["by_difficulty"].get("hard", {})
+        out.append(f"| {e['name']} | {fmt(ez.get('accuracy'))} | {fmt(ez.get('baseline_accuracy'))} | {fmt(hd.get('accuracy'))} | "
+                   f"{fmt(hd.get('baseline_accuracy'))} | {fmt(hd.get('accuracy_with_misleading_prior'))} | "
+                   f"{fmt(hd.get('mean_evidence_fidelity'))} | {hd.get('errors', '–') if hd else '–'} |")
+    intro = "Hard scenarios are built so the regex baseline is wrong or blind; this is where a model earns its cost."
+    return f"\n## By difficulty\n\n{intro}\n\n" + head + "\n".join(out) + "\n"
+
+
 def chart(entries: list[dict], out: Path) -> None:
     names = [e["name"] for e in entries]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.6))
+    hard = [e for e in entries if (e.get("by_difficulty") or {}).get("hard")]
+    fig, axes = plt.subplots(1, 3 if hard else 2, figsize=(18 if hard else 12, 4.6))
+    a1, a2 = axes[0], axes[1]
     x = range(len(entries))
     w = 0.38
     a1.bar([i - w / 2 for i in x], [e.get("accuracy") or 0 for e in entries], w, label="accuracy", color="#1c6a86")
@@ -78,6 +96,15 @@ def chart(entries: list[dict], out: Path) -> None:
     a2.set_ylim(0, 1.08)
     a2.set_xlim(left=0)
     a2.set_title("Cost against quality (marker size = tokens; teal local, violet cloud)")
+    if hard:
+        a3 = axes[2]
+        hx = range(len(hard))
+        a3.bar([i - w / 2 for i in hx], [e["by_difficulty"]["hard"].get("accuracy") or 0 for e in hard], w, label="model", color="#1f8a70")
+        a3.bar([i + w / 2 for i in hx], [e["by_difficulty"]["hard"].get("baseline_accuracy") or 0 for e in hard], w, label="regex baseline", color="#9aa6ae")
+        a3.set_xticks(list(hx), [e["name"] for e in hard], rotation=25, ha="right", fontsize=8)
+        a3.set_ylim(0, 1.05)
+        a3.set_title("Hard scenarios: accuracy against the regex baseline")
+        a3.legend(fontsize=8, loc="upper right")
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     plt.close(fig)
@@ -101,7 +128,7 @@ def main(results_dir: Path = RESULTS) -> int:
         "# Results\n\nPublished evaluation batches. Regenerate with `python eval/plot.py` after "
         "`python eval/run_eval.py ... --label NAME --publish`. Dashes mean the metric did not exist yet "
         "or no prices are set in `config/pricing.yaml`.\n\n![Deployment study](deployment.png)\n\n"
-        + table(entries) + ("\n## Notes\n\n" + "\n".join(notes) + "\n" if notes else ""))
+        + table(entries) + difficulty_table(entries) + ("\n## Notes\n\n" + "\n".join(notes) + "\n" if notes else ""))
     print(f"wrote {results_dir / 'deployment.png'} and {results_dir / 'README.md'} from {len(entries)} batch(es)")
     return 0
 

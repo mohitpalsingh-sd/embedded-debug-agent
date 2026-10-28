@@ -1,0 +1,30 @@
+U-Boot SPL 2023.04-lf_v2023.04 (Oct 07 2026 - 09:02:11 +0000)
+DDRINFO: start DRAM init
+DDRINFO: DRAM rate 4000MTS
+Normal Boot
+Trying to boot from BOOTROM
+
+U-Boot 2023.04-lf_v2023.04 (Oct 07 2026 - 09:02:11 +0000)
+
+CPU:   i.MX8MP[8] rev1.1 1600 MHz (running at 1200 MHz)
+Reset cause: POR
+Model: NXP i.MX8MPlus EVK board
+DRAM:  6 GiB
+MMC:   FSL_SDHC: 1, FSL_SDHC: 2
+Net:   eth0: ethernet@30bf0000, eth1: ethernet@30be0000
+Hit any key to stop autoboot:  0
+switch to partitions #0, OK
+mmc2(part 0) is current device
+Scanning mmc 2:1...
+## Executing script at 43500000
+Booting with imx8mq-evk.dtb
+29798912 bytes read in 317 ms (89.6 MiB/s)
+54943 bytes read in 4 ms (13.1 MiB/s)
+## Flattened Device Tree blob at 43000000
+   Booting using the fdt blob at 0x43000000
+Working FDT set to 43000000
+   Using Device Tree in place at 0000000043000000, end 000000004301015e
+Working FDT set to 43000000
+
+Starting kernel ...
+

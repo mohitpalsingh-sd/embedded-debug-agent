@@ -18,6 +18,17 @@ from agent.decision import DecisionModel
 from agent.llm.base import LLMClient
 from agent.schemas import CallRecord, Tier
 
+
+class NoValidOutput(RuntimeError):
+    """No attempt produced output that fits the schema. Carries the last raw reply so a failure can be
+    read and quoted, not just counted (added after llama3.2:3b failed with "10 validation errors")."""
+
+    def __init__(self, message: str, attempts: int, last_reply: str):
+        super().__init__(message)
+        self.attempts = attempts
+        self.last_reply = last_reply
+
+
 FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
 
 
@@ -58,9 +69,11 @@ class SubAgent:
         in_tok = out_tok = 0
         user = user_payload
         last_err = None
+        last_reply = ""
         while attempts < 3:
             attempts += 1
             resp = client.complete(system, user)
+            last_reply = resp.text
             in_tok += resp.input_tokens or 0
             out_tok += resp.output_tokens or 0
             try:
@@ -78,4 +91,4 @@ class SubAgent:
                     if tier != Tier.CLOUD:
                         break
                     client, escalated, user = self.llm_factory(tier), True, user_payload
-        raise RuntimeError(f"{self.name}: no valid output after {attempts} attempts: {last_err}")
+        raise NoValidOutput(f"{self.name}: no valid output after {attempts} attempts: {last_err}", attempts, last_reply)

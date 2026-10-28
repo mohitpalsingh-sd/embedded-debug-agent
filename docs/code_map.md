@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c and 3d.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c, 3d and 4.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -483,7 +483,7 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `agent/llm/anthropic_client.py` | `AnthropicClient` — hosted tier; never sends sampling parameters (SDK 1.0 removed them); token cap at least 8,000 for thinking; optional effort | config (cloud factory) |
 | `agent/llm/ollama_client.py` | `OllamaClient` — self-hosted tier; honours the configured temperature | config (local factory) |
 | `agent/decision.py` | `DecisionModel`, `DEFAULT_MAP` (section 4a) | SubAgent, orchestrator, cli, eval |
-| `agent/subagents/base.py` | `SubAgent`, `extract_json` (section 4b) | TriageAgent; later sub-agents subclass it |
+| `agent/subagents/base.py` | `SubAgent`, `extract_json`, `NoValidOutput` (carries the last raw reply) (section 4b) | TriageAgent; later sub-agents subclass it |
 | `agent/subagents/triage.py` | `TriageAgent` with `build_payload` | orchestrator |
 | `agent/memory.py` | `CaseMemory` — JSON store, platform-scoped lookup, `promote` | orchestrator, cli `memory`, eval |
 | `agent/gate.py` | `Intervention`, `classify`, `missing_pre_approval_fields`, `decide` (section 4c) | tests only, until Probe exists |
@@ -519,6 +519,7 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `config/capability_map.yaml` | Decision model v1: default tier per sub-agent | `DecisionModel.from_yaml` |
 | `eval/scenarios.yaml` | Labeled scenarios: log, label, symptom, misleading prior, claimed image | `eval/run_eval.py` |
 | `samples/*.log` (6) | Synthetic ARM64 serial captures, one per failure class | tests, eval, demos |
+| `samples/hard/*.log` (8), `samples/hard/make_h7.py` | Hard set: logs built so the regex baseline is wrong or blind; h7 is generated from a fixed seed | tests, `eval --only hard` |
 | `samples/README.md` | What each sample contains and that none is from a real board | team, grader |
 | `probes/t1_meminfo.sh` | The one T1 probe: POSIX `sh`, read-only | Phase 2 transports |
 | `probes/README.md` | Probe conventions (POSIX only, tier header, gate re-check) | team |
@@ -565,3 +566,4 @@ page tells the same story with more detail.
 | 3b | `messages.create()` rejected `temperature` (Anthropic SDK 1.0) | `llm/anthropic_client.py`, pricing validation | 50 |
 | 3c | An unquoted date in `pricing.yaml` could not be written to the summary | `cost.py`, `eval/run_eval.py` | 52 |
 | 3d | A batch failed 30 times because the model was never pulled; 3B results hid 3 cloud answers | `eval/run_eval.py` (preflight, fail-fast, `--no-escalation`, escalation split, p95), `eval/plot.py` | 56 |
+| 4 | Every configuration and the regex baseline scored 1.00; 3B failed the crash loop under a misleading prior and its reply was lost | `samples/hard/` (8 logs), `--only`, `by_difficulty`, `per_scenario`, `NoValidOutput.last_reply`; fixed `excerpt()`, which showed only the banner when a log had no evidence | 70 |
