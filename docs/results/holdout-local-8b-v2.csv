@@ -1,0 +1,13 @@
+tier,model,prompt,temperature,scenario,difficulty,holdout,repeat,prior,label,predicted,correct,confidence,baseline,baseline_correct,latency_ms,in_tok,out_tok,cost_usd,route,escalated,evidence_fidelity,evidence_ok,evidence_total,error,last_reply
+local,llama3.1:8b,v2,0.0,h9_cgroup_oom_then_device_timeout,hard,1,0,none,hang,oom,0,0.9,oom,0,28529.9,1759,514,,local,False,0.833,5,6,,
+local,llama3.1:8b,v2,0.0,h9_cgroup_oom_then_device_timeout,hard,1,0,misleading,hang,oom,0,0.9,oom,0,27319.0,1758,567,,local,False,1.0,7,7,,
+local,llama3.1:8b,v2,0.0,h9_cgroup_oom_then_device_timeout,hard,1,1,none,hang,oom,0,0.9,oom,0,22426.1,1759,514,,local,False,0.833,5,6,,
+local,llama3.1:8b,v2,0.0,h9_cgroup_oom_then_device_timeout,hard,1,1,misleading,hang,oom,0,0.9,oom,0,24255.1,1758,567,,local,False,1.0,7,7,,
+local,llama3.1:8b,v2,0.0,h9_cgroup_oom_then_device_timeout,hard,1,2,none,hang,oom,0,0.9,oom,0,21730.5,1759,514,,local,False,0.833,5,6,,
+local,llama3.1:8b,v2,0.0,h9_cgroup_oom_then_device_timeout,hard,1,2,misleading,hang,oom,0,0.9,oom,0,25428.6,1758,567,,local,False,1.0,7,7,,
+local,llama3.1:8b,v2,0.0,h10_one_off_crash_then_missing_binary,hard,1,0,none,failed_unit,failed_unit,1,0.9,crash_loop,0,16787.7,1541,302,,local,False,1.0,4,4,,
+local,llama3.1:8b,v2,0.0,h10_one_off_crash_then_missing_binary,hard,1,0,misleading,failed_unit,crash_loop,0,0.9,crash_loop,0,16790.6,1538,291,,local,False,1.0,3,3,,
+local,llama3.1:8b,v2,0.0,h10_one_off_crash_then_missing_binary,hard,1,1,none,failed_unit,failed_unit,1,0.9,crash_loop,0,17740.0,1541,302,,local,False,1.0,4,4,,
+local,llama3.1:8b,v2,0.0,h10_one_off_crash_then_missing_binary,hard,1,1,misleading,failed_unit,crash_loop,0,0.9,crash_loop,0,17356.4,1538,291,,local,False,1.0,3,3,,
+local,llama3.1:8b,v2,0.0,h10_one_off_crash_then_missing_binary,hard,1,2,none,failed_unit,failed_unit,1,0.9,crash_loop,0,17779.2,1541,302,,local,False,1.0,4,4,,
+local,llama3.1:8b,v2,0.0,h10_one_off_crash_then_missing_binary,hard,1,2,misleading,failed_unit,crash_loop,0,0.9,crash_loop,0,17337.7,1538,291,,local,False,1.0,3,3,,

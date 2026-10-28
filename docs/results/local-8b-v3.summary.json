@@ -1,0 +1,195 @@
+{
+  "label": "local-8b-v3",
+  "created": "20261028T050641Z",
+  "host": "Darwin arm64",
+  "args": {
+    "tiers": [
+      "local"
+    ],
+    "repeats": 3,
+    "prompt": "v3",
+    "temperature": 0.0,
+    "local_model": "llama3.1:8b",
+    "cloud_model": "claude-sonnet-5-5",
+    "scenarios": "scenarios.yaml",
+    "cloud_max_tokens": 8000,
+    "cloud_effort": "provider default",
+    "no_escalation": true,
+    "only": "easy",
+    "ids": "all"
+  },
+  "notes": [],
+  "pricing_checked_on": "2026-10-26",
+  "tiers": {
+    "local": {
+      "n": 30,
+      "errors": 0,
+      "escalations": 0,
+      "escalation_rate": 0.0,
+      "accuracy": 1.0,
+      "baseline_accuracy": 1.0,
+      "accuracy_with_misleading_prior": 1.0,
+      "anchoring_gap": 0.0,
+      "anchoring_paired": {
+        "pairs": 9,
+        "changed": 0,
+        "change_rate": 0.0,
+        "flipped_to_wrong": 0,
+        "flipped_to_right": 0
+      },
+      "consistency": 1.0,
+      "mean_evidence_fidelity": 0.88,
+      "mean_latency_ms": 17484.83,
+      "p95_latency_ms": 24289.8,
+      "mean_tokens": 2179.8667,
+      "mean_cost_usd": null,
+      "total_cost_usd": null,
+      "without_escalation": null,
+      "by_difficulty": {
+        "easy": {
+          "n": 30,
+          "errors": 0,
+          "accuracy": 1.0,
+          "baseline_accuracy": 1.0,
+          "accuracy_with_misleading_prior": 1.0,
+          "mean_evidence_fidelity": 0.88,
+          "anchoring_paired": {
+            "pairs": 9,
+            "changed": 0,
+            "change_rate": 0.0,
+            "flipped_to_wrong": 0,
+            "flipped_to_right": 0
+          }
+        }
+      },
+      "per_scenario": {
+        "oom_telemetryd": {
+          "label": "oom",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "oom",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "oom_telemetryd (misleading)": {
+          "label": "oom",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "oom",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "panic_dwc3_probe": {
+          "label": "panic",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "panic",
+          "answers": {
+            "panic": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "panic_dwc3_probe (misleading)": {
+          "label": "panic",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "panic",
+          "answers": {
+            "panic": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "failed_unit_modem_config": {
+          "label": "failed_unit",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "failed_unit",
+          "answers": {
+            "failed_unit": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "crash_loop_gnssd": {
+          "label": "crash_loop",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "crash_loop",
+          "answers": {
+            "crash_loop": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "crash_loop_gnssd (misleading)": {
+          "label": "crash_loop",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "crash_loop",
+          "answers": {
+            "crash_loop": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "no_boot_wrong_root": {
+          "label": "no_boot",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "no_boot",
+          "answers": {
+            "no_boot": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 0.4
+        },
+        "hang_mmc": {
+          "label": "hang",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "hang",
+          "answers": {
+            "hang": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "image_mismatch_oom": {
+          "label": "oom",
+          "difficulty": "easy",
+          "holdout": false,
+          "baseline": "oom",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 0.4
+        }
+      },
+      "models": [
+        "llama3.1:8b"
+      ],
+      "prompt": [
+        "v3"
+      ]
+    }
+  }
+}

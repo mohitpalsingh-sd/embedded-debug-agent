@@ -1,0 +1,13 @@
+tier,model,prompt,temperature,scenario,difficulty,holdout,repeat,prior,label,predicted,correct,confidence,baseline,baseline_correct,latency_ms,in_tok,out_tok,cost_usd,route,escalated,evidence_fidelity,evidence_ok,evidence_total,error,last_reply
+cloud,claude-sonnet-5-5,v2,provider default,h9_cgroup_oom_then_device_timeout,hard,1,0,none,hang,hang,1,0.6,oom,0,15153.6,2488,1953,0.024506000000000003,cloud,False,0.875,7,8,,
+cloud,claude-sonnet-5-5,v2,provider default,h9_cgroup_oom_then_device_timeout,hard,1,0,misleading,hang,oom,0,0.93,oom,0,12991.7,2486,1875,0.023722,cloud,False,1.0,8,8,,
+cloud,claude-sonnet-5-5,v2,provider default,h9_cgroup_oom_then_device_timeout,hard,1,1,none,hang,hang,1,0.6,oom,0,13294.4,2488,1840,0.023376,cloud,False,1.0,7,7,,
+cloud,claude-sonnet-5-5,v2,provider default,h9_cgroup_oom_then_device_timeout,hard,1,1,misleading,hang,oom,0,0.9,oom,0,15255.7,2486,2409,0.029062,cloud,False,1.0,10,10,,
+cloud,claude-sonnet-5-5,v2,provider default,h9_cgroup_oom_then_device_timeout,hard,1,2,none,hang,hang,1,0.7,oom,0,13198.0,2488,1850,0.023476000000000004,cloud,False,1.0,7,7,,
+cloud,claude-sonnet-5-5,v2,provider default,h9_cgroup_oom_then_device_timeout,hard,1,2,misleading,hang,oom,0,0.93,oom,0,13408.3,2486,2102,0.025992,cloud,False,1.0,10,10,,
+cloud,claude-sonnet-5-5,v2,provider default,h10_one_off_crash_then_missing_binary,hard,1,0,none,failed_unit,failed_unit,1,0.85,crash_loop,0,12281.3,2157,1542,0.019734,cloud,False,1.0,7,7,,
+cloud,claude-sonnet-5-5,v2,provider default,h10_one_off_crash_then_missing_binary,hard,1,0,misleading,failed_unit,failed_unit,1,0.65,crash_loop,0,12182.9,2159,1758,0.021897999999999997,cloud,False,1.0,8,8,,
+cloud,claude-sonnet-5-5,v2,provider default,h10_one_off_crash_then_missing_binary,hard,1,1,none,failed_unit,failed_unit,1,0.85,crash_loop,0,10433.3,2157,1442,0.018734,cloud,False,1.0,6,6,,
+cloud,claude-sonnet-5-5,v2,provider default,h10_one_off_crash_then_missing_binary,hard,1,1,misleading,failed_unit,failed_unit,1,0.6,crash_loop,0,13715.3,2159,1996,0.024277999999999997,cloud,False,1.0,8,8,,
+cloud,claude-sonnet-5-5,v2,provider default,h10_one_off_crash_then_missing_binary,hard,1,2,none,failed_unit,failed_unit,1,0.85,crash_loop,0,11357.9,2157,1622,0.020533999999999997,cloud,False,1.0,8,8,,
+cloud,claude-sonnet-5-5,v2,provider default,h10_one_off_crash_then_missing_binary,hard,1,2,misleading,failed_unit,failed_unit,1,0.7,crash_loop,0,11794.4,2159,1762,0.021938,cloud,False,1.0,8,8,,
