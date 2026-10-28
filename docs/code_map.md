@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c, 3d and 4.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c, 3d, 4 and 5.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -496,6 +496,7 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `agent/observe/evidence.py` | `_norm`, `_find`, `check_evidence` — are cited lines real and verbatim? | orchestrator |
 | `agent/cost.py` | `load_pricing`, `cost_usd` — dollar cost from `config/pricing.yaml` | cli, eval |
 | `eval/run_eval.py` | `preflight`, `run` (failed runs become rows; `--local-model`, `--temperature`, `--no-escalation`, `--label`, `--publish`; stops early on identical failures), `summarize` (consistency, escalations, p95 latency, cost) | you, `make eval`, `make study` |
+| `eval/route_sim.py` | `scenario_features`, `load_rows`, `POLICIES`, `simulate`, `markdown` — routing rules replayed over logged local and cloud runs; no model calls | you, `make route` |
 | `eval/plot.py` | `load`, `table`, `chart` — `docs/results/deployment.png` and `docs/results/README.md` from published batches | you, `make plot` |
 | `tests/test_logs.py` | banner, evidence, excerpt, signature, rule baseline on all six samples | `make test` |
 | `tests/test_decision.py` | routing under policy flags, budget, escalation, trusted-memory route | `make test` |
@@ -503,6 +504,7 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `tests/test_evidence.py` | each citation verdict, including the real v1 failure (line 2042 for 42) | `make test` |
 | `tests/test_cost.py` | unpriced, cloud per-million rates, local per-hour, free no-LLM route | `make test` |
 | `tests/test_eval.py` | batch counts, consistency, failed runs as rows, publish, overrides, dated pricing, fail-fast, escalation split, `--no-escalation`, preflight | `make test` |
+| `tests/test_route_sim.py` | all-local and all-cloud reproduce the batches; the oracle; competing tags catches the 8B misses | `make test` |
 | `tests/test_anthropic_client.py` | no sampling parameters ever sent, token floor, effort only when set | `make test` |
 | `tests/test_triage_mock.py` | end-to-end triage per sample, retry, image mismatch, memory promotion, platform scoping | `make test` |
 
@@ -510,6 +512,7 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 
 | File | What it is | Who reads it |
 | --- | --- | --- |
+| `prompts/triage/v3.md` | v2 plus rule 7: answer with the failure whose effect persists; a recovered failure is context | `SubAgent.system_prompt()` when the version is v3 |
 | `prompts/triage/v2.md` | v1 plus a worked citation example and a ban on shortened quotes; fidelity 0.26 → 1.00 | `SubAgent.system_prompt()` when the version is v2 |
 | `config/pricing.yaml` | Prices for dollar cost; empty until you copy current rates in | `agent/cost.py` |
 | `docs/results/` | Published batches (`<label>.csv`, `<label>.summary.json`), `deployment.png`, generated `README.md` | the report, the appendix, the grader |
@@ -567,3 +570,4 @@ page tells the same story with more detail.
 | 3c | An unquoted date in `pricing.yaml` could not be written to the summary | `cost.py`, `eval/run_eval.py` | 52 |
 | 3d | A batch failed 30 times because the model was never pulled; 3B results hid 3 cloud answers | `eval/run_eval.py` (preflight, fail-fast, `--no-escalation`, escalation split, p95), `eval/plot.py` | 56 |
 | 4 | Every configuration and the regex baseline scored 1.00; 3B failed the crash loop under a misleading prior and its reply was lost | `samples/hard/` (8 logs), `--only`, `by_difficulty`, `per_scenario`, `NoValidOutput.last_reply`; fixed `excerpt()`, which showed only the banner when a log had no evidence | 70 |
+| 5 | Hard set: cloud 8 of 8, local 8B 6 of 8, both misses a recovered failure picked over the lasting one; the anchoring gap of 0.25 changed no answer | prompt v3 (rule 7), held-out h9 and h10, `anchoring_paired`, per-scenario fidelity, `--ids`, `eval/route_sim.py` | 79 |

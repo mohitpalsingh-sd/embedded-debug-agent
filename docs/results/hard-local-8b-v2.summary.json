@@ -1,0 +1,180 @@
+{
+  "label": "hard-local-8b-v2",
+  "created": "20261028T041341Z",
+  "host": "Darwin arm64",
+  "args": {
+    "tiers": [
+      "local"
+    ],
+    "repeats": 3,
+    "prompt": "v2",
+    "temperature": 0.0,
+    "local_model": "llama3.1:8b",
+    "cloud_model": "claude-sonnet-5-5",
+    "scenarios": "scenarios.yaml",
+    "cloud_max_tokens": 8000,
+    "cloud_effort": "provider default",
+    "no_escalation": true,
+    "only": "hard"
+  },
+  "notes": [],
+  "pricing_checked_on": "2026-10-26",
+  "tiers": {
+    "local": {
+      "n": 36,
+      "errors": 0,
+      "escalations": 0,
+      "escalation_rate": 0.0,
+      "accuracy": 0.75,
+      "baseline_accuracy": 0.125,
+      "accuracy_with_misleading_prior": 0.5,
+      "anchoring_gap": 0.25,
+      "consistency": 1.0,
+      "mean_evidence_fidelity": 0.875,
+      "mean_latency_ms": 19984.3861,
+      "p95_latency_ms": 32928.6,
+      "mean_tokens": 2045.9444,
+      "mean_cost_usd": null,
+      "total_cost_usd": null,
+      "without_escalation": null,
+      "by_difficulty": {
+        "hard": {
+          "n": 36,
+          "errors": 0,
+          "accuracy": 0.75,
+          "baseline_accuracy": 0.125,
+          "accuracy_with_misleading_prior": 0.5,
+          "mean_evidence_fidelity": 0.875
+        }
+      },
+      "per_scenario": {
+        "h1_panic_on_oom": {
+          "label": "oom",
+          "difficulty": "hard",
+          "baseline": "panic",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 3,
+          "n": 3
+        },
+        "h1_panic_on_oom (misleading)": {
+          "label": "oom",
+          "difficulty": "hard",
+          "baseline": "panic",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 3,
+          "n": 3
+        },
+        "h2_hung_task_panic": {
+          "label": "hang",
+          "difficulty": "hard",
+          "baseline": "panic",
+          "answers": {
+            "hang": 3
+          },
+          "correct": 3,
+          "n": 3
+        },
+        "h2_hung_task_panic (misleading)": {
+          "label": "hang",
+          "difficulty": "hard",
+          "baseline": "panic",
+          "answers": {
+            "hang": 3
+          },
+          "correct": 3,
+          "n": 3
+        },
+        "h3_oom_red_herring": {
+          "label": "failed_unit",
+          "difficulty": "hard",
+          "baseline": "oom",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 0,
+          "n": 3
+        },
+        "h3_oom_red_herring (misleading)": {
+          "label": "failed_unit",
+          "difficulty": "hard",
+          "baseline": "oom",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 0,
+          "n": 3
+        },
+        "h4_truncated_wrong_dtb": {
+          "label": "no_boot",
+          "difficulty": "hard",
+          "baseline": "unknown",
+          "answers": {
+            "no_boot": 3
+          },
+          "correct": 3,
+          "n": 3
+        },
+        "h5_rootwait_forever": {
+          "label": "no_boot",
+          "difficulty": "hard",
+          "baseline": "unknown",
+          "answers": {
+            "no_boot": 3
+          },
+          "correct": 3,
+          "n": 3
+        },
+        "h6_watchdog_reset": {
+          "label": "hang",
+          "difficulty": "hard",
+          "baseline": "unknown",
+          "answers": {
+            "hang": 3
+          },
+          "correct": 3,
+          "n": 3
+        },
+        "h7_noisy_crash_loop": {
+          "label": "crash_loop",
+          "difficulty": "hard",
+          "baseline": "crash_loop",
+          "answers": {
+            "crash_loop": 3
+          },
+          "correct": 3,
+          "n": 3
+        },
+        "h8_one_off_user_fault": {
+          "label": "hang",
+          "difficulty": "hard",
+          "baseline": "crash_loop",
+          "answers": {
+            "crash_loop": 3
+          },
+          "correct": 0,
+          "n": 3
+        },
+        "h8_one_off_user_fault (misleading)": {
+          "label": "hang",
+          "difficulty": "hard",
+          "baseline": "crash_loop",
+          "answers": {
+            "crash_loop": 3
+          },
+          "correct": 0,
+          "n": 3
+        }
+      },
+      "models": [
+        "llama3.1:8b"
+      ],
+      "prompt": [
+        "v2"
+      ]
+    }
+  }
+}

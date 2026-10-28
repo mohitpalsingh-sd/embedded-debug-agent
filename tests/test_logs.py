@@ -54,6 +54,8 @@ HARD = {  # log: (label, what the regex baseline says by design)
     "h6_watchdog_reset.log": (FaultClass.HANG, FaultClass.UNKNOWN),
     "h7_noisy_crash_loop.log": (FaultClass.CRASH_LOOP, FaultClass.CRASH_LOOP),
     "h8_one_off_user_fault.log": (FaultClass.HANG, FaultClass.CRASH_LOOP),
+    "h9_cgroup_oom_then_device_timeout.log": (FaultClass.HANG, FaultClass.OOM),
+    "h10_one_off_crash_then_missing_binary.log": (FaultClass.FAILED_UNIT, FaultClass.CRASH_LOOP),
 }
 
 

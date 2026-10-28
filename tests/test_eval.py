@@ -121,14 +121,48 @@ def test_preflight_catches_a_missing_local_model(tmp_path, monkeypatch):
 def test_difficulty_split_and_only_flag(tmp_path):
     res = run(SCEN, ["mock"], repeats=1, out_dir=tmp_path, mock=True, only="hard")
     s = res["summary"]["tiers"]["mock"]
-    assert set(s["by_difficulty"]) == {"hard"} and s["n"] == 12
+    assert set(s["by_difficulty"]) == {"hard"} and s["n"] == 16      # 10 hard scenarios, 6 with a misleading prior
     # the mock applies the regex rules, so on the hard set it scores exactly the baseline
     h = s["by_difficulty"]["hard"]
-    assert h["accuracy"] == h["baseline_accuracy"] == 0.125
+    assert h["accuracy"] == h["baseline_accuracy"] == 0.1
     assert s["per_scenario"]["h1_panic_on_oom"]["answers"] == {"panic": 1}
 
 
 def test_full_run_reports_both_difficulties(tmp_path):
     res = run(SCEN, ["mock"], repeats=1, out_dir=tmp_path, mock=True)
     bd = res["summary"]["tiers"]["mock"]["by_difficulty"]
-    assert bd["easy"]["accuracy"] == 1.0 and bd["hard"]["accuracy"] == 0.125
+    assert bd["easy"]["accuracy"] == 1.0 and bd["hard"]["accuracy"] == 0.1
+
+
+def test_paired_anchoring_counts_changed_answers_not_scenario_mix():
+    # the first hard batch: 2 of 4 misleading pairs wrong, but wrong with the honest symptom too
+    base = {"tier": "local", "label": "x", "baseline_correct": 0, "error": "", "prompt": "v2", "repeat": 0}
+    rows = []
+    for sc, ok in (("a", 1), ("b", 1), ("c", 0), ("d", 0)):
+        for prior in ("none", "misleading"):
+            rows.append({**base, "scenario": sc, "prior": prior, "predicted": "right" if ok else "wrong", "correct": ok})
+    rows += [{**base, "scenario": s, "prior": "none", "predicted": "right", "correct": 1} for s in ("e", "f", "g", "h")]
+    s = summarize(rows)["local"]
+    assert s["anchoring_gap"] == 0.25                                   # the misleading unpaired figure
+    assert s["anchoring_paired"] == {"pairs": 4, "changed": 0, "change_rate": 0.0, "flipped_to_wrong": 0, "flipped_to_right": 0}
+
+
+def test_paired_anchoring_detects_a_flip():
+    base = {"tier": "local", "label": "x", "baseline_correct": 0, "error": "", "prompt": "v2", "repeat": 0, "scenario": "a"}
+    rows = [{**base, "prior": "none", "predicted": "oom", "correct": 1}, {**base, "prior": "misleading", "predicted": "panic", "correct": 0}]
+    ap = summarize(rows)["local"]["anchoring_paired"]
+    assert ap["changed"] == 1 and ap["flipped_to_wrong"] == 1
+
+
+def test_ids_filter_runs_only_the_held_out_cases(tmp_path):
+    ids = ["h9_cgroup_oom_then_device_timeout", "h10_one_off_crash_then_missing_binary"]
+    res = run(SCEN, ["mock"], repeats=1, out_dir=tmp_path, mock=True, ids=ids)
+    ps = res["summary"]["tiers"]["mock"]["per_scenario"]
+    assert set(k.replace(" (misleading)", "") for k in ps) == set(ids)
+    assert all(v["holdout"] for v in ps.values()) and res["summary"]["tiers"]["mock"]["n"] == 4
+
+
+def test_unknown_id_is_refused(tmp_path):
+    from eval.run_eval import BatchAborted
+    with pytest.raises(BatchAborted, match="Unknown scenario"):
+        run(SCEN, ["mock"], repeats=1, out_dir=tmp_path, mock=True, ids=["h99_nope"])

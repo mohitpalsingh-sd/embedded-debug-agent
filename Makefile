@@ -1,4 +1,4 @@
-.PHONY: setup test lint demo baseline eval study hard plot lock
+.PHONY: setup test lint demo baseline eval study hard v3 route plot lock
 setup:            ## create venv and install (uv if present, else pip)
 	@command -v uv >/dev/null && uv venv && uv pip install -r requirements.txt -e . || (python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -e .)
 test:
@@ -17,6 +17,13 @@ study:            ## deployment-study batches on the local tier, published to do
 hard:             ## the hard scenarios on local 8B and the cloud, published to docs/results/
 	python eval/run_eval.py --tiers local --only hard --repeats 3 --prompt v2 --no-escalation --label hard-local-8b-v2 --publish
 	python eval/run_eval.py --tiers cloud --only hard --repeats 3 --prompt v2 --label hard-cloud-v2 --publish
+v3:               ## held-out cases on v2 (local and cloud), then prompt v3 on local 8B, hard and easy
+	python eval/run_eval.py --tiers local --ids h9_cgroup_oom_then_device_timeout,h10_one_off_crash_then_missing_binary --repeats 3 --prompt v2 --no-escalation --label holdout-local-8b-v2 --publish
+	python eval/run_eval.py --tiers cloud --ids h9_cgroup_oom_then_device_timeout,h10_one_off_crash_then_missing_binary --repeats 3 --prompt v2 --label holdout-cloud-v2 --publish
+	python eval/run_eval.py --tiers local --only hard --repeats 3 --prompt v3 --no-escalation --label hard-local-8b-v3 --publish
+	python eval/run_eval.py --tiers local --only easy --repeats 3 --prompt v3 --no-escalation --label local-8b-v3 --publish
+route:            ## routing policies simulated from the published v2 local and cloud batches (no model calls)
+	python eval/route_sim.py --local docs/results/local-8b-v2.csv docs/results/hard-local-8b-v2.csv docs/results/holdout-local-8b-v2.csv --cloud docs/results/cloud-v2.csv docs/results/hard-cloud-v2.csv docs/results/holdout-cloud-v2.csv --out docs/results/routing.md
 plot:             ## charts and table from docs/results/*.summary.json
 	python eval/plot.py
 lock:             ## pin exact versions after the first install

@@ -7,7 +7,7 @@ Testing Appendix.
 
 | Sub-agent | Current | Output schema (`agent/schemas.py`) |
 | --- | --- | --- |
-| triage | v1 | `TriageResult` |
+| triage | v3 (v1 and v2 frozen) | `TriageResult` |
 | hypothesis | planned | — |
 | probe | planned | — |
 | verify | planned | — |

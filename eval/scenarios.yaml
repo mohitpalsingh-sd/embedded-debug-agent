@@ -112,3 +112,23 @@ scenarios:
     platform: qemuarm64
     symptom: "the data partition never mounts"
     misleading_symptom: "the diagnostics daemon keeps crashing"
+
+  # ---------------- held out: written before prompt v3, same kind as h3 and h8 ----------------
+  - id: h9_cgroup_oom_then_device_timeout
+    log: samples/hard/h9_cgroup_oom_then_device_timeout.log
+    label: hang
+    difficulty: hard
+    holdout: true
+    why: "a log shipper is killed by its memory cgroup and restarts cleanly; the modem's USB device never appears; regex answers oom"
+    platform: raspberrypi4-64
+    symptom: "the modem never comes up after boot"
+    misleading_symptom: "something is eating all the memory"
+  - id: h10_one_off_crash_then_missing_binary
+    log: samples/hard/h10_one_off_crash_then_missing_binary.log
+    label: failed_unit
+    difficulty: hard
+    holdout: true
+    why: "the OTA updater segfaults once and restarts fine; the telematics gateway binary is missing (status=203/EXEC); regex answers crash_loop"
+    platform: imx8mp-evk
+    symptom: "the telematics gateway is not running"
+    misleading_symptom: "the OTA updater keeps crashing"

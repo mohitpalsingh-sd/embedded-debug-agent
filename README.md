@@ -103,7 +103,8 @@ python eval/plot.py      # docs/results/deployment.png and docs/results/README.m
 ```
 
 **Hard scenarios** (`samples/hard/`) are built so the regex baseline is wrong or blind; `--only hard` runs
-just those, and every summary splits accuracy by difficulty next to the baseline:
+just those, `--ids` runs named scenarios, and every summary splits accuracy by difficulty next to the baseline.
+Two of them (h9, h10) were written before prompt v3 and are reported as held out:
 
 ```bash
 python eval/run_eval.py --tiers local --only hard --repeats 3 --prompt v2 --no-escalation --label hard-local-8b-v2 --publish
@@ -118,6 +119,10 @@ A run that fails is recorded as an error row; the batch carries on. By default a
 twice escalates to the cloud, which is the tiered design at work; `--no-escalation` gives pure local
 numbers instead. A preflight check catches a missing model or key before the batch starts. Current results:
 [`docs/results/`](docs/results/README.md).
+
+**Routing policies** can be tried without calling a model: `eval/route_sim.py` replays logged local and cloud
+runs of the same scenarios and reports what each rule (all local, all cloud, "competing evidence tags go to
+the cloud", ...) would have scored and cost. `make route` writes `docs/results/routing.md`.
 
 To understand the code itself, open `docs/explorer.html` in a browser, or read `docs/code_map.md`.
 

@@ -1,0 +1,31 @@
+U-Boot 2024.01 (Oct 07 2026 - 09:02:11 +0000)
+DRAM:  3.9 GiB
+RPI 4 Model B (0xd03114)
+Starting kernel ...
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]
+[    0.000000] Linux version 6.6.22-v8 (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT Tue Oct  7 09:12:44 UTC 2026
+[    0.000000] Machine model: Raspberry Pi 4 Model B Rev 1.5
+[    1.102331] systemd[1]: systemd 255 running in system mode (+PAM +AUDIT ...)
+[    1.420118] systemd[1]: Reached target Basic System.
+[    1.502204] systemd[1]: Starting Log shipper...
+[    1.512118] systemd[1]: Started Log shipper.
+[    1.530221] systemd[1]: Starting Modem manager...
+[    6.811004] logshipper[733]: replaying 41210 buffered records from the last session
+[    7.402114] logshipper invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[    7.402301] memory: usage 262144kB, limit 262144kB, failcnt 1188
+[    7.402402] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/system.slice/logshipper.service,task_memcg=/system.slice/logshipper.service,task=logshipper,pid=733,uid=0
+[    7.402501] Memory cgroup out of memory: Killed process 733 (logshipper) total-vm:402112kB, anon-rss:259900kB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:612kB oom_score_adj:0
+[    7.431220] systemd[1]: logshipper.service: A process of this unit has been killed by the OOM killer.
+[    7.431402] systemd[1]: logshipper.service: Main process exited, code=killed, status=9/KILL
+[    7.431601] systemd[1]: logshipper.service: Failed with result 'oom-kill'.
+[    7.532001] systemd[1]: logshipper.service: Scheduled restart job, restart counter is at 1.
+[    7.540118] systemd[1]: Started Log shipper.
+[    7.812004] logshipper[781]: buffer trimmed to 5000 records, connected, resuming upload
+[    9.120113] logshipper[781]: uploaded batch 1 (5000 records)
+[   91.540114] systemd[1]: dev-ttyUSB2.device: Job dev-ttyUSB2.device/start timed out.
+[   91.540402] systemd[1]: Timed out waiting for device /dev/ttyUSB2.
+[   91.540600] systemd[1]: Dependency failed for Modem manager.
+[   91.540801] systemd[1]: modem-manager.service: Job modem-manager.service/start failed with result 'dependency'.
+[   91.541002] systemd[1]: Dependency failed for Telematics stack.
+[   91.620118] systemd[1]: Reached target Multi-User System.
+[  120.004113] logshipper[781]: uploaded batch 27 (5000 records)

@@ -72,7 +72,7 @@ def preflight(tiers: list[str], settings: Settings) -> list[str]:
                 if type(e).__name__ in ("AuthenticationError", "PermissionDeniedError", "NotFoundError"):
                     problems.append(f"The cloud check failed for '{settings.cloud_model}' ({type(e).__name__}: {e}).")
     return problems
-FIELDS = ["tier", "model", "prompt", "temperature", "scenario", "difficulty", "repeat", "prior", "label", "predicted", "correct",
+FIELDS = ["tier", "model", "prompt", "temperature", "scenario", "difficulty", "holdout", "repeat", "prior", "label", "predicted", "correct",
           "confidence", "baseline", "baseline_correct", "latency_ms", "in_tok", "out_tok", "cost_usd", "route",
           "escalated", "evidence_fidelity", "evidence_ok", "evidence_total", "error", "last_reply"]
 
@@ -81,8 +81,13 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
         temperature: float | None = None, local_model: str | None = None, cloud_model: str | None = None,
         label: str | None = None, publish: bool = False, publish_dir: Path | None = None,
         factory: Callable | None = None, no_escalation: bool = False, fail_fast: int = 3, check: bool = True,
-        only: str | None = None) -> dict:
+        only: str | None = None, ids: list[str] | None = None) -> dict:
     scenarios = yaml.safe_load(scenarios_path.read_text())["scenarios"]
+    if ids:
+        unknown = set(ids) - {sc["id"] for sc in scenarios}
+        if unknown:
+            raise BatchAborted(f"Unknown scenario id(s): {', '.join(sorted(unknown))}")
+        scenarios = [sc for sc in scenarios if sc["id"] in ids]
     if only:
         scenarios = [sc for sc in scenarios if sc.get("difficulty", "easy") == only]
         if not scenarios:
@@ -114,7 +119,8 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                     orch = Orchestrator(llm, decision, mem, settings.prompts_dir, out_dir / "runs", triage_prompt=settings.triage_prompt)
                     row = {"tier": tier, "prompt": settings.triage_prompt,
                            "temperature": "provider default" if tier == "cloud" else settings.temperature, "scenario": sc["id"],
-                           "difficulty": sc.get("difficulty", "easy"), "repeat": rep, "prior": prior, "label": sc["label"], "baseline": baseline,
+                           "difficulty": sc.get("difficulty", "easy"), "holdout": int(bool(sc.get("holdout"))),
+                           "repeat": rep, "prior": prior, "label": sc["label"], "baseline": baseline,
                            "baseline_correct": int(baseline == sc["label"]), "error": ""}
                     try:
                         r = orch.run_triage(lines, ctx, source=sc["log"])
@@ -150,7 +156,7 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
         "args": {"tiers": tiers, "repeats": repeats, "prompt": settings.triage_prompt, "temperature": settings.temperature,
                  "local_model": settings.local_model, "cloud_model": settings.cloud_model, "scenarios": str(scenarios_path.name),
                  "cloud_max_tokens": settings.cloud_max_tokens, "cloud_effort": settings.cloud_effort or "provider default",
-                 "no_escalation": no_escalation, "only": only or "all"},
+                 "no_escalation": no_escalation, "only": only or "all", "ids": ids or "all"},
         "notes": (["temperature applies to the local tier only: the cloud API no longer accepts sampling parameters, "
                    "so cloud runs use the provider's default sampling"] if "cloud" in tiers else []),
         "pricing_checked_on": pricing.get("checked_on"),
@@ -222,6 +228,7 @@ def summarize(rows: list[dict]) -> dict:
             "baseline_accuracy": round(sum(r["baseline_correct"] for r in honest) / len(honest), 3) if honest else None,
             "accuracy_with_misleading_prior": acc(mis),
             "anchoring_gap": round(acc(answered_honest) - acc(answered_mis), 3) if answered_honest and answered_mis else None,
+            "anchoring_paired": _paired_anchoring(rt),
             "consistency": round(sum(1 for v in multi if len(set(v)) == 1) / len(multi), 3) if multi else None,
             "mean_evidence_fidelity": _mean([r.get("evidence_fidelity") for r in ok]),
             "mean_latency_ms": _mean([r.get("latency_ms") for r in ok]),
@@ -259,8 +266,25 @@ def _by_difficulty(rt: list[dict]) -> dict:
             "baseline_accuracy": round(sum(r["baseline_correct"] for r in honest) / len(honest), 3) if honest else None,
             "accuracy_with_misleading_prior": round(sum(r["correct"] for r in mis) / len(mis), 3) if mis else None,
             "mean_evidence_fidelity": _mean([r.get("evidence_fidelity") for r in ok]),
+            "anchoring_paired": _paired_anchoring(rd),
         }
     return out
+
+
+def _paired_anchoring(rt: list[dict]) -> dict | None:
+    """Did the misleading symptom change the answer? Compares each scenario's honest and misleading run
+    for the same repeat. Unlike anchoring_gap, it cannot be skewed by which scenarios happen to have a
+    misleading variant (the first hard batch showed a 0.25 gap while the prior changed no answer)."""
+    pairs = {}
+    for r in rt:
+        pairs.setdefault((r["scenario"], r.get("repeat", 0)), {})[r["prior"]] = r
+    both = [(v["none"], v["misleading"]) for v in pairs.values() if "none" in v and "misleading" in v]
+    if not both:
+        return None
+    changed = sum(1 for h, m in both if h["predicted"] != m["predicted"])
+    return {"pairs": len(both), "changed": changed, "change_rate": round(changed / len(both), 3),
+            "flipped_to_wrong": sum(1 for h, m in both if h["correct"] and not m["correct"]),
+            "flipped_to_right": sum(1 for h, m in both if not h["correct"] and m["correct"])}
 
 
 def _per_scenario(rt: list[dict]) -> dict:
@@ -268,10 +292,16 @@ def _per_scenario(rt: list[dict]) -> dict:
     out = {}
     for r in rt:
         key = r["scenario"] + ("" if r["prior"] == "none" else " (misleading)")
-        e = out.setdefault(key, {"label": r["label"], "difficulty": r.get("difficulty", "easy"), "baseline": r.get("baseline", ""), "answers": {}, "correct": 0, "n": 0})
+        e = out.setdefault(key, {"label": r["label"], "difficulty": r.get("difficulty", "easy"), "holdout": bool(r.get("holdout")),
+                                 "baseline": r.get("baseline", ""), "answers": {}, "correct": 0, "n": 0, "_fid": []})
         e["answers"][r["predicted"]] = e["answers"].get(r["predicted"], 0) + 1
         e["correct"] += r["correct"]
         e["n"] += 1
+        if not r.get("error") and r.get("evidence_fidelity") not in (None, ""):
+            e["_fid"].append(r["evidence_fidelity"])
+    for e in out.values():
+        fid = e.pop("_fid")
+        e["fidelity"] = round(statistics.mean(fid), 3) if fid else None
     return out
 
 
@@ -291,11 +321,13 @@ if __name__ == "__main__":
     p.add_argument("--fail-fast", type=int, default=3, help="stop if the first N runs of a tier fail the same way (0 = never)")
     p.add_argument("--skip-preflight", action="store_true", help="do not check the model and key before starting")
     p.add_argument("--only", choices=["easy", "hard"], default=None, help="run only the easy or only the hard scenarios")
+    p.add_argument("--ids", default=None, help="comma list of scenario ids to run, e.g. the held-out cases")
     a = p.parse_args()
     try:
         res = run(Path(a.scenarios), a.tiers.split(","), a.repeats, Path(a.out), prompt=a.prompt, temperature=a.temperature,
                   local_model=a.local_model, cloud_model=a.cloud_model, label=a.label, publish=a.publish,
-                  no_escalation=a.no_escalation, fail_fast=a.fail_fast, check=not a.skip_preflight, only=a.only)
+                  no_escalation=a.no_escalation, fail_fast=a.fail_fast, check=not a.skip_preflight, only=a.only,
+                  ids=a.ids.split(",") if a.ids else None)
     except BatchAborted as e:
         print(e, file=sys.stderr)
         sys.exit(2)
@@ -304,7 +336,13 @@ if __name__ == "__main__":
         print(f"\n{t}: per scenario (label / regex / answers)")
         for sid, ps in m["per_scenario"].items():
             mark = "ok " if ps["correct"] == ps["n"] else "MISS"
-            print(f"  {mark} {sid:40} {ps['label']:11} regex={ps['baseline']:11} {ps['answers']}")
+            fid = "–" if ps["fidelity"] is None else f"{ps['fidelity']:.2f}"
+            tag = " [held out]" if ps.get("holdout") else ""
+            print(f"  {mark} {sid:44} {ps['label']:11} regex={ps['baseline']:11} fidelity={fid:4} {ps['answers']}{tag}")
+        ap = m.get("anchoring_paired")
+        if ap:
+            print(f"  misleading prior changed {ap['changed']} of {ap['pairs']} answers "
+                  f"({ap['flipped_to_wrong']} right→wrong, {ap['flipped_to_right']} wrong→right)")
     print("rows    ->", res["csv"])
     print("summary ->", res["summary_path"])
     if res["published"]:
