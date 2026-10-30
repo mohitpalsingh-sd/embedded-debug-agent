@@ -1,0 +1,301 @@
+\section{Results and revisions}
+\label{sec:results}
+
+The results are presented in the order they were obtained, because each one decided the next step.
+
+\subsection{Prompt v1 fabricated citations; v2 fixed them}
+\label{sec:v1v2}
+
+The first real run, Llama 3.1 8B on the out-of-memory sample, named the right class and cited three lines, numbered 2021,
+2042 and 2043, in a 46-line log (Appendix~\ref{app:outputs}, Output~1). The model had read the excerpt label \code{L0021}
+as the number 2021. Accuracy alone would have scored this run as perfect. We added a citation check and measured the
+problem over 30 runs, then wrote v2 with a worked citation example (Figure~\ref{fig:v1v2}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1, horizontal sep=1.6cm},
+  width=4.9cm, height=4.4cm, ybar, /pgf/bar width=14pt, symbolic x coords={v1,v2}, xtick=data, enlarge x limits=0.6,
+  ymin=0, nodes near coords, every node near coord/.append style={font=\scriptsize}, tick label style={font=\scriptsize},
+  title style={font=\sffamily\small\bfseries}, ylabel style={font=\scriptsize}]
+\nextgroupplot[title={Evidence fidelity}, ymax=1.2, ytick={0,0.5,1}]
+  \addplot[fill=good!70, draw=good] coordinates {(v1,0.26) (v2,1.00)};
+\nextgroupplot[title={Tokens per call}, ymax=2600]
+  \addplot[fill=local!60, draw=local] coordinates {(v1,1773) (v2,2037)};
+\nextgroupplot[title={Seconds per call}, ymax=22]
+  \addplot[fill=local!60, draw=local] coordinates {(v1,15.1) (v2,17.8)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Prompt v1 against v2, Llama 3.1 8B, seven easy scenarios, 30 runs each. Accuracy was 1.00 for both. v2 raised
+fidelity from 0.26 to 1.00 at a cost of 15\% more tokens and 18\% more time per call.}
+\label{fig:v1v2}
+\end{figure}
+
+\subsection{Deployment options on the easy scenarios}
+
+With v2 fixed, the same seven scenarios were run on each deployment option (Table~\ref{tab:easy}, Figure~\ref{fig:easyscatter}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Configuration} & \textbf{Errors} & \textbf{To cloud} & \textbf{Accuracy} & \textbf{Fidelity} & \textbf{Mean s} & \textbf{p95 s} & \textbf{Tokens} \\
+\midrule
+Local Llama 3.1 8B & 0 & -- & 1.00 & 1.00 & 16.8 & n/r & 2{,}037 \\
+Local Llama 3.2 3B, no fallback & 3 & -- & 1.00 & 0.89 & 12.5 & 24.7 & 2{,}841 \\
+Llama 3.2 3B, cloud fallback & 0 & 3 & 1.00 & 0.90 & 15.5 & 37.7 & 3{,}572 \\
+Cloud Claude Sonnet 5.5 & 0 & -- & 1.00 & 1.00 & 11.2 & n/r & 3{,}902 \\
+\bottomrule
+\end{tabular}
+\caption{Easy scenarios, prompt v2, 30 runs each. Accuracy is on honest-symptom runs. The cloud batch cost \$0.020 per call
+and \$0.61 in total. n/r: not recorded (the 95th-percentile metric was added after these batches).}
+\label{tab:easy}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=6cm, xmin=0, xmax=20, ymin=0.8, ymax=1.04, xlabel={seconds per call (mean)}, ylabel={evidence fidelity},
+  label style={font=\small}, tick label style={font=\scriptsize}, grid=major, grid style={draw=regex!40}]
+\addplot[only marks, mark=*, mark size=4.2pt, color=local] coordinates {(16.8,1.00)};
+\node[anchor=south east, font=\scriptsize] at (axis cs:16.6,1.003) {Local 8B};
+\addplot[only marks, mark=*, mark size=4.6pt, color=local!60] coordinates {(12.5,0.887)};
+\node[anchor=north, font=\scriptsize] at (axis cs:12.5,0.875) {Local 3B (3 errors)};
+\addplot[only marks, mark=*, mark size=5pt, color=esc] coordinates {(15.5,0.898)};
+\node[anchor=south east, font=\scriptsize] at (axis cs:15.2,0.905) {3B with cloud fallback};
+\addplot[only marks, mark=*, mark size=5.2pt, color=cloud] coordinates {(11.2,1.00)};
+\node[anchor=south east, font=\scriptsize] at (axis cs:11.0,1.003) {Cloud Sonnet 5.5};
+\end{axis}
+\end{tikzpicture}
+\caption{Easy scenarios: time against citation fidelity. The hosted model is the fastest option on this laptop; the 3B
+model is faster than 8B on average but cites less precisely and, with fallback, has the longest slow tail.}
+\label{fig:easyscatter}
+\end{figure}
+
+Every configuration scored 1.00 on accuracy, and so did the regex baseline. Two things still separated them. The hosted
+model was faster than the local 8B model on this laptop (11.2 against 16.8 seconds) for about two cents a call. And the 3B
+model's three errors were all on the same scenario: the GNSS crash loop under the symptom ``the kernel must be panicking''.
+With that prior, 3B did not answer \emph{panic}; it failed to produce a valid answer at all, twice, with ten schema
+violations (Appendix~\ref{app:outputs}, Output~4). With the honest symptom it answered correctly. The log's fault lines are
+ARM64 user-space faults that the kernel \emph{reports} (\code{unhandled level 2 translation fault ... in libgnssproto.so});
+primed to expect a kernel panic, the small model's output collapsed.
+
+Because accuracy could not distinguish anything here, we built the hard scenarios.
+
+\subsection{The hard scenarios separate the configurations}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Scenario} & \textbf{Label} & \textbf{Regex} & \textbf{8B, v2} & \textbf{Cloud, v2} & \textbf{8B, v3} \\
+\midrule
+h1 panic\_on\_oom & oom & \no~panic & \yes & \yes & \yes \\
+h2 hung\_task\_panic & hang & \no~panic & \yes & \yes & \yes \\
+h3 OOM red herring & failed\_unit & \no~oom & \no~oom & \yes & \no~oom \\
+h4 truncated, wrong DTB & no\_boot & \no~unknown & \yes & \yes & \yes \\
+h5 rootwait forever & no\_boot & \no~unknown & \yes & \yes & \yes \\
+h6 watchdog reset & hang & \no~unknown & \yes & \yes & \yes \\
+h7 3{,}000-line boot & crash\_loop & \yes & \yes & \yes & \yes \\
+h8 one-off user fault & hang & \no~crash\_loop & \no~crash\_loop & \yes & \no~crash\_loop \\
+h9 cgroup OOM, device timeout$^\ast$ & hang & \no~oom & \no~oom & \yes & \no~oom \\
+h10 one-off crash, missing binary$^\ast$ & failed\_unit & \no~crash\_loop & \yes & \yes & \no~crash\_loop \\
+\midrule
+\textbf{Honest symptom, 10 scenarios} & & \textbf{1} & \textbf{7} & \textbf{10} & \textbf{6} \\
+\textbf{Misleading symptom, 6 scenarios} & & \textbf{0} & \textbf{2} & \textbf{5} & \textbf{2} \\
+\bottomrule
+\end{tabular}
+\caption{Hard scenarios, honest symptom, three repeats each (all three repeats agreed in every cell). \no{} shows the wrong
+answer given. $^\ast$Held out: written before prompt v3. The 8B v2 and cloud v2 columns combine the h1--h8 and held-out batches.}
+\label{tab:hard}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.5cm, height=6cm, ybar, /pgf/bar width=11pt, ymin=0, ymax=1.25, symbolic x coords={Honest symptom,Misleading symptom},
+  xtick=data, enlarge x limits=0.42, ylabel={share of scenarios right}, legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=4, draw=none}, ytick={0,0.25,0.5,0.75,1},
+  nodes near coords, every node near coord/.append style={font=\tiny, rotate=90, anchor=west, /pgf/number format/fixed, /pgf/number format/precision=2},
+  label style={font=\small}, tick label style={font=\small}]
+\addplot[fill=regex, draw=regex!80!black] coordinates {(Honest symptom,0.10) (Misleading symptom,0.00)};
+\addplot[fill=local!60, draw=local] coordinates {(Honest symptom,0.70) (Misleading symptom,0.33)};
+\addplot[fill=local!25, draw=local] coordinates {(Honest symptom,0.60) (Misleading symptom,0.33)};
+\addplot[fill=cloud!60, draw=cloud] coordinates {(Honest symptom,1.00) (Misleading symptom,0.83)};
+\legend{Regex baseline, Local 8B v2, Local 8B v3, Cloud v2}
+\end{axis}
+\end{tikzpicture}
+\caption{Hard scenarios: share answered correctly, by configuration.}
+\label{fig:hard}
+\end{figure}
+
+Both models clear the regex baseline by a wide margin, which is the usefulness the project needed to show: regex got only
+the case designed to be fair to it. On the hard logs the hosted model was best on every axis measured: all ten scenarios
+right, 11.3 seconds and a 15.8-second 95th percentile, against 20.0 and 32.9 seconds for the local 8B model, at \$0.021 per
+call (\$0.75 for the 36-run h1--h8 batch). Its fidelity was 1.00 against 0.90 for the local model.
+
+\begin{finding}[The local model's misses share one pattern]
+All three misses by the local 8B model with v2 (h3, h8, h9) contain two failures, one of which recovered: a factory
+memory test killed on purpose and then reported \code{Deactivated successfully}; a daemon that segfaulted once and
+restarted cleanly; a log shipper killed by its memory cgroup and restarted. In each case the model picked the alarming
+failure that had recovered instead of the one whose effect lasted, in every repeat, and on h3 it ignored the honest symptom
+(``telematics never comes up''). Telling a transient failure from a persistent one is exactly the judgement a BSP engineer
+makes, and it is where the local model fell short.
+\end{finding}
+
+\subsection{Prompt v3 was rejected}
+\label{sec:v3}
+
+v3 added one rule aimed at that pattern (Section~\ref{sec:prompts}); its diff against v2 is that rule alone. Table~\ref{tab:v3}
+shows the outcome.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Llama 3.1 8B} & \textbf{Prompt v2} & \textbf{Prompt v3} \\
+\midrule
+Hard scenarios right, honest symptom & 7 of 10 & 6 of 10 \\
+\quad h3 and h8, the cases v3 was written for & 0 of 2 & 0 of 2 \\
+\quad h9 and h10, held out & 1 of 2 & 0 of 2 \\
+Easy scenarios, accuracy & 1.00 & 1.00 \\
+Easy scenarios, evidence fidelity & 1.00 & 0.88 \\
+Hard scenarios, evidence fidelity & 0.90 & 0.82 \\
+Tokens per call, hard & 2{,}050 & 2{,}157 \\
+\bottomrule
+\end{tabular}
+\caption{Prompt v2 against v3 on the same scenarios. v3 fixed none of its targets, turned a correct held-out answer (h10)
+into a wrong one, and made citations less precise on easy logs.}
+\label{tab:v3}
+\end{table}
+
+Under the acceptance rule v3 fails on every count, and v2 remains the default. The held-out cases did their job: without
+them, v3's damage to h10 would not have been seen. Section~\ref{sec:prompts} records what this suggests about worked
+examples against abstract rules.
+
+\subsection{Misleading symptoms: anchoring on both tiers}
+\label{sec:anchoring}
+
+The first summary metric for anchoring compared accuracy with and without the misleading symptom across different sets of
+scenarios, and reported a gap of 0.25 for the local model when the misleading symptom had changed no answer: the gap came
+only from which scenarios happened to have a misleading variant. We replaced it with a paired measure (Table~\ref{tab:anchoring}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Configuration} & \textbf{Answers changed} & \textbf{Which, and how} \\
+\midrule
+Local 8B v2, easy & 0 of 3 & -- \\
+Local 8B v2, hard & 1 of 6 & h10: \emph{failed\_unit} $\rightarrow$ \emph{crash\_loop} under ``the OTA updater keeps crashing'' \\
+Cloud v2, easy & 0 of 3 & -- \\
+Cloud v2, hard & 1 of 6 & h9: \emph{hang} $\rightarrow$ \emph{oom} under ``something is eating all the memory'' \\
+Local 8B v3, hard & 0 of 6 & h3, h8, h9, h10 wrong with or without the misleading symptom \\
+Local 3B v2, easy & 1 of 3 & crash loop: valid answer $\rightarrow$ no valid answer under ``the kernel must be panicking'' \\
+\bottomrule
+\end{tabularx}
+\caption{Paired anchoring: for each scenario run with both symptoms, did the misleading one change the answer? Counted per
+scenario; each change held in all three repeats.}
+\label{tab:anchoring}
+\end{table}
+
+\begin{finding}[When a misleading symptom wins]
+On the original hard scenarios, misleading symptoms changed no answer on either tier. Both flips happened on held-out
+scenarios where the misleading symptom pointed at \emph{a real failure in the log that had already recovered}. Neither the
+red herring alone nor the wrong belief alone fooled the hosted model; together they did. The hosted model is not immune to
+anchoring, and the risk is greatest exactly when the user's belief and an alarming-but-irrelevant log line agree.
+\end{finding}
+
+\subsection{Routing: hosted accuracy at two-thirds of the cost}
+\label{sec:routing}
+
+Because every v2 scenario was run on both tiers, routing rules can be evaluated without new calls: a rule sees only what is
+known before a model call (the regex evidence tags), picks a tier, and takes that tier's logged answer, time and cost.
+Table~\ref{tab:routing} and Figure~\ref{fig:routing} show 78 runs that exist on both tiers.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Policy} & \textbf{Accuracy} & \textbf{Easy} & \textbf{Hard} & \textbf{To cloud} & \textbf{Cost per call} & \textbf{Mean s} \\
+\midrule
+All local & 0.73 & 1.00 & 0.56 & 0\% & \$0.0000 & 18.9 \\
+All cloud & 0.96 & 1.00 & 0.94 & 100\% & \$0.0209 & 11.5 \\
+\textbf{Competing tags $\rightarrow$ cloud} & \textbf{0.96} & \textbf{1.00} & \textbf{0.94} & \textbf{62\%} & \textbf{\$0.0136} & \textbf{12.8} \\
+No evidence $\rightarrow$ cloud & 0.73 & 1.00 & 0.56 & 12\% & \$0.0022 & 18.7 \\
+Competing tags or no evidence $\rightarrow$ cloud & 0.96 & 1.00 & 0.94 & 73\% & \$0.0158 & 12.6 \\
+Oracle (needs the answer; ceiling) & 0.96 & 1.00 & 0.94 & 27\% & \$0.0065 & 16.3 \\
+\bottomrule
+\end{tabular}
+\caption{Routing policies replayed over logged v2 runs (78 runs on both tiers, honest and misleading symptoms). A call
+routed to the cloud makes no local call first; local calls cost \$0; a failed run counts as wrong.}
+\label{tab:routing}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=5.6cm, xmin=-0.001, xmax=0.024, ymin=0.68, ymax=1.0, xlabel={cost per call (USD)}, ylabel={accuracy},
+  scaled x ticks=false, xtick={0,0.005,0.01,0.015,0.02}, xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3},
+  label style={font=\small}, tick label style={font=\scriptsize}, grid=major, grid style={draw=regex!40}]
+\addplot[only marks, mark=*, mark size=3.5pt, color=local] coordinates {(0,0.73)};
+\node[anchor=south west, font=\scriptsize] at (axis cs:-0.0004,0.745) {all local};
+\addplot[only marks, mark=*, mark size=3.5pt, color=cloud] coordinates {(0.0209,0.96)};
+\node[anchor=north east, font=\scriptsize] at (axis cs:0.0207,0.952) {all cloud};
+\addplot[only marks, mark=*, mark size=4pt, color=esc] coordinates {(0.0136,0.96)};
+\node[anchor=north, font=\scriptsize] at (axis cs:0.0136,0.952) {competing tags};
+\addplot[only marks, mark=square*, mark size=3pt, color=det] coordinates {(0.0065,0.96)};
+\node[anchor=north, font=\scriptsize] at (axis cs:0.0065,0.952) {oracle};
+\addplot[only marks, mark=*, mark size=3pt, color=regex] coordinates {(0.0022,0.73)};
+\node[anchor=north west, font=\scriptsize] at (axis cs:0.0024,0.722) {no evidence};
+\end{axis}
+\end{tikzpicture}
+\caption{Routing policies: cost against accuracy. ``Competing tags $\rightarrow$ cloud'' reaches the hosted model's accuracy
+at 65\% of its cost and is still faster than local. The oracle shows how much a sharper signal could save.}
+\label{fig:routing}
+\end{figure}
+
+The rule ``if regex finds more than one kind of failure, ask the cloud'' matches the hosted model's accuracy at about
+two-thirds of its cost and remains faster than the laptop. It is the first decision-model rule supported by data rather
+than assumed, and it is the next step (Section~\ref{sec:future}). Two caveats: the hard scenarios were designed around
+competing signals, so they are rich in multiple tags, and the share sent to the cloud must be re-measured on real board
+captures; and the 0.96 ceiling reflects the hosted model's one anchoring flip, which no tag-based rule can see.
+
+\subsection{Defects found by testing}
+
+Testing found defects in the agent, its evaluation and its documentation, each fixed with a test that would have caught it
+(Table~\ref{tab:defects}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{2.7cm}X}
+\toprule
+\textbf{What a run showed} & \textbf{Found by} & \textbf{Fix} \\
+\midrule
+Right class, citations on lines that do not exist & Citation check & Prompt v2 \\
+\code{messages.create()} rejected \code{temperature} & First cloud call & Iteration 3b: no sampling parameters \\
+An unquoted date in the pricing file crashed summaries & Test suite & Iteration 3c \\
+A batch failed 30 times in a second: model never pulled & A batch run & Iteration 3d: preflight, fail-fast \\
+3B results silently included 3 cloud answers & Escalation count & Iteration 3d: \code{--no-escalation}, split \\
+Excerpt was one line for logs with a banner but no evidence & Building the hard set & Iteration 4 \\
+A failed run's reply was lost & 3B format collapse & Iteration 4: last reply kept \\
+Anchoring gap of 0.25 when no answer changed & Reading per-scenario results & Iteration 5: paired metric \\
+A diagram showed the wrong retry behaviour & Simulators checked against the code & Documentation fix \\
+\bottomrule
+\end{tabularx}
+\caption{Defects found by tests and evaluation, and their fixes.}
+\label{tab:defects}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=4.6cm, ybar, /pgf/bar width=14pt, ymin=0, ymax=92, symbolic x coords={P1,2,3,3b,3c,3d,4,5},
+  xtick=data, nodes near coords, every node near coord/.append style={font=\scriptsize}, ylabel={automated tests},
+  xlabel={iteration}, label style={font=\small}, tick label style={font=\scriptsize}]
+\addplot[fill=trace!55, draw=trace] coordinates {(P1,30) (2,35) (3,46) (3b,50) (3c,52) (3d,56) (4,70) (5,79)};
+\end{axis}
+\end{tikzpicture}
+\caption{The automated test suite by iteration. Each fix arrived with the test that would have caught the problem; the suite
+runs offline against the mock model in about a second.}
+\label{fig:tests}
+\end{figure}

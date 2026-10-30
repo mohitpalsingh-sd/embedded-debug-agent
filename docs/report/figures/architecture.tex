@@ -1,0 +1,51 @@
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize, node distance=3mm,
+  box/.style={draw=#1, fill=#1!8, rounded corners=2pt, line width=0.7pt, align=center, minimum height=8.5mm, inner sep=2pt},
+  plan/.style={draw=#1, fill=white, rounded corners=2pt, line width=0.7pt, dashed, align=center, minimum height=8.5mm, inner sep=2pt, text=muted},
+  zone/.style={draw=regex, rounded corners=4pt, line width=0.5pt, inner sep=5pt},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.7pt, color=#1},
+  arr/.default=ink]
+% inputs
+\node[box=trace, minimum width=3.0cm] (user) {User intake\\[-1pt]{\tiny symptom, claimed image, platform}};
+\node[box=trace, minimum width=3.0cm, right=6mm of user] (log) {Captured serial log\\[-1pt]{\tiny replay transport}};
+\node[plan=trace, minimum width=3.0cm, right=6mm of log] (tree) {Yocto build tree\\[-1pt]{\tiny buildhistory, vmlinux}};
+\node[box=esc, minimum width=2.6cm, right=6mm of tree] (human) {Human approver\\[-1pt]{\tiny T2 experiments}};
+% host
+\node[box=ink, minimum width=14.6cm, below=9mm of $(log)!0.5!(tree)$, fill=trace!10, draw=trace] (orch) {\textbf{Orchestrator}: deterministic Python; runs the loop, calls the decision model, enforces the gate};
+\node[box=local, minimum width=2.15cm, below left=4mm and -2.1cm of orch.south west] (triage) {\textbf{Triage}\\[-1pt]{\tiny built}};
+\node[plan=cloud, minimum width=2.15cm, right=2mm of triage] (hyp) {Hypothesis};
+\node[plan=cloud, minimum width=2.15cm, right=2mm of hyp] (probe) {Probe};
+\node[plan=cloud, minimum width=2.15cm, right=2mm of probe] (verify) {Verify};
+\node[plan=cloud, minimum width=2.15cm, right=2mm of verify] (regr) {Regression};
+\node[plan=cloud, minimum width=2.15cm, right=2mm of regr] (skep) {Skeptic};
+\node[box=det, minimum width=3.5cm, below=4mm of triage.south west, anchor=north west] (obs) {Observe (no AI)\\[-1pt]{\tiny banner, evidence, regex, excerpt}};
+\node[box=det, minimum width=3.4cm, right=2mm of obs] (dec) {Decision model v1\\[-1pt]{\tiny none / local / cloud / human}};
+\node[box=det, minimum width=3.4cm, right=2mm of dec] (chk) {Checks\\[-1pt]{\tiny schema, citations, image claim}};
+\node[box=det, minimum width=3.4cm, right=2mm of chk] (mem) {Case memory\\[-1pt]{\tiny provisional until promoted}};
+\begin{scope}[on background layer]
+\node[zone, fit=(orch)(triage)(skep)(obs)(mem), label={[font=\sffamily\scriptsize\bfseries,rotate=90,anchor=south,text=muted]west:Host (engineer's laptop)}] (host) {};
+\end{scope}
+% model tiers
+\node[box=local, minimum width=3.6cm, below=8mm of obs.south west, anchor=north west] (ollama) {Ollama, local\\[-1pt]{\tiny Llama 3.1 8B, 3.2 3B}};
+\node[box=cloud, minimum width=3.6cm, right=3mm of ollama] (api) {Anthropic API, cloud\\[-1pt]{\tiny Claude Sonnet 5.5}};
+\node[box=det, minimum width=2.4cm, right=3mm of api] (mock) {Mock\\[-1pt]{\tiny tests, demo}};
+\node[box=esc, minimum width=3.4cm, right=3mm of mock] (gate) {Risk gate T0 to T3\\[-1pt]{\tiny built, not yet wired}};
+% target
+\node[plan=trace, minimum width=2.6cm, below=8mm of ollama.south west, anchor=north west] (serial) {Serial};
+\node[plan=trace, minimum width=2.6cm, right=2mm of serial] (adb) {ADB};
+\node[plan=trace, minimum width=2.6cm, right=2mm of adb] (ssh) {SSH};
+\node[plan=trace, minimum width=2.6cm, right=2mm of ssh] (pwr) {Power control};
+\node[plan=ink, minimum width=13.9cm, below=4mm of serial.south west, anchor=north west] (board) {Target board: Yocto or LE image with systemd on ARM64 (Raspberry Pi, i.MX8MP, Qualcomm; qemuarm64)};
+% arrows
+\draw[arr=trace] (user.south) -- (user.south |- orch.north);
+\draw[arr=trace] (log.south) -- (log.south |- orch.north);
+\draw[arr=trace, dashed] (tree.south) -- (tree.south |- orch.north);
+\draw[arr=esc, dashed] (human.south) -- (human.south |- orch.north);
+\draw[arr=local, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (ollama.north) -- (ollama.north |- host.south);
+\draw[arr=cloud, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (api.north) -- (api.north |- host.south);
+\draw[arr=det, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (mock.north) -- (mock.north |- host.south);
+\draw[arr=esc, dashed] (gate.north) -- (gate.north |- host.south);
+\draw[arr=ink, dashed] (pwr.north) |- ($(gate.south)+(0,-3.5mm)$) -- (gate.south);
+% legend
+\node[anchor=north west, font=\sffamily\tiny, text=muted] at ($(board.south west)+(0,-1.5mm)$) {Solid: built and measured in this report.\quad Dashed: designed, planned for later phases.};
+\end{tikzpicture}

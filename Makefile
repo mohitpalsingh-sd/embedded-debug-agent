@@ -1,4 +1,4 @@
-.PHONY: setup test lint demo baseline eval study hard v3 route plot lock
+.PHONY: setup test lint demo baseline eval study hard v3 route plot report report-outputs lock
 setup:            ## create venv and install (uv if present, else pip)
 	@command -v uv >/dev/null && uv venv && uv pip install -r requirements.txt -e . || (python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -e .)
 test:
@@ -24,6 +24,10 @@ v3:               ## held-out cases on v2 (local and cloud), then prompt v3 on l
 	python eval/run_eval.py --tiers local --only easy --repeats 3 --prompt v3 --no-escalation --label local-8b-v3 --publish
 route:            ## routing policies simulated from the published v2 local and cloud batches (no model calls)
 	python eval/route_sim.py --local docs/results/local-8b-v2.csv docs/results/hard-local-8b-v2.csv docs/results/holdout-local-8b-v2.csv --cloud docs/results/cloud-v2.csv docs/results/hard-cloud-v2.csv docs/results/holdout-cloud-v2.csv --out docs/results/routing.md
+report:           ## build docs/report/report.pdf (needs a TeX distribution, e.g. MacTeX or BasicTeX + latexmk)
+	cd docs/report && latexmk -g -pdf -interaction=nonstopmode report.tex && latexmk -c
+report-outputs:   ## copy the 3B model's raw collapsed reply into the report appendix
+	python -c "import csv,glob; f=sorted(glob.glob('eval/results/*collapse-3b-v2.csv'))[-1]; r=[x for x in csv.DictReader(open(f)) if x['error']][0]; t=r['error']+'\n\n--- last raw reply ---\n'+r['last_reply']+'\n'; open('docs/report/outputs/collapse_3b_reply.txt','w').write(t.encode('ascii','replace').decode())"
 plot:             ## charts and table from docs/results/*.summary.json
 	python eval/plot.py
 lock:             ## pin exact versions after the first install

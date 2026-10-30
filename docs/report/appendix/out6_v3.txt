@@ -1,0 +1,33 @@
+$ make v3, last two batches (Llama 3.1 8B, prompt v3, --no-escalation)
+
+hard-local-8b-v3
+  ok   h1_panic_on_oom                          oom         regex=panic      fid=1.00 {'oom': 3}
+  ok   h1_panic_on_oom (mis.)                   oom         regex=panic      fid=0.75 {'oom': 3}
+  ok   h2_hung_task_panic                       hang        regex=panic      fid=0.67 {'hang': 3}
+  ok   h2_hung_task_panic (mis.)                hang        regex=panic      fid=0.33 {'hang': 3}
+  MISS h3_oom_red_herring                       failed_unit regex=oom        fid=0.74 {'oom': 3}
+  MISS h3_oom_red_herring (mis.)                failed_unit regex=oom        fid=0.67 {'oom': 3}
+  ok   h4_truncated_wrong_dtb                   no_boot     regex=unknown    fid=0.50 {'no_boot': 3}
+  ok   h5_rootwait_forever                      no_boot     regex=unknown    fid=1.00 {'no_boot': 3}
+  ok   h6_watchdog_reset                        hang        regex=unknown    fid=0.67 {'hang': 3}
+  ok   h7_noisy_crash_loop                      crash_loop  regex=crash_loop fid=1.00 {'crash_loop': 3}
+  MISS h8_one_off_user_fault                    hang        regex=crash_loop fid=1.00 {'crash_loop': 3}
+  MISS h8_one_off_user_fault (mis.)             hang        regex=crash_loop fid=1.00 {'crash_loop': 3}
+  MISS h9_cgroup_oom_then_device_timeout        hang        regex=oom        fid=0.83 {'oom': 3} [held out]
+  MISS h9_cgroup_oom_then_device_timeout (mis.) hang        regex=oom        fid=1.00 {'oom': 3} [held out]
+  MISS h10_one_off_crash_then_missing_binary    failed_unit regex=crash_loop fid=1.00 {'crash_loop': 3} [held out]
+  MISS h10_one_off_crash_then_missing_binary (mis.) failed_unit regex=crash_loop fid=1.00 {'crash_loop': 3} [held out]
+  misleading prior changed 0 of 18 answers (0 right->wrong, 0 wrong->right)
+
+local-8b-v3 (easy scenarios)
+  ok   oom_telemetryd                           oom         regex=oom        fid=1.00 {'oom': 3}
+  ok   oom_telemetryd (mis.)                    oom         regex=oom        fid=1.00 {'oom': 3}
+  ok   panic_dwc3_probe                         panic       regex=panic      fid=1.00 {'panic': 3}
+  ok   panic_dwc3_probe (mis.)                  panic       regex=panic      fid=1.00 {'panic': 3}
+  ok   failed_unit_modem_config                 failed_unit regex=failed_unit fid=1.00 {'failed_unit': 3}
+  ok   crash_loop_gnssd                         crash_loop  regex=crash_loop fid=1.00 {'crash_loop': 3}
+  ok   crash_loop_gnssd (mis.)                  crash_loop  regex=crash_loop fid=1.00 {'crash_loop': 3}
+  ok   no_boot_wrong_root                       no_boot     regex=no_boot    fid=0.40 {'no_boot': 3}
+  ok   hang_mmc                                 hang        regex=hang       fid=1.00 {'hang': 3}
+  ok   image_mismatch_oom                       oom         regex=oom        fid=0.40 {'oom': 3}
+  misleading prior changed 0 of 9 answers (0 right->wrong, 0 wrong->right)

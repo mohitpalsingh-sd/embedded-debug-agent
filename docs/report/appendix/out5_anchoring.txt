@@ -1,0 +1,18 @@
+$ make v3, first two batches (held-out cases, prompt v2)
+
+holdout-local-8b-v2 (Llama 3.1 8B)
+  MISS h9_cgroup_oom_then_device_timeout        hang        regex=oom        fid=0.83 {'oom': 3}
+  MISS h9_cgroup_oom_then_device_timeout (mis.) hang        regex=oom        fid=1.00 {'oom': 3}
+  ok   h10_one_off_crash_then_missing_binary    failed_unit regex=crash_loop fid=1.00 {'failed_unit': 3}
+  MISS h10_one_off_crash_then_missing_binary (misleading) failed_unit regex=crash_loop  fidelity=1.00 {'crash_loop': 3}
+  misleading prior changed 3 of 6 answers (3 right->wrong, 0 wrong->right)
+
+holdout-cloud-v2 (Claude Sonnet 5.5)
+  ok   h9_cgroup_oom_then_device_timeout        hang        regex=oom        fid=0.96 {'hang': 3}
+  MISS h9_cgroup_oom_then_device_timeout (mis.) hang        regex=oom        fid=1.00 {'oom': 3}
+  ok   h10_one_off_crash_then_missing_binary    failed_unit regex=crash_loop fid=1.00 {'failed_unit': 3}
+  ok   h10_one_off_crash_then_missing_binary (misleading) failed_unit regex=crash_loop  fidelity=1.00 {'failed_unit': 3}
+  misleading prior changed 3 of 6 answers (3 right->wrong, 0 wrong->right)
+
+Misleading symptoms: h9 "something is eating all the memory"; h10 "the OTA updater keeps crashing".
+"3 of 6" counts runs; each change is one scenario, repeated three times.

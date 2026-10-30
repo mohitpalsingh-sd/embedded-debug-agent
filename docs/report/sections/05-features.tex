@@ -1,0 +1,80 @@
+\section{Context, evaluation and safety features}
+\label{sec:features}
+
+The project includes all three kinds of feature the course describes. Context handling and safety are part of the agent;
+the evaluation process is described in Section~\ref{sec:evaluation}.
+
+\subsection{Context handling}
+
+\begin{itemize}
+\item \textbf{Session intake.} Every input is optional: the symptom, a suspected cause, the image the user believes is
+flashed, a known-good image, the Yocto build tree, the platform, and policy flags (\code{--privacy}, \code{--offline}).
+With none, the agent reads the log cold.
+\item \textbf{Excerpting.} The model reads an excerpt, not the whole log: on the out-of-memory sample, 21 of 46 lines; on a
+3{,}000-line boot, about 30. This keeps cost roughly constant as logs grow. Testing found that the excerpt fell back to a
+single line for logs with a kernel banner but no evidence line; that bug, present since Phase~1, was fixed in iteration~4.
+\item \textbf{Image identity.} If the user names an image, it is compared with the kernel banner; a mismatch (a wrong A/B
+slot, a flash that did not take) is reported before any diagnosis is trusted.
+\item \textbf{Case memory.} Each answer is stored with its provenance (inferred from logs, confirmed by a test, or confirmed
+by bisection), confidence, platform and the user's description. Lookup is scoped to the platform, so a Qualcomm finding is
+never served for an NXP board, and only an entry a human has promoted can answer without a model.
+\end{itemize}
+
+\subsection{The decision model}
+\label{sec:decision}
+
+Before every model call, a decision model chooses the compute: no model, the local tier, the cloud tier, or a human. Version~1
+is a table (triage goes to the local tier by default) plus hard policy limits (Table~\ref{tab:routes}). It chooses compute,
+never actions: what may touch the board is the gate's decision alone. Section~\ref{sec:routing} evaluates a data-driven
+replacement for the table.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Route} & \textbf{Chosen when} \\
+\midrule
+No model & A trusted memory entry matches the failure's fingerprint on this platform \\
+Local & The capability map says so (triage, by default), or the cloud is barred \\
+Cloud & The map says so, or the local model failed twice and the cloud is allowed \\
+Human & The local model failed twice and the cloud is barred (\code{--privacy}, \code{--offline}, or the cloud budget is spent) \\
+\bottomrule
+\end{tabularx}
+\caption{Decision model v1. Policy flags are hard limits; nothing overrides \code{--privacy}.}
+\label{tab:routes}
+\end{table}
+
+\subsection{Safety and responsible-use features}
+\label{sec:gate}
+
+\begin{itemize}
+\item \textbf{Output verification.} Every cited line is checked against the log: does the line exist, and does it contain
+the quoted text? Each citation is ``ok'', ``wrong line number'', ``not in log'' or ``out of range''. Evidence fidelity, the
+share of citations that are ok, is a first-class metric. This feature found the most important defect in the project
+(Section~\ref{sec:v1v2}).
+\item \textbf{Priors stay priors.} Context is labelled as such in the template, and the evaluation measures whether a
+misleading symptom changes the answer (Section~\ref{sec:anchoring}).
+\item \textbf{A risk gate for actions} (built and tested; nothing calls it until live probes exist). Every proposed action is
+classified before it reaches the board (Table~\ref{tab:tiers}); a command that writes is reclassified upward whatever the
+agent declared; T2 needs a complete pre-approval statement and a human yes; T3 is never executed by the agent.
+\item \textbf{Human review of memory.} New knowledge is provisional until a human promotes it.
+\item \textbf{Privacy and credentials.} \code{--privacy} keeps logs on the machine by barring the cloud tier. No key or
+captured log is ever committed; the repository lists the environment variables instead.
+\item \textbf{Cost transparency.} Every call records its tier, model, tokens, latency and, when priced, dollars.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Tier} & \textbf{What it is} & \textbf{Changes the board} & \textbf{Approval} \\
+\midrule
+T0 & Read logs, journal and build-tree artefacts on the host & No & None \\
+T1 & Read-only probe on the target (for example \code{cat /proc/meminfo}) & No & Automatic \\
+T2 & Controlled fault test to confirm or refute a hypothesis & Runtime state; may hang the board & Human, after a complete statement \\
+T3 & Candidate fix (unit override, kernel parameter) & Persistent & Never by the agent; a human applies it \\
+\bottomrule
+\end{tabularx}
+\caption{Risk tiers enforced by the gate. The pre-approval statement for T2 names the hypothesis, the expected and the refuting observation, the exact command and the recovery path.}
+\label{tab:tiers}
+\end{table}

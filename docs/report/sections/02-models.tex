@@ -1,0 +1,49 @@
+\section{Models, APIs and platforms}
+\label{sec:models}
+
+Every model call goes through one small interface: a client with a \code{complete(system, user)} method that returns
+the reply text and its token counts. Three clients implement it (Table~\ref{tab:models}). Which one answers a given call
+is decided per call by the decision model described in Section~\ref{sec:decision}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lp{3.1cm}p{3.3cm}X}
+\toprule
+\textbf{Tier} & \textbf{Model} & \textbf{Served by} & \textbf{Role and settings} \\
+\midrule
+Local & Llama 3.1 8B (default 4-bit quantized tag \code{llama3.1:8b}) & Ollama on the engineer's laptop (MacBook Air) & Default tier for triage. JSON-only output mode, temperature 0, no per-call cost, logs never leave the machine. \\
+Local & Llama 3.2 3B (\code{llama3.2:3b}) & Ollama & Smaller local option, measured for the deployment study. \\
+Cloud & Claude Sonnet 5.5 (\code{claude-sonnet-5-5}) & Anthropic Messages API, Python SDK & Hosted tier. No sampling parameters (see below), a token cap of at least 8{,}000 to leave room for the model's adaptive thinking, priced from a rates file. \\
+Mock & Deterministic rule-based client & In process & Applies the regex rules and returns valid JSON; used by the 79 automated tests and the demo, so they need no key, server or network. \\
+\bottomrule
+\end{tabularx}
+\caption{Model tiers. All three clients implement the same interface, so swapping models for an experiment changes one setting.}
+\label{tab:models}
+\end{table}
+
+\subsection{Why these models}
+
+The local models represent the self-hosted option an engineer can actually run on a laptop: open weights, quantized,
+served by Ollama with no infrastructure. The 8B model is the default local tier; the 3B model tests how far quality falls
+when the model shrinks. The hosted model represents a current frontier model behind a commercial API. Using one local
+model family and one hosted model keeps the comparison interpretable for a course project; Section~\ref{sec:future} lists
+the comparisons we would add.
+
+\subsection{Two facts about the hosted API that changed the design}
+
+\paragraph{Sampling parameters are gone.} The first hosted call failed with \code{TypeError: Messages.create() got an
+unexpected keyword argument 'temperature'}. Anthropic's Python SDK 1.0 removed \code{temperature}, \code{top_p} and
+\code{top_k}~\cite{sdkchange}, and newer API versions reject them. The cloud client therefore sends none, and the cloud
+tier always runs at the provider's default sampling. The local tier still runs at temperature~0. This is a practical
+difference between the deployment options: the hosted tier cannot be made fully repeatable by the caller.
+
+\paragraph{Pricing.} Claude Sonnet 5.5 was priced at \$2 per million input tokens and \$10 per million output
+tokens when checked on 26 October 2026~\cite{sonnetpricing}. The rates live in a configuration file with the date and source
+they were copied from; the loader rejects anything that is not a number, after a stray period once turned \code{null} into
+text. Local calls are reported in seconds rather than dollars unless a per-hour host cost is configured.
+
+\subsection{Platform}
+
+All runs in this report were made on one MacBook Air (Apple silicon) running macOS, Python~3.15, the agent, and Ollama.
+The command-line interface, the evaluation harness and the test suite run on macOS and Linux; Windows support was
+deliberately deferred. Yocto builds and the Raspberry~Pi bench (Section~\ref{sec:future}) need a Linux build host.

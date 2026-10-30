@@ -1,0 +1,15 @@
+--- prompts/triage/v2.md
++++ prompts/triage/v3.md
+@@ -1,2 +1,2 @@
+-# Triage sub-agent — system prompt v2
++# Triage sub-agent — system prompt v3
+ 
+@@ -43,2 +43,8 @@
+    about hardware you cannot see in the log.
++7. When the log shows more than one failure, answer with the one that explains the state the board ends in.
++   A failure that recovered is context, not the cause: a unit that later reports `Deactivated successfully`
++   or `Finished`, a service that restarted once and then logged that it is running or ready, a process that a
++   test deliberately stressed. Prefer the failure whose effect is still present at the end of the log: a unit
++   that stays failed, a device that never appears, a dependency that never starts. Name the recovered failure
++   in `notes` so the engineer knows you saw it.
+ 

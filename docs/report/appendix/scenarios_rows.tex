@@ -1,0 +1,17 @@
+\texttt{oom\_\allowbreak{}telemetryd} & easy & oom & oom & qemuarm64 & ``telemetry stopped reporting about a minute after boot''\newline\textit{misleading:} ``I think the USB modem driver is crashing the board'' \\
+\texttt{panic\_\allowbreak{}dwc3\_\allowbreak{}probe} & easy & panic & panic & qemuarm64 & ``board reboots a few seconds into kernel boot''\newline\textit{misleading:} ``probably ran out of memory, we added a big service last week'' \\
+\texttt{failed\_\allowbreak{}unit\_\allowbreak{}modem\_\allowbreak{}config} & easy & failed\_unit & failed\_unit & qemuarm64 & ``telematics stack never comes up but the board stays alive'' \\
+\texttt{crash\_\allowbreak{}loop\_\allowbreak{}gnssd} & easy & crash\_loop & crash\_loop & qemuarm64 & ``GNSS daemon keeps dying''\newline\textit{misleading:} ``the kernel must be panicking'' \\
+\texttt{no\_\allowbreak{}boot\_\allowbreak{}wrong\_\allowbreak{}root} & easy & no\_boot & no\_boot & qemuarm64 & ``nothing after the kernel starts'' \\
+\texttt{hang\_\allowbreak{}mmc} & easy & hang & hang & qemuarm64 & ``boot stalls for minutes then gives up'' \\
+\texttt{image\_\allowbreak{}mismatch\_\allowbreak{}oom} & easy & oom & oom & qemuarm64 & ``flashed image 2 this morning, telemetry dies''\newline\textit{claimed image:} \texttt{6.6.52-\allowbreak{}yocto-\allowbreak{}standard-\allowbreak{}image2} \\
+\texttt{h1\_\allowbreak{}panic\_\allowbreak{}on\_\allowbreak{}oom} & hard & oom & panic \no & raspberrypi4-64 & ``board resets under load after about a minute''\newline\textit{misleading:} ``looks like a kernel driver bug, it panics every time'' \\
+\texttt{h2\_\allowbreak{}hung\_\allowbreak{}task\_\allowbreak{}panic} & hard & hang & panic \no & imx8mp-evk & ``board resets a few minutes after boot''\newline\textit{misleading:} ``I think it is a kernel panic in the SD driver'' \\
+\texttt{h3\_\allowbreak{}oom\_\allowbreak{}red\_\allowbreak{}herring} & hard & failed\_unit & oom \no & qemuarm64 & ``telematics never comes up on the factory-test image''\newline\textit{misleading:} ``memory problem, the OOM killer keeps firing'' \\
+\texttt{h4\_\allowbreak{}truncated\_\allowbreak{}wrong\_\allowbreak{}dtb} & hard & no\_boot & unknown \no & imx8mp-evk & ``nothing on the console after U-Boot'' \\
+\texttt{h5\_\allowbreak{}rootwait\_\allowbreak{}forever} & hard & no\_boot & unknown \no & raspberrypi4-64 & ``boot stops after the kernel starts, no login prompt'' \\
+\texttt{h6\_\allowbreak{}watchdog\_\allowbreak{}reset} & hard & hang & unknown \no & imx8mp-evk & ``board reboots by itself during boot'' \\
+\texttt{h7\_\allowbreak{}noisy\_\allowbreak{}crash\_\allowbreak{}loop} & hard & crash\_loop & crash\_loop & raspberrypi4-64 & ``camera service is not running'' \\
+\texttt{h8\_\allowbreak{}one\_\allowbreak{}off\_\allowbreak{}user\_\allowbreak{}fault} & hard & hang & crash\_loop \no & qemuarm64 & ``the data partition never mounts''\newline\textit{misleading:} ``the diagnostics daemon keeps crashing'' \\
+\texttt{h9\_\allowbreak{}cgroup\_\allowbreak{}oom\_\allowbreak{}then\_\allowbreak{}device\_\allowbreak{}timeout} & held out & hang & oom \no & raspberrypi4-64 & ``the modem never comes up after boot''\newline\textit{misleading:} ``something is eating all the memory'' \\
+\texttt{h10\_\allowbreak{}one\_\allowbreak{}off\_\allowbreak{}crash\_\allowbreak{}then\_\allowbreak{}missing\_\allowbreak{}binary} & held out & failed\_unit & crash\_loop \no & imx8mp-evk & ``the telematics gateway is not running''\newline\textit{misleading:} ``the OTA updater keeps crashing'' \\

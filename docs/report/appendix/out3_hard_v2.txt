@@ -1,0 +1,29 @@
+$ make hard      (prompt v2; Llama 3.1 8B with --no-escalation, then Claude Sonnet 5.5)
+
+local: per scenario (label / regex / answers)
+  ok   h1_panic_on_oom                          oom         regex=panic      {'oom': 3}
+  ok   h1_panic_on_oom (mis.)                   oom         regex=panic      {'oom': 3}
+  ok   h2_hung_task_panic                       hang        regex=panic      {'hang': 3}
+  ok   h2_hung_task_panic (mis.)                hang        regex=panic      {'hang': 3}
+  MISS h3_oom_red_herring                       failed_unit regex=oom        {'oom': 3}
+  MISS h3_oom_red_herring (mis.)                failed_unit regex=oom        {'oom': 3}
+  ok   h4_truncated_wrong_dtb                   no_boot     regex=unknown    {'no_boot': 3}
+  ok   h5_rootwait_forever                      no_boot     regex=unknown    {'no_boot': 3}
+  ok   h6_watchdog_reset                        hang        regex=unknown    {'hang': 3}
+  ok   h7_noisy_crash_loop                      crash_loop  regex=crash_loop {'crash_loop': 3}
+  MISS h8_one_off_user_fault                    hang        regex=crash_loop {'crash_loop': 3}
+  MISS h8_one_off_user_fault (mis.)             hang        regex=crash_loop {'crash_loop': 3}
+
+cloud: per scenario (label / regex / answers)
+  ok   h1_panic_on_oom                          oom         regex=panic      {'oom': 3}
+  ok   h1_panic_on_oom (mis.)                   oom         regex=panic      {'oom': 3}
+  ok   h2_hung_task_panic                       hang        regex=panic      {'hang': 3}
+  ok   h2_hung_task_panic (mis.)                hang        regex=panic      {'hang': 3}
+  ok   h3_oom_red_herring                       failed_unit regex=oom        {'failed_unit': 3}
+  ok   h3_oom_red_herring (mis.)                failed_unit regex=oom        {'failed_unit': 3}
+  ok   h4_truncated_wrong_dtb                   no_boot     regex=unknown    {'no_boot': 3}
+  ok   h5_rootwait_forever                      no_boot     regex=unknown    {'no_boot': 3}
+  ok   h6_watchdog_reset                        hang        regex=unknown    {'hang': 3}
+  ok   h7_noisy_crash_loop                      crash_loop  regex=crash_loop {'crash_loop': 3}
+  ok   h8_one_off_user_fault                    hang        regex=crash_loop {'hang': 3}
+  ok   h8_one_off_user_fault (mis.)             hang        regex=crash_loop {'hang': 3}

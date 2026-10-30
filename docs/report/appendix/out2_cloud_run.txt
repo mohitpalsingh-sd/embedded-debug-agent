@@ -1,0 +1,32 @@
+$ eda triage samples/oom_kill.log --tier cloud --prompt v2
+
+Triage: oom  confidence 0.95   tier=cloud model=claude-sonnet-5-5 attempts=1 escalated=False
+        latency=7405ms tokens=2322/1145 cost=$0.0161
+The kernel OOM killer killed telemetryd (pid 812) after its memory use grew while it was building an
+upload backlog. systemd then recorded the unit as failed with result 'oom-kill'.
+
+L0019  [   18.223019] telemetryd[812]: upload backlog 1240 records, allocating batch buffers
+       why: telemetryd begins allocating batch buffers for a growing upload backlog, which precedes the OOM event.
+L0020  [   31.907720] telemetryd[812]: upload backlog 9870 records, allocating batch buffers
+       why: The backlog is much larger than before and telemetryd is still allocating, which fits steadily
+            growing memory use.
+L0021  [   44.118205] telemetryd invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP),
+       order=0, oom_score_adj=0
+       why: The kernel OOM killer was invoked by telemetryd's own allocation.
+L0040  [   44.120201] [    812]     0   812   460800   403085  3391488        0             0 telemetryd
+       why: In the task table, telemetryd has an RSS of 403085 pages, far more than gnssd's 910, so it is the
+            dominant memory consumer.
+L0041  [   44.120300] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_mem...
+       why: This is a global OOM (CONSTRAINT_NONE), not a cgroup limit, and it selected telemetryd as the victim.
+L0042  [   44.120401] Out of memory: Killed process 812 (telemetryd) total-vm:1843200kB, anon-rss:1612340kB,
+       file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:3312kB oom_score_adj:0
+       why: This is the kill line. It shows about 1.6 GB of anonymous RSS in the killed process.
+L0045  [   44.190302] systemd[1]: telemetryd.service: Failed with result 'oom-kill'.
+       why: systemd confirms the unit failure was caused by the OOM kill.
+baseline (rules): oom  agrees=True   prompt=v2
+evidence fidelity: 7/7 cited lines are real and verbatim (1.00)
+notes: No user symptom or flashed image was stated, so symptom_consistent is null and the banner cannot be
+checked against an expected image. The hardware name is 'linux,dummy-virt (DT)', which is a QEMU virtual
+machine and not a physical board, though the platform was listed as unknown. The excerpt has elisions (the
+'...' lines), so the Mem-Info details and the call trace were not visible. The log does not show why the
+backlog grew.

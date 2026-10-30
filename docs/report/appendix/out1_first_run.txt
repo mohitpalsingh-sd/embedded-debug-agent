@@ -1,0 +1,21 @@
+$ eda triage samples/oom_kill.log --tier local --privacy --platform qemuarm64 \
+    --symptom "telemetry dies a minute after boot"
+
+Triage: oom  confidence 0.90   tier=local model=llama3.1:8b attempts=1 escalated=False
+        latency=16266ms tokens=1454/232
+The telemetry service ran out of memory and was killed by the OOM killer.
+
+line   evidence
+L2021  telemetryd invoked oom-killer: ...
+       why: This line indicates that the OOM killer was invoked for the telemetry service.
+L2042  Out of memory: Killed process 812 (telemetryd) ...
+       why: This line confirms that the OOM killer killed the telemetry service due to memory exhaustion.
+L2043  systemd[1]: telemetryd.service: A process of this unit has been killed by the OOM killer.
+       why: This line shows that systemd detected the OOM killer's action and marked the service as failed.
+baseline (rules): oom  agrees=True
+
+--- the same reply replayed through today's citation check (evidence.py) ---
+L2021  wrong_line_no   (text actually at L0021)
+L2042  wrong_line_no   (text actually at L0042)
+L2043  wrong_line_no   (text actually at L0043)
+evidence fidelity: 0/3 (0.00)

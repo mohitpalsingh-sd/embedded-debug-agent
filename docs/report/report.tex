@@ -1,0 +1,134 @@
+% Embedded Debug Agent: AAI-530 final project report
+% Build:  latexmk -pdf report.tex    (or upload the whole docs/report folder to Overleaf)
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- fonts and encoding
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage[scaled=0.90]{helvet}
+\renewcommand{\ttdefault}{txtt}
+\usepackage{microtype}
+
+% ---------------------------------------------------------------- layout
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,multirow,array}
+\usepackage{caption,subcaption}
+\usepackage{float}
+\usepackage{pifont}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
+
+% ---------------------------------------------------------------- colours (match the explorer and diagrams)
+\definecolor{ink}{HTML}{17232B}
+\definecolor{muted}{HTML}{56656D}
+\definecolor{trace}{HTML}{1C6A86}
+\definecolor{local}{HTML}{1F8A70}
+\definecolor{cloud}{HTML}{6B4FBB}
+\definecolor{esc}{HTML}{C27A12}
+\definecolor{bad}{HTML}{C0412C}
+\definecolor{good}{HTML}{2F7D4F}
+\definecolor{det}{HTML}{7B8890}
+\definecolor{soft}{HTML}{EEF2F1}
+\definecolor{regex}{HTML}{9AA6AE}
+
+% ---------------------------------------------------------------- headings, headers
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}Embedded Debug Agent}
+\fancyhead[R]{\sffamily\small\color{muted}AAI-530 Final Project, draft of 29 October 2026}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont={bf,sf},margin=8pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------- helpers
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\yes}{\textcolor{good}{\ding{51}}}
+\newcommand{\no}{\textcolor{bad}{\ding{55}}}
+\newcommand{\planned}{\textcolor{muted}{\textit{planned}}}
+\newtcolorbox{finding}[1][]{colback=soft,colframe=trace,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries\small,title={#1}}
+\newtcolorbox{caveat}[1][]{colback=white,colframe=esc,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries\small,title={#1}}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,
+  frame=single,rulecolor=\color{regex},backgroundcolor=\color{soft},xleftmargin=4pt,xrightmargin=4pt,showstringspaces=false,
+  literate={—}{{---}}1 {–}{{--}}1 {→}{{$\rightarrow$}}1 {“}{{``}}1 {”}{{''}}1 {’}{{'}}1 {‘}{{`}}1 {…}{{\ldots}}1 {×}{{$\times$}}1
+           {≥}{{$\geq$}}1 {✓}{{\ding{51}}}1 {✗}{{\ding{55}}}1 {│}{{|}}1 {╭}{{+}}1 {╮}{{+}}1 {╰}{{+}}1 {╯}{{+}}1 {─}{{-}}1 {━}{{-}}1 {┃}{{|}}1}
+
+\hypersetup{pdftitle={Embedded Debug Agent: AAI-530 Final Project Report},pdfauthor={Mohit Pal Singh}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title
+\begin{titlepage}
+\vspace*{1.2cm}
+{\sffamily\color{trace}\Large AAI-530 Large Language Model Engineering\par}
+\vspace{0.4cm}
+{\sffamily\bfseries\color{ink}\fontsize{26}{31}\selectfont An Autonomous Debug Agent for\\Embedded Linux Boot Failures\par}
+\vspace{0.4cm}
+{\sffamily\color{muted}\Large Host-resident, multi-tier LLM triage with verified evidence,\\ measured on local and hosted models\par}
+\vspace{1.2cm}
+% Team: add teammates' names here.
+{\large Mohit Pal Singh\par}
+\vspace{0.2cm}
+{\color{muted}University of San Diego, M.S. in Applied Artificial Intelligence\par}
+\vspace{0.2cm}
+{\color{muted}Draft of 29 October 2026\par}
+\vfill
+\begin{tcolorbox}[colback=soft,colframe=soft,arc=2pt]
+\textbf{Abstract.} Embedded and BSP engineers often diagnose a board that worked on one image and fails on the next with
+little more than a serial log. We built an agent that runs on the engineer's host, reads the log, classifies the failure
+with a large language model, and returns a diagnosis whose cited log lines are checked against the log itself. The agent
+can use a self-hosted open-weight model (Llama~3.1~8B or 3.2~3B through Ollama) or a hosted model (Claude Sonnet~5.5),
+chosen per call by a decision model. On seven clean scenarios every configuration, and a twelve-pattern regular-expression
+baseline, scored 100\%. On ten harder scenarios built so the baseline is wrong or blind, the baseline scored 10\%, the local
+8B model 70\% and the hosted model 100\%, at about two cents and eleven seconds per diagnosis against twenty seconds on a
+laptop. A citation check revealed that the first prompt fabricated most of its line references while still naming the
+right failure class; a revised prompt raised citation fidelity from 0.26 to 1.00. A further prompt revision was rejected on
+held-out cases. Simulated over logged runs, a simple routing rule matched hosted accuracy at 65\% of the hosted cost. We
+also found that a misleading symptom from the user can flip both models' answers when it points at a real failure that
+had already recovered.
+\end{tcolorbox}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{sections/00-guide}
+\input{sections/01-introduction}
+\input{sections/02-models}
+\input{sections/03-design}
+\input{sections/04-prompts}
+\input{sections/05-features}
+\input{sections/06-evaluation}
+\input{sections/07-results}
+\input{sections/08-limitations}
+\input{sections/09-ethics}
+\input{sections/10-ai-use}
+\input{sections/11-future}
+
+\input{sections/99-references}
+
+\clearpage
+\appendix
+\input{appendix/appendix}
+
+\end{document}

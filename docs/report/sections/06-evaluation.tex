@@ -1,0 +1,97 @@
+\section{Test cases and evaluation}
+\label{sec:evaluation}
+
+\subsection{Scenarios}
+
+Ground truth comes from construction: each scenario is a serial log with a known cause, so the right answer is known
+before any model sees it. There are seventeen scenarios (Appendix~\ref{app:tests} lists all of them):
+
+\begin{itemize}
+\item \textbf{Seven easy scenarios}, one per failure class plus an image-mismatch case, which the regex baseline gets
+right. They check that nothing basic breaks.
+\item \textbf{Eight hard scenarios} (h1--h8), built so the baseline is wrong or blind while the log still holds enough for a
+careful reader: a panic caused by memory exhaustion, a hang turned into a panic, an out-of-memory red herring, a capture
+that stops after the bootloader, a root device that never appears, a watchdog reset, a 3{,}000-line boot, and a one-off
+user-space fault next to the real failure.
+\item \textbf{Two held-out hard scenarios} (h9, h10), written after the first hard results but before prompt v3, of the same
+kind as the two cases v3 targeted. They are reported separately so v3 is not judged only on the cases it was written for.
+\end{itemize}
+
+Nine scenarios also run with a \textbf{misleading symptom}, a plausible but wrong user belief (``the kernel must be
+panicking''), to measure whether the user's prior drags the answer. Hard labels follow the ``deepest cause'' rule and were
+confirmed by the team's BSP engineer. The logs are synthetic, written to resemble Raspberry~Pi, i.MX8MP and QEMU
+captures; Section~\ref{sec:limitations} discusses what that means.
+
+\subsection{Metrics}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Metric} & \textbf{Definition} \\
+\midrule
+Accuracy & Share of honest-symptom runs whose fault class matches the label; a failed run counts as wrong \\
+Regex baseline & The same for the twelve-pattern classifier, the bar a model must clear \\
+Evidence fidelity & Share of cited lines that exist and contain the quoted text \\
+Paired anchoring & For scenarios run with both symptoms: how many answers the misleading symptom changed, and in which direction \\
+Consistency & Share of scenario-and-symptom groups whose repeats all agree \\
+Latency & Mean and 95th-percentile seconds per call, summed over retries \\
+Tokens and cost & Input plus output tokens per call; dollars when the tier is priced \\
+Errors and escalations & Runs with no valid answer; local calls answered by the cloud after two failures \\
+\bottomrule
+\end{tabularx}
+\caption{Metrics reported for every batch.}
+\label{tab:metrics}
+\end{table}
+
+\textbf{Acceptance rule for revisions.} A prompt revision is adopted only if, on the same scenarios, hard-scenario accuracy
+does not fall, easy-scenario accuracy stays at 1.00, evidence fidelity does not fall, and held-out cases are reported
+separately. Prompt v2 passed; v3 failed (Section~\ref{sec:v3}).
+
+\subsection{The evaluation harness}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/evalflow}}
+\caption{One evaluation batch. Preflight stops a batch whose model or key is unavailable; a batch whose first three runs
+fail the same way stops without writing anything; otherwise every run, failed or not, becomes a row.}
+\label{fig:evalflow}
+\end{figure}
+
+Each batch runs one configuration (tier, model, prompt) over a set of scenarios, three repeats each, with and without the
+misleading symptom where one exists. Local batches use \code{--no-escalation} so that their numbers are purely local.
+Results are written as a CSV of rows and a JSON summary, and published under a label so this report can cite them.
+Table~\ref{tab:batches} lists the eleven published batches.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llllr}
+\toprule
+\textbf{Label} & \textbf{Model} & \textbf{Prompt} & \textbf{Scenarios} & \textbf{Runs} \\
+\midrule
+local-8b-v1 & Llama 3.1 8B & v1 & easy & 30 \\
+local-8b-v2 & Llama 3.1 8B & v2 & easy & 30 \\
+cloud-v2 & Claude Sonnet 5.5 & v2 & easy & 30 \\
+local-3b-v2 & Llama 3.2 3B, no fallback & v2 & easy & 30 \\
+tiered-3b-cloud-v2 & Llama 3.2 3B, cloud fallback & v2 & easy & 30 \\
+hard-local-8b-v2 & Llama 3.1 8B & v2 & h1--h8 & 36 \\
+hard-cloud-v2 & Claude Sonnet 5.5 & v2 & h1--h8 & 36 \\
+holdout-local-8b-v2 & Llama 3.1 8B & v2 & h9, h10 & 12 \\
+holdout-cloud-v2 & Claude Sonnet 5.5 & v2 & h9, h10 & 12 \\
+hard-local-8b-v3 & Llama 3.1 8B & v3 & h1--h10 & 48 \\
+local-8b-v3 & Llama 3.1 8B & v3 & easy & 30 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Total}} & \textbf{324} \\
+\bottomrule
+\end{tabular}
+\caption{Published batches. Exploratory runs (single command-line runs, a batch that failed before its model was pulled,
+a capture of the 3B model's malformed reply) are reported where relevant but not counted here.}
+\label{tab:batches}
+\end{table}
+
+\begin{caveat}[How much the numbers can carry]
+At temperature 0 the local model's three repeats are identical, so for local batches the effective sample is the number of
+scenarios, not runs: ten hard scenarios and six misleading variants. Differences such as 7 of 10 against 10 of 10 show a
+clear direction on a small, synthetic set; they are not statistically strong. A flip under a misleading symptom is one
+scenario repeated three times, not three independent events.
+\end{caveat}

@@ -1,0 +1,7 @@
+\code{fault_class} & yes & One of no\_boot, panic, oom, failed\_unit, crash\_loop, hang, unknown \\
+\code{confidence} & yes & Number between 0 and 1 \\
+\code{summary} & yes & One or two sentences in plain words \\
+\code{evidence} & yes & 1 to 10 items, each \{line\_no, text, why\}; at least one is required \\
+\code{kernel_version} & no & From the Linux version banner, or null \\
+\code{symptom_consistent} & no & Whether the user's symptom fits the log: true, false or null \\
+\code{notes} & no & Anything the engineer must check, or null \\

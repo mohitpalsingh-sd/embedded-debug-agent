@@ -1,0 +1,56 @@
+\section{How AI tools were used during development}
+\label{sec:aiuse}
+
+This project was built with heavy, deliberate use of an AI assistant, and we report it plainly.
+
+\subsection{Tools}
+
+\begin{itemize}
+\item \textbf{Claude (Anthropic), in a chat-based workflow.} Used for project selection and literature checks (with web
+search), the architecture document, essentially all of the code, tests and prompts as reviewable patches, the
+documentation, the interactive explorer and diagrams, and the first draft of this report.
+\item \textbf{The models under study} (Llama 3.1 8B, Llama 3.2 3B, Claude Sonnet 5.5) were subjects of the evaluation, not
+development tools.
+\end{itemize}
+
+\subsection{Division of work and responsibility}
+
+The AI assistant wrote; the team member applied every change, ran every test and experiment on his own machine, supplied
+the domain judgement, and made every decision. Specifically, he chose the project and its scope, dropped Windows support,
+chose to apply patches by hand rather than give the assistant direct repository access, confirmed the labels of the hard
+scenarios as the team's BSP engineer, and accepted or rejected each proposed step. Every number in this report comes from
+runs he made; the assistant computed summaries from pasted outputs and published result files, not from memory. The team
+takes responsibility for the code, the results and this report.
+
+\subsection{How AI output was verified, modified or rejected}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{AI output} & \textbf{How it was checked} & \textbf{Outcome} \\
+\midrule
+All code changes & 79 automated tests, run before every commit; real batches & Kept when green; several fixes (Table~\ref{tab:defects}) \\
+Excerpt function (Phase 1) & Building the hard set & \textbf{Bug found}: one-line excerpts; fixed with a test \\
+Cloud client (assumed \code{temperature} was accepted) & The first real cloud call & \textbf{Wrong}: rewritten for the new SDK \\
+Retry-behaviour diagram & Interactive simulators checked against the Python & \textbf{Wrong}: diagram corrected \\
+Architecture claim that memory code was reused from a prior course & Review of the code & \textbf{Wrong}: claim corrected; no reuse \\
+Claim that published kernel-agent work offered ARM64 resources & Questioned by the team member & \textbf{Overstated}: retracted \\
+Prompt v3 & Held-out cases and the acceptance rule & \textbf{Rejected} on evidence \\
+Proposed hard-case labels & The team's BSP engineer & Confirmed before any run \\
+Shell commands with inline comments & Running them in zsh & \textbf{Broke}: commands reissued without comments \\
+An earlier project idea (a plain-language document simplifier) & The team member's judgement & \textbf{Rejected} as too modest for the course \\
+\bottomrule
+\end{tabularx}
+\caption{AI-generated work and how it was verified. Several errors were caught only because the work was tested on real runs.}
+\label{tab:aiverify}
+\end{table}
+
+\subsection{How AI shaped the workflow}
+
+The assistant made a fast build-measure-revise loop possible: an iteration typically went from a measured failure to a
+tested patch in one sitting. Two practices kept that speed from becoming a liability: every claim had to survive a real run
+(several did not), and every fix arrived with a test that would have caught the problem. The same speed is also a risk worth
+naming: it is easy to accept plausible code that one has not fully read. The interactive explorer, the code map and the
+function-by-function walkthrough were built partly to counter that, so the team member could understand every file before
+building on it.

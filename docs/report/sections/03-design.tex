@@ -1,0 +1,92 @@
+\section{System design and workflow}
+\label{sec:design}
+
+\subsection{Architecture}
+
+The agent runs on the engineer's host, never on the board: a crashed or hung target cannot take down the program
+diagnosing it. Figure~\ref{fig:architecture} shows the full design. Parts drawn solid were built and are measured in this
+report; dashed parts are designed and planned for later phases, so the figure does not overstate what exists.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/architecture}}
+\caption{Architecture. The orchestrator is deterministic Python; only the sub-agents call a model, and only Triage exists
+today. The decision model chooses which compute tier answers each call; the risk gate (built and tested, not yet wired)
+decides whether an action may touch the board.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Design principles}
+
+Seven rules govern the design; each later section refers back to them.
+
+\begin{enumerate}
+\item \textbf{Intelligence lives on the host.} The target is the patient, never the doctor.
+\item \textbf{Read-only by default, write by exception.} Observation flows freely; anything that changes the board passes
+a gate that gets stricter as risk rises.
+\item \textbf{Every intervention is a stated experiment.} Before touching the board the agent states the hypothesis, the
+expected observation, the observation that would refute it, the exact command, and the recovery path.
+\item \textbf{Learned knowledge carries provenance.} Memory records how a cause was established and on which platform, and
+is trusted only after a human validates it.
+\item \textbf{Common core, vendor adapters.} Kernel, systemd and Yocto behaviour is shared across silicon; boot chains,
+flashing tools and transports are not, and sit behind an adapter, the way a BSP sits under a common kernel.
+\item \textbf{Claim only what was tested.} The design targets any ARM64 board; the report claims only what was run.
+\item \textbf{User context is a prior, not ground truth.} The user's symptom, suspected cause and claimed image speed up
+diagnosis and can all be wrong; each enters as a candidate the evidence can overturn.
+\end{enumerate}
+
+\subsection{The Phase-1 pipeline}
+
+Figure~\ref{fig:pipeline} shows what happens for one log. Steps 1, 2, 4, 5 and 6 are plain Python; only step 3 calls a
+model. The command-line tool (\code{eda triage}) and the evaluation harness run the same pipeline.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/pipeline}}
+\caption{One triage run. Functions are the real names in the code. A reply that fails validation is retried once with
+the error attached; a local call that fails twice is routed again by the decision model, which sends it to the cloud if
+policy allows. A trusted memory entry answers without any model.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Observe.} The log is read; the kernel version is taken from the \code{Linux version} banner; every line is
+tested against a priority-ordered table of failure patterns and tagged; the regex verdict becomes both a hint to the model
+and the baseline it must beat; a fingerprint of the first evidence line (numbers and addresses blanked) keys case memory.
+An \emph{excerpt} of the log is built for the model: evidence lines with three lines of context, stack-trace lines and the
+banner, each prefixed with its line number. When a log has no evidence line at all, the excerpt is the first and last
+30 lines, because the absence of an error is itself the clue.
+\item \textbf{Decide.} Case memory is consulted; a trusted match answers without a model. Otherwise the decision model
+picks the tier (Section~\ref{sec:decision}).
+\item \textbf{Triage.} The payload combines a session-context block and the excerpt; the system prompt is a versioned file;
+the model's reply must be one JSON object.
+\item \textbf{Check.} The reply is parsed and validated against the output schema; each cited line is checked against the
+log; a claimed image is compared with the kernel banner.
+\item \textbf{Memory.} The answer is stored as a provisional entry with provenance, confidence and platform.
+\item \textbf{Report.} Everything is written to a JSON report and shown as a terminal panel with the cost when priced.
+\end{enumerate}
+
+\subsection{Components and their status}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+\textbf{Component} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+Observe layer, regex baseline, excerpt & \yes & Deterministic; fixed in iteration 4 (excerpt fallback) \\
+Triage sub-agent and prompts v1--v3 & \yes & v2 is the default; v3 rejected (Section~\ref{sec:v3}) \\
+LLM clients: Ollama, Anthropic, mock & \yes & Cloud client sends no sampling parameters \\
+Decision model v1 (capability map and policy) & \yes & Routing rule from Section~\ref{sec:routing} is the next step \\
+Citation check, image-identity check & \yes & Citation check from iteration 2; image check from Phase 1 \\
+Case memory with provenance and promotion & \yes & Trusted path covered by tests, not yet seen in a real run \\
+Risk gate T0--T3 & \yes & Built and tested; nothing calls it until probes exist \\
+Evaluation harness, plots, routing simulator & \yes & Preflight, fail-fast, cost, difficulty split, paired anchoring \\
+Hypothesis, Probe, Verify, Regression, Skeptic & \planned & Specified in the architecture document \\
+Serial, ADB, SSH and power transports & \planned & Interfaces fixed; replay transport only \\
+Raspberry Pi and i.MX bench, real fault corpus & \planned & Hardware bring-up is the next phase \\
+\bottomrule
+\end{tabularx}
+\caption{What exists today and what is designed but not yet built.}
+\label{tab:status}
+\end{table}

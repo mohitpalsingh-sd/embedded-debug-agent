@@ -1,0 +1,42 @@
+\section{Ethical and responsible-use considerations}
+\label{sec:ethics}
+
+The risks below are the ones specific to an agent that diagnoses, and will later act on, physical devices.
+
+\paragraph{Physical consequences.} A wrong action on a board can hang it, corrupt storage or brick it. Phase~1 is read-only;
+the design keeps it that way by default. Every proposed action passes a gate (Table~\ref{tab:tiers}); a command that writes is
+reclassified upward whatever the agent claims; controlled fault tests need a stated experiment, a verified recovery path and a
+human yes; fixes are never applied by the agent.
+
+\paragraph{Hallucinated evidence.} We measured it: the first prompt cited nonexistent lines in about three of every four
+citations while naming the right failure. The citation check now makes this visible on every run. It checks that a quoted
+line exists, not that the model's explanation of it is right; the ``why'' text remains unverified.
+
+\paragraph{Over-reliance and anchoring.} A confident, well-formatted diagnosis invites trust. Two effects work against the
+engineer here. Automation bias: the engineer may accept a wrong answer. And the reverse: the engineer's own wrong belief can
+steer the model, which we observed on both tiers when the belief matched a failure that had recovered
+(Section~\ref{sec:anchoring}). Mitigations: context is labelled as a prior, citations let the engineer check the evidence, the
+regex verdict is shown alongside, and memory is provisional until a human promotes it. Confidence calibration was not
+measured and should not be relied on.
+
+\paragraph{Privacy, sensitive data and intellectual property.} Serial logs can contain serial numbers, network addresses,
+customer identifiers and, on badly configured images, secrets printed at boot. Sending them to a hosted model moves them off
+the bench. \code{--privacy} and \code{--offline} bar the cloud tier entirely; the local tier keeps logs on the laptop. All logs in
+this project are synthetic: no employer or customer log was used, which also keeps the repository publishable. Before using
+the hosted tier on real logs, a team should check the provider's data-retention terms and its own data-handling rules. Model
+licences (the Llama community licence, the hosted API's terms) apply to any deployment.
+
+\paragraph{Bias and fairness of the evaluation.} The test data was written with AI assistance from the same vendor as the
+hosted model, and labelled by one engineer (Section~\ref{sec:limitations}). We report this rather than correct for it.
+
+\paragraph{Transparency.} Every report records the model, tier, prompt version, tokens, time and cost of each call, and every
+answer comes with its evidence. Section~\ref{sec:aiuse} discloses how AI was used to build the project.
+
+\paragraph{Accessibility.} The agent is a command-line tool, which suits its users but excludes others; the visual explorer
+and diagrams pair colour with text labels. Prompts and outputs are English-only.
+
+\paragraph{Misuse.} An agent that probes devices could be pointed at devices one is not authorised to touch. The design is
+read-only by default, scoped to boards the engineer owns, and contains no exploitation capability.
+
+\paragraph{Human oversight, summarised.} A human decides what reaches the board (T2 approval), what the agent learns (memory
+promotion), whether the cloud may be used (\code{--privacy}), and whether a prompt revision ships (the acceptance rule).

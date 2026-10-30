@@ -1,0 +1,18 @@
+\begin{tikzpicture}[font=\sffamily\scriptsize, node distance=4mm,
+  b/.style={draw=#1, fill=#1!8, rounded corners=2pt, line width=0.7pt, align=center, minimum height=9mm, text width=2.2cm, inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.7pt, color=#1}, arr/.default=trace]
+\node[b=trace] (pre) {\textbf{Preflight}\\model served?\\key accepted?};
+\node[b=trace, right=of pre] (loop) {\textbf{Loop}\\tier $\times$ scenario\\$\times$ repeat $\times$ prior};
+\node[b=esc, right=of loop] (run) {\textbf{Run}\\full pipeline\\(Figure~\ref{fig:pipeline})};
+\node[b=det, right=of run] (row) {\textbf{Row}\\answer, fidelity, tokens,\\time, cost, error};
+\node[b=good, right=of row] (sum) {\textbf{Summarize}\\accuracy by difficulty,\\paired anchoring};
+\node[b=cloud, below=6mm of sum] (pub) {\textbf{Publish}\\docs/results/\\label.csv, .json};
+\node[b=cloud, left=of pub] (plot) {\textbf{plot.py}\\chart and table};
+\node[b=cloud, left=of plot] (route) {\textbf{route\_sim.py}\\routing policies\\replayed, no model};
+\node[b=bad, above=9mm of pre] (stop) {\textbf{BatchAborted}\\nothing written};
+\draw[arr] (pre) -- (loop); \draw[arr] (loop) -- (run); \draw[arr] (run) -- (row); \draw[arr] (row) -- (sum); \draw[arr] (sum) -- (pub);
+\draw[arr] (pub) -- (plot); \draw[arr] (plot) -- (route);
+\draw[arr=bad] (pre) -- node[left, font=\sffamily\tiny, text=bad]{problem} (stop);
+\draw[arr=bad, dashed] ([xshift=4mm]row.north) |- node[pos=0.75, above, font=\sffamily\tiny, text=bad]{first 3 runs of a tier fail the same way} (stop.east);
+\draw[arr, dashed] ([xshift=-4mm]row.north) -- ++(0,3.5mm) -| node[pos=0.25, below, font=\sffamily\tiny, text=trace]{next run} (loop.north);
+\end{tikzpicture}

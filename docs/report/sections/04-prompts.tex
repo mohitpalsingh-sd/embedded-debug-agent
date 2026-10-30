@@ -1,0 +1,66 @@
+\section{Prompt and instruction strategy}
+\label{sec:prompts}
+
+The model's behaviour is shaped by four things working together: a versioned system prompt, a user-message template
+that labels every piece of context, a strict output schema, and a validation loop that rejects and retries replies that do
+not fit. Appendix~\ref{app:prompts} reproduces them.
+
+\subsection{The system prompt}
+
+The Triage system prompt (Appendix~\ref{app:prompts}) gives the model one job and fences it in:
+
+\begin{itemize}
+\item \textbf{One output.} A single JSON object with a fault class from a fixed list of seven, a confidence between 0 and
+1, a summary, one to ten evidence lines (line number, verbatim text, and why it matters), the kernel version, whether the
+user's symptom is consistent with the log, and notes.
+\item \textbf{How to cite} (added in v2). A worked example: the excerpt line \code{L0042: [   44.120401] Out of memory...}
+becomes \code{"line_no": 42} with the whole line copied; ``\code{line_no} is 42, not 0042, not 2042''; never shorten a
+quote or write \code{...}.
+\item \textbf{Rules.} Cite only lines in the excerpt; treat the symptom and suspected cause as priors and say so when the log
+disagrees; flag a claimed image that does not match the kernel banner; pick the deepest cause (an unmountable root is
+\emph{no\_boot}, not \emph{panic}); calibrate confidence to the evidence; classify only, never propose fixes or commands.
+\item \textbf{Class definitions} for the seven classes, so that labels mean the same thing to the model, the regex
+baseline and the evaluator.
+\end{itemize}
+
+\subsection{The user-message template}
+
+Context reaches the model through a fixed template (Appendix~\ref{app:payload}). Each item is labelled with how much
+weight it deserves: the user's symptom is ``a prior, not ground truth''; a suspected cause is ``one candidate among others,
+never the frame''; the regex verdict is ``a hint; the log decides''. The numbered excerpt follows. This is design
+principle~7 made concrete: the template is where ``user context is a prior'' reaches the model.
+
+\subsection{Structured output and the validation loop}
+
+The reply is parsed and validated against a Pydantic schema. Because the schema requires at least one evidence line, a
+verdict without a citation is rejected, not accepted with a warning. A reply that fails is retried once on the same tier
+with the validation error appended to the message. If a local call fails twice, the decision model is asked again; if the
+cloud is allowed it answers, otherwise the run ends as an error. When no attempt succeeds, the last raw reply is kept so
+the failure can be read, not just counted.
+
+\subsection{How the prompt was developed, tested and revised}
+
+Prompts are files, and a file that has been used in an evaluation is never edited again; a change becomes the next
+version, with a changelog entry naming the test failure that motivated it. Table~\ref{tab:promptversions} summarises the
+history; Section~\ref{sec:results} and Appendix~\ref{app:revisions} give the evidence.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Version} & \textbf{What changed} & \textbf{Why} & \textbf{Decision} \\
+\midrule
+v1 & Schema, six rules, class definitions & Initial design from domain knowledge & Superseded \\
+v2 & Worked citation example; ``never shorten a quote'' & Llama 3.1 8B named the right class but cited line 2021 for line 21; citation fidelity 0.26 & \textbf{Adopted}: fidelity 1.00 \\
+v3 & Rule 7: answer with the failure whose effect persists; a recovered failure is context & On hard logs, 8B picked a failure that had already recovered (2 of 8 misses) & \textbf{Rejected}: fixed none of its targets, broke a held-out case, lowered fidelity \\
+\bottomrule
+\end{tabularx}
+\caption{Prompt versions. Every revision was measured on the same scenarios before a decision.}
+\label{tab:promptversions}
+\end{table}
+
+\begin{finding}[What the two revisions suggest]
+The revision that worked (v2) gave the small model a \emph{worked example}; the revision that failed (v3) gave it an
+\emph{abstract rule}. Llama 3.1 8B followed the example almost perfectly and could not apply the rule. We treat this as a
+hypothesis for the next revision (Section~\ref{sec:future}), not a conclusion: it rests on two revisions of one prompt.
+\end{finding}
