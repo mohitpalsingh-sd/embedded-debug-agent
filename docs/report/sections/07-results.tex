@@ -256,9 +256,43 @@ at 65\% of its cost and is still faster than local. The oracle shows how much a 
 
 The rule ``if regex finds more than one kind of failure, ask the cloud'' matches the hosted model's accuracy at about
 two-thirds of its cost and remains faster than the laptop. It is the first decision-model rule supported by data rather
-than assumed, and it is the next step (Section~\ref{sec:future}). Two caveats: the hard scenarios were designed around
+than assumed; iteration~6 built it into the decision model and confirmed it in a live batch (below). Two caveats: the hard scenarios were designed around
 competing signals, so they are rich in multiple tags, and the share sent to the cloud must be re-measured on real board
 captures; and the 0.96 ceiling reflects the hosted model's one anchoring flip, which no tag-based rule can see.
+
+\paragraph{Live confirmation.} A replay rests on assumptions: that a call sent to the cloud would get the same answer again,
+and that nothing else (escalations, timing) interferes. To check them, the rule was built into the decision model and run
+live: a batch in which the agent itself chose the tier for every run, over the same seventeen scenarios, three repeats, with
+and without misleading symptoms (Table~\ref{tab:routelive}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccccccc}
+\toprule
+ & \textbf{Accuracy} & \textbf{Easy} & \textbf{Hard} & \textbf{To cloud} & \textbf{Cost per call} & \textbf{Mean s} & \textbf{p95 s} \\
+\midrule
+Predicted by replay & 0.96 & 1.00 & 0.94 & 62\% & \$0.0136 & 12.8 & 17.2 \\
+Live batch (auto-v2) & \textbf{0.96} & \textbf{1.00} & \textbf{0.94} & \textbf{62\%} & \textbf{\$0.0138} & \textbf{12.2} & \textbf{17.0} \\
+\bottomrule
+\end{tabular}
+\caption{The routing rule, replayed against live: 78 runs in each. No run differed in tier or correctness; there were no
+errors and no escalations. Live accuracy is 1.00 on every honest-symptom run; the 0.96 comes from the hosted model's h9
+anchoring flip, reproduced in all three repeats.}
+\label{tab:routelive}
+\end{table}
+
+\begin{finding}[What the routed agent delivers]
+With routing on, the agent matched the hosted model's accuracy (every honest-symptom log right, easy and hard alike) at
+about two-thirds of the all-cloud cost (\$0.0138 against \$0.0209 per log), was 35\% faster than running everything locally
+(12.2 against 18.9 seconds), and kept 38\% of logs on the laptop. The rule held on the held-out cases h9 and h10, which
+did not exist when it was proposed.
+\end{finding}
+
+The agreement is exact partly because the local model is deterministic at temperature~0 and the hosted model answered these
+logs consistently; real captures will be noisier. One detail the accuracy figures hide: the watchdog-reset log (h6) has no
+evidence lines, so the rule kept it local, and Llama 3.1 8B classified it correctly but with citation fidelity 0.17. The rule
+optimises accuracy, not evidence quality; sending logs with no evidence to the cloud as well would have fixed those citations
+for about \$0.002 more per log (Table~\ref{tab:routing}).
 
 \subsection{Defects found by testing}
 
@@ -289,10 +323,10 @@ A diagram showed the wrong retry behaviour & Simulators checked against the code
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=12cm, height=4.6cm, ybar, /pgf/bar width=14pt, ymin=0, ymax=92, symbolic x coords={P1,2,3,3b,3c,3d,4,5},
+\begin{axis}[width=12cm, height=4.6cm, ybar, /pgf/bar width=13pt, ymin=0, ymax=104, symbolic x coords={P1,2,3,3b,3c,3d,4,5,6},
   xtick=data, nodes near coords, every node near coord/.append style={font=\scriptsize}, ylabel={automated tests},
   xlabel={iteration}, label style={font=\small}, tick label style={font=\scriptsize}]
-\addplot[fill=trace!55, draw=trace] coordinates {(P1,30) (2,35) (3,46) (3b,50) (3c,52) (3d,56) (4,70) (5,79)};
+\addplot[fill=trace!55, draw=trace] coordinates {(P1,30) (2,35) (3,46) (3b,50) (3c,52) (3d,56) (4,70) (5,79) (6,91)};
 \end{axis}
 \end{tikzpicture}
 \caption{The automated test suite by iteration. Each fix arrived with the test that would have caught the problem; the suite

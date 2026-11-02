@@ -6,6 +6,7 @@ Published evaluation batches. Regenerate with `python eval/plot.py` after `pytho
 
 | Batch | Tier | Model | Prompt | n | Errors | Accuracy | Baseline | Misleading prior | Fidelity | Consistency | Latency | Tokens | Cost per call | Finished on cloud |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| auto-v2 | auto | claude-sonnet-5-5, llama3.1:8b | v2 | 78 | 0 | 1.00 | 0.47 | 0.89 | 0.97 | 1.00 | 12.2 s | 3,310 | – | – |
 | cloud-v2 | cloud | claude-sonnet-5-5 | v2 | 30 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 11.2 s | 3,902 | $0.0202 | – |
 | hard-cloud-v2 | cloud | claude-sonnet-5-5 | v2 | 36 | 0 | 1.00 | 0.12 | 1.00 | 1.00 | 1.00 | 11.3 s | 3,990 | $0.0208 | – |
 | hard-local-8b-v2 | local | llama3.1:8b | v2 | 36 | 0 | 0.75 | 0.12 | 0.50 | 0.88 | 1.00 | 20.0 s | 2,046 | – | – |
@@ -24,6 +25,7 @@ Hard scenarios are built so the regex baseline is wrong or blind; this is where 
 
 | Batch | Easy accuracy | Easy regex | Hard accuracy | Hard regex | Hard, misleading prior | Hard fidelity | Hard errors |
 |---|---|---|---|---|---|---|---|
+| auto-v2 | 1.00 | 1.00 | 1.00 | 0.10 | 0.83 | 0.95 | 0 |
 | hard-cloud-v2 | – | – | 1.00 | 0.12 | 1.00 | 1.00 | 0 |
 | hard-local-8b-v2 | – | – | 0.75 | 0.12 | 0.50 | 0.88 | 0 |
 | hard-local-8b-v3 | – | – | 0.60 | 0.10 | 0.33 | 0.82 | 0 |

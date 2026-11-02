@@ -24,9 +24,11 @@ never served for an NXP board, and only an entry a human has promoted can answer
 \label{sec:decision}
 
 Before every model call, a decision model chooses the compute: no model, the local tier, the cloud tier, or a human. Version~1
-is a table (triage goes to the local tier by default) plus hard policy limits (Table~\ref{tab:routes}). It chooses compute,
-never actions: what may touch the board is the gate's decision alone. Section~\ref{sec:routing} evaluates a data-driven
-replacement for the table.
+was a table (triage goes to the local tier by default) plus hard policy limits. Version~1.5 adds one rule, chosen by replaying
+logged runs and confirmed in a live batch (Section~\ref{sec:routing}): if the regex scan found two or more different kinds of
+error, triage goes to the cloud (Table~\ref{tab:routes}). It chooses compute, never actions: what may touch the board is the
+gate's decision alone. Every decision records a plain-language reason, shown in the report and on screen, for example
+\code{route: 2 kinds of error (failed_unit, hang): rule sends to cloud}.
 
 \begin{table}[H]
 \centering\small
@@ -35,12 +37,13 @@ replacement for the table.
 \textbf{Route} & \textbf{Chosen when} \\
 \midrule
 No model & A trusted memory entry matches the failure's fingerprint on this platform \\
+Cloud (rule) & Triage, the regex scan found two or more kinds of error, no tier was forced, and the cloud is allowed \\
 Local & The capability map says so (triage, by default), or the cloud is barred \\
 Cloud & The map says so, or the local model failed twice and the cloud is allowed \\
-Human & The local model failed twice and the cloud is barred (\code{--privacy}, \code{--offline}, or the cloud budget is spent) \\
+Human & The local model failed twice and the cloud is barred (\code{--privacy}, \code{--offline}, the budget is spent, or no cloud key is configured) \\
 \bottomrule
 \end{tabularx}
-\caption{Decision model v1. Policy flags are hard limits; nothing overrides \code{--privacy}.}
+\caption{Decision model v1.5. Policy flags are hard limits; nothing overrides \code{--privacy}. \code{--tier local|cloud} bypasses the rule.}
 \label{tab:routes}
 \end{table}
 

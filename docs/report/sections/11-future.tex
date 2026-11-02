@@ -4,9 +4,10 @@
 In priority order, each with the evidence that motivates it:
 
 \begin{enumerate}
-\item \textbf{Put the routing rule into the decision model} and validate it live: send triage to the cloud when regex finds
-more than one kind of failure, unless \code{--privacy} or \code{--offline} forbids it. Then run one real batch with automatic
-routing over all scenarios to confirm the simulation (Section~\ref{sec:routing}).
+\item \textbf{Sharpen the routing rule.} The rule is built and confirmed live, but it sends 62\% of logs to the cloud where an
+oracle needs 27\%. Candidate signals: a failure that later recovered (a unit that reports \code{Deactivated successfully}, a
+service that restarts and reports ready), which targets the local model's actual mistake; and logs with no evidence lines,
+which the local model classifies correctly but cites poorly. Each candidate is replayed first, then confirmed live.
 \item \textbf{Build the Skeptic and Hypothesis sub-agents.} The anchoring finding gives the Skeptic a concrete target: flag
 an answer that agrees with the user's symptom when the log shows that failure recovered.
 \item \textbf{Try a prompt v4 with a worked example} of a recovered failure, tested on new held-out cases written by someone
@@ -26,7 +27,8 @@ evaluation's own labels.
 
 A host-resident agent with a small local model already diagnoses boot failures that defeat pattern matching: 7 of 10 hard
 cases against 1 of 10. A hosted model does better on every axis we measured (10 of 10, faster, about two cents a call), and a
-simple, data-backed routing rule recovers its accuracy at two-thirds of its cost. The most useful features were the ones that
+simple routing rule, chosen by replaying logged runs and confirmed live, recovers its accuracy at two-thirds of its cost while
+keeping more than a third of logs on the engineer's laptop. The most useful features were the ones that
 check the model: verifying citations exposed fabricated evidence that accuracy hid, held-out cases exposed a revision that
 did harm, and paired comparisons exposed anchoring that a summary statistic had both invented and hidden. The project's next
 steps follow directly from those measurements.

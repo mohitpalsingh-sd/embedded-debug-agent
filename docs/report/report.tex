@@ -51,7 +51,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\small\color{muted}Embedded Debug Agent}
-\fancyhead[R]{\sffamily\small\color{muted}AAI-530 Final Project, draft of 29 October 2026}
+\fancyhead[R]{\sffamily\small\color{muted}AAI-530 Final Project, draft of 1 November 2026}
 \fancyfoot[C]{\sffamily\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -91,7 +91,7 @@
 \vspace{0.2cm}
 {\color{muted}University of San Diego, M.S. in Applied Artificial Intelligence\par}
 \vspace{0.2cm}
-{\color{muted}Draft of 29 October 2026\par}
+{\color{muted}Draft of 1 November 2026\par}
 \vfill
 \begin{tcolorbox}[colback=soft,colframe=soft,arc=2pt]
 \textbf{Abstract.} Embedded and BSP engineers often diagnose a board that worked on one image and fails on the next with
@@ -103,7 +103,8 @@ baseline, scored 100\%. On ten harder scenarios built so the baseline is wrong o
 8B model 70\% and the hosted model 100\%, at about two cents and eleven seconds per diagnosis against twenty seconds on a
 laptop. A citation check revealed that the first prompt fabricated most of its line references while still naming the
 right failure class; a revised prompt raised citation fidelity from 0.26 to 1.00. A further prompt revision was rejected on
-held-out cases. Simulated over logged runs, a simple routing rule matched hosted accuracy at 65\% of the hosted cost. We
+held-out cases. A simple routing rule, chosen by replaying logged runs and confirmed in a live batch, matched hosted
+accuracy at about two-thirds of the hosted cost while keeping 38\% of logs on the laptop. We
 also found that a misleading symptom from the user can flip both models' answers when it points at a real failure that
 had already recovered.
 \end{tcolorbox}

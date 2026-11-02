@@ -16,6 +16,8 @@ remedy (Section~\ref{sec:future}).
 independently would let us measure agreement.
 \item \textbf{A weak holdout.} The held-out cases were written by the same author as the prompt revision they tested, before
 it existed but with knowledge of the failures it targeted.
+\item \textbf{The routing rule was chosen and confirmed on the same scenarios.} The live batch tests the replay's
+assumptions with fresh calls; it does not test whether the rule generalises to new kinds of log, beyond the two held-out cases.
 \item \textbf{Designed toward competing signals.} The hard set is rich in logs with several evidence tags, which flatters the
 ``competing tags'' routing rule's coverage; its savings must be re-measured on real logs.
 \item \textbf{One machine, one hosted model, one local family.} Latency on a MacBook Air does not predict a workstation with
@@ -41,6 +43,7 @@ Output collapse under pressure & 3B produces no valid answer when the symptom co
 Citation drift from longer prompts & v3's extra rule lowered fidelity on easy logs (1.00 to 0.88) & Acceptance rule rejects such revisions \\
 Context the model wanted was elided & The hosted model noted that the excerpt hid memory details and a call trace & Larger or adaptive excerpts (future work) \\
 Silent fallback & A local batch that quietly used the cloud for 3 of 30 calls & Escalation counted and split; \code{--no-escalation} \\
+Right class, poor citations & With routing on, the watchdog-reset log stayed local and was classified right with fidelity 0.17 & Route no-evidence logs to the cloud too (future work) \\
 \bottomrule
 \end{tabularx}
 \caption{Failure modes seen in testing.}

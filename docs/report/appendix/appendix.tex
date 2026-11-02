@@ -92,6 +92,7 @@ Phase 1 & -- & Triage pipeline, three model clients, regex baseline, memory, gat
 3d & 30 failures in a second (model not pulled); hidden escalations & Preflight, fail-fast, \code{--no-escalation}, escalation split, p95 & Pure local 3B: 3 errors, all on one misleading scenario \\
 4 & Every configuration at 1.00; 3B's reply lost & Eight hard scenarios, difficulty split, raw reply kept; excerpt bug fixed & Regex 1/8, 8B 6/8, cloud 8/8 \\
 5 & 8B picked recovered failures; anchoring metric confounded & Prompt v3, two held-out cases, paired anchoring, routing simulator & v3 rejected (6/10 vs 7/10); anchoring on both tiers; routing rule 0.96 at 65\% cost \\
+6 & The replay favoured ``two or more kinds of error $\rightarrow$ cloud'' & Rule built into the decision model with reasons, \code{force()}, cloud-key check; live check tooling & Live batch matched the replay: 0.96, 62\% to cloud, \$0.0138 per log, no differing runs \\
 \bottomrule
 \end{longtable}
 

@@ -61,7 +61,7 @@ fail the same way stops without writing anything; otherwise every run, failed or
 Each batch runs one configuration (tier, model, prompt) over a set of scenarios, three repeats each, with and without the
 misleading symptom where one exists. Local batches use \code{--no-escalation} so that their numbers are purely local.
 Results are written as a CSV of rows and a JSON summary, and published under a label so this report can cite them.
-Table~\ref{tab:batches} lists the eleven published batches.
+Table~\ref{tab:batches} lists the twelve published batches.
 
 \begin{table}[H]
 \centering\small
@@ -80,8 +80,9 @@ holdout-local-8b-v2 & Llama 3.1 8B & v2 & h9, h10 & 12 \\
 holdout-cloud-v2 & Claude Sonnet 5.5 & v2 & h9, h10 & 12 \\
 hard-local-8b-v3 & Llama 3.1 8B & v3 & h1--h10 & 48 \\
 local-8b-v3 & Llama 3.1 8B & v3 & easy & 30 \\
+auto-v2 & Decision model v1.5 (8B or Sonnet 5.5) & v2 & all 17 & 78 \\
 \midrule
-\multicolumn{4}{l}{\textbf{Total}} & \textbf{324} \\
+\multicolumn{4}{l}{\textbf{Total}} & \textbf{402} \\
 \bottomrule
 \end{tabular}
 \caption{Published batches. Exploratory runs (single command-line runs, a batch that failed before its model was pulled,
