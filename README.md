@@ -120,6 +120,12 @@ twice escalates to the cloud, which is the tiered design at work; `--no-escalati
 numbers instead. A preflight check catches a missing model or key before the batch starts. Current results:
 [`docs/results/`](docs/results/README.md).
 
+**The routing rule.** For triage, the decision model sends a log to the cloud when the regex scan finds two
+or more different kinds of error, and keeps it local otherwise (`config/capability_map.yaml`, set to `null`
+to switch it off). `--privacy`, `--offline`, a spent cloud budget or a missing `ANTHROPIC_API_KEY` keep the
+log local; `--tier local|cloud` bypasses the rule. Every run reports why it went where it did. `make auto`
+runs it live over all scenarios and `make route-check` compares the result with the replay's prediction.
+
 **Routing policies** can be tried without calling a model: `eval/route_sim.py` replays logged local and cloud
 runs of the same scenarios and reports what each rule (all local, all cloud, "competing evidence tags go to
 the cloud", ...) would have scored and cost. `make route` writes `docs/results/routing.md`.
@@ -158,7 +164,7 @@ image-mismatch reporting, platform-scoped memory, and the trusted-memory no-LLM 
   specified in `docs/architecture.md` but not implemented.
 - Only the replay transport works; serial, ADB, SSH and power control are interface stubs.
 - Sample logs, easy and hard, are synthetic. Real `qemuarm64` and board captures replace them in Phase 2.
-- The decision model is a static table (v1). The learned router needs the deployment study's labels.
+- The decision model is a table plus one measured rule (v1.5). The learned router needs more labelled runs.
 - Dollar costs need current rates in `config/pricing.yaml`; until then only tokens and latency are reported.
 - At temperature 0 repeated runs give identical answers, so consistency is measured with `--temperature`.
 - Temperature applies to the local tier only. Anthropic's SDK and current API no longer accept sampling

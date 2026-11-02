@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c, 3d, 4 and 5.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c, 3d, 4, 5 and 6.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -366,7 +366,7 @@ classDiagram
 
 ## 4. The three control paths worth knowing by heart
 
-### 4a. `DecisionModel.route()` — which tier answers a call
+### 4a. `DecisionModel.route()` — which tier answers a call *(routing rule from iteration 6)*
 
 ```mermaid
 flowchart TD
@@ -374,20 +374,26 @@ flowchart TD
   B -- yes --> N[Tier.NONE<br/>serve from memory]
   B -- no --> C{force_tier set?}
   C -- yes --> F[that tier]
-  C -- no --> D[default = capability_map subagent]
-  D --> E{local_failed?}
-  E -- yes --> G{cloud_allowed?}
+  C -- no --> E{local_failed?}
+  E -- yes --> G{cloud allowed?}
   G -- yes --> CL[Tier.CLOUD]
   G -- no --> H[Tier.HUMAN]
-  E -- no --> I{default is CLOUD<br/>and cloud not allowed?}
+  E -- no --> D[default = capability_map subagent]
+  D --> R{"not forced, default local,<br/>kinds of error >= rule threshold?"}
+  R -- yes --> RA{cloud allowed?}
+  RA -- yes --> CL2[Tier.CLOUD<br/>rule sends to cloud]
+  RA -- no --> LO2[Tier.LOCAL<br/>rule wanted cloud; policy wins]
+  R -- no --> I{default is CLOUD<br/>and cloud not allowed?}
   I -- yes --> LO[Tier.LOCAL]
   I -- no --> J[default]
-  CL --> K[cloud_calls += 1]
-  N & F & H & LO & J & K --> L[append to decision log]
+  CL & CL2 --> K[cloud_calls += 1]
+  N & F & H & LO & LO2 & J & K --> L[append tier and reason to decision log]
 ```
 
-`cloud_allowed()` is `online and not privacy_restricted and cloud_calls < max_cloud_calls`.
-Policy is a hard constraint; everything else is the (v1, table-based) prediction.
+`cloud allowed` means online, not `--privacy`, budget left, and a cloud key configured; `cloud_barred_reason()`
+names whichever is missing. The rule's threshold comes from `routing_rules` in `config/capability_map.yaml`
+(2 for triage). `force(tier)` sets the table and bypasses the rule. Every entry in the decision log carries
+a plain-language `reason`, which the report and the CLI panel show.
 
 ### 4b. `SubAgent.run()` — retry and escalation
 
@@ -496,7 +502,7 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `agent/observe/evidence.py` | `_norm`, `_find`, `check_evidence` — are cited lines real and verbatim? | orchestrator |
 | `agent/cost.py` | `load_pricing`, `cost_usd` — dollar cost from `config/pricing.yaml` | cli, eval |
 | `eval/run_eval.py` | `preflight`, `run` (failed runs become rows; `--local-model`, `--temperature`, `--no-escalation`, `--label`, `--publish`; stops early on identical failures), `summarize` (consistency, escalations, p95 latency, cost) | you, `make eval`, `make study` |
-| `eval/route_sim.py` | `scenario_features`, `load_rows`, `POLICIES`, `simulate`, `markdown` — routing rules replayed over logged local and cloud runs; no model calls | you, `make route` |
+| `eval/route_sim.py` | `scenario_features`, `load_rows`, `POLICIES`, `simulate`, `markdown`; `compare`, `check_markdown` — routing rules replayed over logged runs, and a live `--tiers auto` batch checked against the replay; no model calls | you, `make route`, `make route-check` |
 | `eval/plot.py` | `load`, `table`, `chart` — `docs/results/deployment.png` and `docs/results/README.md` from published batches | you, `make plot` |
 | `tests/test_logs.py` | banner, evidence, excerpt, signature, rule baseline on all six samples | `make test` |
 | `tests/test_decision.py` | routing under policy flags, budget, escalation, trusted-memory route | `make test` |
@@ -571,3 +577,4 @@ page tells the same story with more detail.
 | 3d | A batch failed 30 times because the model was never pulled; 3B results hid 3 cloud answers | `eval/run_eval.py` (preflight, fail-fast, `--no-escalation`, escalation split, p95), `eval/plot.py` | 56 |
 | 4 | Every configuration and the regex baseline scored 1.00; 3B failed the crash loop under a misleading prior and its reply was lost | `samples/hard/` (8 logs), `--only`, `by_difficulty`, `per_scenario`, `NoValidOutput.last_reply`; fixed `excerpt()`, which showed only the banner when a log had no evidence | 70 |
 | 5 | Hard set: cloud 8 of 8, local 8B 6 of 8, both misses a recovered failure picked over the lasting one; the anchoring gap of 0.25 changed no answer | prompt v3 (rule 7), held-out h9 and h10, `anchoring_paired`, per-scenario fidelity, `--ids`, `eval/route_sim.py` | 79 |
+| 6 | The replay showed "two or more kinds of error → cloud" matches all-cloud accuracy at about two-thirds of the cost | `agent/decision.py` (rule, `force()`, reasons, cloud-key awareness), `config/capability_map.yaml`, route reason in reports and CLI, `cloud_share`, `route_sim.py --actual` | 91 |

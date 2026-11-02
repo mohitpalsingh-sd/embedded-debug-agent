@@ -13,6 +13,8 @@ and writes one CSV row per run plus a summary per tier to `eval/results/` (gitig
 | `mean_latency_ms`, `mean_tokens` | Cost per call, summed over retries |
 | `mean_cost_usd`, `total_cost_usd` | Dollar cost, only when `config/pricing.yaml` has rates for every run |
 | `errors` | Runs that produced no valid output; recorded as rows, never crash the batch |
+| `cloud_share` | Share of answered runs whose final answer came from the cloud (the routing rule, or an escalation) |
+| `mean_cost_usd_local_free` | Dollars per run counting local runs as free; the comparable figure for `--tiers auto` batches |
 | `escalations`, `escalation_rate` | Calls that failed twice locally and were answered by the cloud |
 | `without_escalation` | Fidelity, latency and tokens for the calls that stayed local (only when some escalated) |
 | `p95_latency_ms` | 95th-percentile latency: the slow tail an engineer actually waits through |
@@ -32,6 +34,8 @@ python eval/run_eval.py --tiers local ... --no-escalation              # pure lo
 python eval/run_eval.py --tiers local --only hard ...                  # just the hard scenarios
 python eval/run_eval.py --tiers local --ids h9_...,h10_... ...         # named scenarios, e.g. the held-out pair
 python eval/route_sim.py --local A.csv B.csv --cloud C.csv D.csv       # routing policies replayed from logged runs
+python eval/run_eval.py --tiers auto ...                               # the decision model routes each run (the rule, live)
+python eval/route_sim.py ... --actual auto.csv --check-out check.md    # live batch against the replay's prediction
 python eval/run_eval.py ... --skip-preflight --fail-fast 0             # disable the safety checks
 python eval/plot.py                                                     # chart + table from published batches
 ```

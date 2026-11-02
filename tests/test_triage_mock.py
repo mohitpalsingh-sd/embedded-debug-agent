@@ -29,7 +29,10 @@ def test_end_to_end_mock_triage(tmp_path, name, label):
     ctx = intake.build_context(platform="qemuarm64")
     r = orch.run_triage(logs.load_log(ROOT / "samples" / name), ctx, source=name)
     assert r["triage"]["fault_class"] == label
-    assert r["call"]["tier"] == "local" and r["call"]["attempts"] == 1
+    kinds = r["features"]["tags"]
+    expected = "cloud" if len(kinds) >= 2 else "local"          # the routing rule (capability_map.yaml)
+    assert r["call"]["tier"] == expected and r["call"]["attempts"] == 1
+    assert ("rule sends to cloud" in r["route_reason"]) == (expected == "cloud")
     assert all(e["line_no"] > 0 for e in r["triage"]["evidence"])
     assert Path(r["saved_to"]).exists()
 
@@ -74,3 +77,12 @@ def test_memory_is_platform_scoped(tmp_path):
 def test_mock_client_handles_empty_excerpt():
     out = MockClient().complete("sys", "no numbered lines here")
     assert '"fault_class": "unknown"' in out.text
+
+
+def test_privacy_keeps_a_multi_kind_log_local(tmp_path):
+    orch = make(tmp_path)
+    ctx = intake.build_context(platform="qemuarm64", privacy=True)
+    orch.decision.policy = ctx.policy
+    r = orch.run_triage(logs.load_log(ROOT / "samples" / "hang.log"), ctx)
+    assert len(r["features"]["tags"]) >= 2 and r["call"]["tier"] == "local"
+    assert "rule wants cloud, but privacy" in r["route_reason"]

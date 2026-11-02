@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from eval.route_sim import load_rows, scenario_features, simulate
+from eval.route_sim import POLICIES, RULE, compare, load_rows, scenario_features, simulate
 
 ROOT = Path(__file__).resolve().parent.parent
 HARD = ["h1_panic_on_oom", "h2_hung_task_panic", "h3_oom_red_herring", "h4_truncated_wrong_dtb", "h5_rootwait_forever",
@@ -45,3 +45,35 @@ def test_competing_tags_catches_both_misses(tmp_path):
     assert len(feats["h3_oom_red_herring"]["tags"]) >= 2 and len(feats["h8_one_off_user_fault"]["tags"]) >= 2
     r = res["competing tags → cloud"]
     assert r["accuracy"] == 1.0 and r["cloud_share"] < 1.0
+
+
+def _write_actual(path, feats, escalate=None):
+    """A live batch that behaves exactly as the replay predicts, optionally with one escalated run."""
+    local_wrong = {"h3_oom_red_herring", "h8_one_off_user_fault"}
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["scenario", "prior", "repeat", "correct", "latency_ms", "cost_usd", "route", "escalated", "error"])
+        w.writeheader()
+        for sc in HARD:
+            for prior in ("none", "misleading") if sc in MISLEADING else ("none",):
+                for rep in range(3):
+                    tier = POLICIES[RULE](feats[sc])
+                    ok = 1 if tier == "cloud" else (0 if sc in local_wrong else 1)
+                    esc = escalate == (sc, prior, rep)
+                    w.writerow({"scenario": sc, "prior": prior, "repeat": rep, "correct": 1 if esc else ok,
+                                "latency_ms": 11300 if tier == "cloud" or esc else 20000, "cost_usd": 0.0208 if tier == "cloud" or esc else "",
+                                "route": "cloud" if esc else tier, "escalated": esc, "error": ""})
+
+
+def test_live_batch_matching_the_replay_has_no_differences(tmp_path):
+    _, feats = _results(tmp_path)
+    _write_actual(tmp_path / "auto.csv", feats)
+    c = compare(load_rows([tmp_path / "local.csv"]), load_rows([tmp_path / "cloud.csv"]), load_rows([tmp_path / "auto.csv"]), feats)
+    assert c["n"] == 36 and c["diffs"] == [] and c["live"] == c["predicted"]
+
+
+def test_an_escalation_shows_up_as_a_difference(tmp_path):
+    _, feats = _results(tmp_path)
+    one = next(sc for sc in HARD if POLICIES[RULE](feats[sc]) == "local")
+    _write_actual(tmp_path / "auto.csv", feats, escalate=(one, "none", 0))
+    c = compare(load_rows([tmp_path / "local.csv"]), load_rows([tmp_path / "cloud.csv"]), load_rows([tmp_path / "auto.csv"]), feats)
+    assert len(c["diffs"]) == 1 and c["diffs"][0]["note"] == "local failed twice and escalated"

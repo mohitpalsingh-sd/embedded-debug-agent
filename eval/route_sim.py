@@ -106,6 +106,52 @@ def _score(picked: list[dict]) -> dict:
     }
 
 
+RULE = "competing tags → cloud"
+
+
+def compare(local: dict, cloud: dict, actual: dict, feats: dict) -> dict:
+    """Live check (step 3): the rule's prediction from the replay against a live --tiers auto batch.
+    Compared on the runs present in all three files; differences are listed run by run."""
+    keys = sorted(set(local) & set(cloud) & set(actual))
+    pred, live, diffs = [], [], []
+    for k in keys:
+        f = feats.get(k[0], {"tags": [], "difficulty": "easy", "holdout": False})
+        tier = POLICIES[RULE](f)
+        r = local[k] if tier == "local" else cloud[k]
+        a = actual[k]
+        live_tier = "cloud" if a.get("route") == "cloud" else "local"
+        escalated = str(a.get("escalated", "")).lower() in ("true", "1")
+        base = {"difficulty": f["difficulty"], "holdout": f["holdout"]}
+        pred.append({**base, "tier": tier, "correct": int(r["correct"] == "1"), "lat": _num(r.get("latency_ms")), "cost": _num(r.get("cost_usd"))})
+        live.append({**base, "tier": live_tier, "correct": int(a["correct"] == "1"), "lat": _num(a.get("latency_ms")), "cost": _num(a.get("cost_usd"))})
+        if live_tier != tier or pred[-1]["correct"] != live[-1]["correct"]:
+            note = ("local failed twice and escalated" if escalated else "tier differs") if live_tier != tier else \
+                   ("live run failed" if a.get("error") else "same tier, different answer")
+            diffs.append({"scenario": k[0], "prior": k[1], "repeat": k[2], "predicted": f"{tier}, {'right' if pred[-1]['correct'] else 'wrong'}",
+                          "live": f"{live_tier}, {'right' if live[-1]['correct'] else 'wrong'}", "note": note})
+    return {"n": len(keys), "predicted": _score(pred), "live": _score(live), "diffs": diffs}
+
+
+def check_markdown(c: dict) -> str:
+    def f(v, kind="f"):
+        if v is None:
+            return "–"
+        return {"f": f"{v:.2f}", "pct": f"{v:.0%}", "usd": f"${v:.4f}", "s": f"{v:.1f} s"}[kind]
+    rows = []
+    for name, s in (("Predicted by replay", c["predicted"]), ("Live batch", c["live"])):
+        rows.append(f"| {name} | {f(s['accuracy'])} | {f(s['accuracy_easy'])} | {f(s['accuracy_hard'])} | {f(s['cloud_share'], 'pct')} | "
+                    f"{f(s['cost_per_call'], 'usd')} | {f(s['mean_s'], 's')} | {f(s['p95_s'], 's')} |")
+    p, lv = c["predicted"], c["live"]
+    held = abs((lv["accuracy"] or 0) - (p["accuracy"] or 0)) <= 0.03 and abs((lv["cloud_share"] or 0) - (p["cloud_share"] or 0)) <= 0.05
+    verdict = ("The replay held: live accuracy is within 0.03 and the share sent to the cloud within 5 points of the prediction."
+               if held else "The live batch differs from the replay by more than the tolerance; the rows below show where.")
+    diffs = "\n".join(f"| {d['scenario']} | {d['prior']} | {d['repeat']} | {d['predicted']} | {d['live']} | {d['note']} |" for d in c["diffs"])
+    return (f"# Routing rule: replay against live\n\nRule: {RULE}. {c['n']} runs present in the replay files and the live batch.\n\n"
+            "| | Accuracy | Easy | Hard | To cloud | Cost per call | Mean time | p95 time |\n|---|---|---|---|---|---|---|---|\n"
+            + "\n".join(rows) + f"\n\n{verdict}\n\n## Runs where live differs from the replay\n\n"
+            + ("| Scenario | Prior | Repeat | Predicted | Live | Why |\n|---|---|---|---|---|---|\n" + diffs if diffs else "None.") + "\n")
+
+
 def markdown(results: list[dict], feats: dict, n_keys: int) -> str:
     def f(v, kind="f"):
         if v is None:
@@ -132,6 +178,8 @@ def main(argv=None) -> int:
     p.add_argument("--cloud", nargs="+", required=True, type=Path, help="CSV files from cloud-tier batches, same scenarios")
     p.add_argument("--scenarios", default=str(ROOT / "eval" / "scenarios.yaml"), type=Path)
     p.add_argument("--out", type=Path, help="also write the Markdown table here, e.g. docs/results/routing.md")
+    p.add_argument("--actual", nargs="+", type=Path, help="CSV files from a live --tiers auto batch, to check the rule's prediction")
+    p.add_argument("--check-out", type=Path, help="write the replay-against-live comparison here")
     a = p.parse_args(argv)
     local, cloud = load_rows(a.local), load_rows(a.cloud)
     feats = scenario_features(a.scenarios)
@@ -144,6 +192,12 @@ def main(argv=None) -> int:
     if a.out:
         a.out.write_text(md)
         print(f"wrote {a.out}")
+    if a.actual:
+        cmd = check_markdown(compare(local, cloud, load_rows(a.actual), feats))
+        print(cmd)
+        if a.check_out:
+            a.check_out.write_text(cmd)
+            print(f"wrote {a.check_out}")
     return 0
 
 

@@ -166,3 +166,13 @@ def test_unknown_id_is_refused(tmp_path):
     from eval.run_eval import BatchAborted
     with pytest.raises(BatchAborted, match="Unknown scenario"):
         run(SCEN, ["mock"], repeats=1, out_dir=tmp_path, mock=True, ids=["h99_nope"])
+
+
+def test_auto_tier_applies_the_routing_rule(tmp_path):
+    # mock answers on every tier, so only the routing is being tested: on the easy set, the GNSS crash loop
+    # (two runs) and the eMMC hang (one run) carry two kinds of error, 3 of 10 runs
+    res = run(SCEN, ["auto"], repeats=1, out_dir=tmp_path, factory=make_llm_factory(Settings(), mock=True), only="easy")
+    s = res["summary"]["tiers"]["auto"]
+    assert s["errors"] == 0 and s["cloud_share"] == 0.3
+    text = Path(res["csv"]).read_text()
+    assert "rule sends to cloud" in text and "capability map: triage -> local" in text

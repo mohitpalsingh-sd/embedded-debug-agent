@@ -74,6 +74,7 @@ class Orchestrator:
             "call": record.model_dump(mode="json"),
             "evidence_check": evidence_check,
             "agrees_with_baseline": result.fault_class == rule_hint,
+            "route_reason": next((e.get("reason") for e in self.decision.log if e["subagent"] == "triage"), None),
             "decision_log_count": len(self.decision.log),
             "decision_log": self.decision.log,
         }

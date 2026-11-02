@@ -60,7 +60,7 @@ def preflight(tiers: list[str], settings: Settings) -> list[str]:
         except Exception as e:
             problems.append(f"Ollama cannot serve '{settings.local_model}' ({type(e).__name__}: {e}). "
                             f"Is Ollama running, and has the model been pulled? Try: ollama pull {settings.local_model}")
-    if "cloud" in tiers:
+    if "cloud" in tiers or "auto" in tiers:
         if not os.environ.get("ANTHROPIC_API_KEY"):
             problems.append("ANTHROPIC_API_KEY is not set. Add it to .env (never to the repository).")
         else:
@@ -74,7 +74,7 @@ def preflight(tiers: list[str], settings: Settings) -> list[str]:
     return problems
 FIELDS = ["tier", "model", "prompt", "temperature", "scenario", "difficulty", "holdout", "repeat", "prior", "label", "predicted", "correct",
           "confidence", "baseline", "baseline_correct", "latency_ms", "in_tok", "out_tok", "cost_usd", "route",
-          "escalated", "evidence_fidelity", "evidence_ok", "evidence_total", "error", "last_reply"]
+          "escalated", "route_reason", "evidence_fidelity", "evidence_ok", "evidence_total", "error", "last_reply"]
 
 
 def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, mock: bool = False, prompt: str | None = None,
@@ -113,7 +113,8 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                         ctx.policy.max_cloud_calls = 0  # a local failure becomes an error row instead of a cloud answer
                     decision = DecisionModel.from_yaml(settings.capability_map, ctx.policy)
                     if tier in ("local", "cloud"):
-                        decision.map = {k: tier for k in decision.map}
+                        decision.force(tier)
+                    decision.cloud_configured = mock or tier == "mock" or factory is not None or bool(os.environ.get("ANTHROPIC_API_KEY"))
                     mem = CaseMemory(out_dir / f"memory_{tier}.json")  # one memory per tier so hits do not leak across arms
                     llm = factory or make_llm_factory(settings, mock=mock or tier == "mock")
                     orch = Orchestrator(llm, decision, mem, settings.prompts_dir, out_dir / "runs", triage_prompt=settings.triage_prompt)
@@ -137,6 +138,7 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
                         "correct": int(r["triage"]["fault_class"] == sc["label"]), "confidence": r["triage"]["confidence"],
                         "latency_ms": round(call["latency_ms"], 1), "in_tok": call["input_tokens"] or 0, "out_tok": call["output_tokens"] or 0,
                         "cost_usd": cost_usd(call, pricing), "route": call["tier"], "escalated": call["escalated"],
+                        "route_reason": r.get("route_reason") or "",
                         "evidence_fidelity": r["evidence_check"]["fidelity"], "evidence_ok": r["evidence_check"]["ok"],
                         "evidence_total": r["evidence_check"]["total"],
                     })
@@ -235,6 +237,8 @@ def summarize(rows: list[dict]) -> dict:
             "p95_latency_ms": _pct([r.get("latency_ms") for r in ok], 0.95),
             "mean_tokens": _mean([(r.get("in_tok") or 0) + (r.get("out_tok") or 0) for r in ok]),
             "mean_cost_usd": round(statistics.mean(priced), 6) if priced and len(priced) == len(ok) else None,
+            "cloud_share": round(sum(1 for r in ok if r.get("route") == "cloud") / len(ok), 3) if ok else None,
+            "mean_cost_usd_local_free": round(sum(priced) / len(ok), 6) if ok and priced else None,
             "total_cost_usd": round(sum(priced), 4) if priced and len(priced) == len(ok) else None,
             "without_escalation": ({
                 "n": len(direct),

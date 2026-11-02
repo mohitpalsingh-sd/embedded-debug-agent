@@ -1,6 +1,7 @@
 """Command-line interface. `python -m agent.cli --help` or, after `pip install -e .`, `eda --help`."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import typer
@@ -26,7 +27,8 @@ def _orchestrator(settings: Settings, ctx, tier: str, prompt: str | None = None)
     mock = tier == "mock"
     decision = DecisionModel.from_yaml(settings.capability_map, ctx.policy)
     if tier in ("local", "cloud"):
-        decision.map = {k: tier for k in decision.map}
+        decision.force(tier)
+    decision.cloud_configured = mock or bool(os.environ.get("ANTHROPIC_API_KEY"))
     factory = make_llm_factory(settings, mock=mock)
     return Orchestrator(factory, decision, CaseMemory(settings.memory_path), settings.prompts_dir, settings.runs_dir,
                         triage_prompt=prompt or settings.triage_prompt)
@@ -93,6 +95,8 @@ def _render(report: dict) -> None:
             f"latency={call['latency_ms']:.0f}ms tokens={call['input_tokens']}/{call['output_tokens']}"
             + (f" cost=${report['cost_usd']:.4f}" if report.get("cost_usd") is not None else ""))
     console.print(Panel(head, title="Triage"))
+    if report.get("route_reason"):
+        console.print(f"[dim]route: {report['route_reason']}[/dim]")
     console.print(tri["summary"])
     t = Table("line", "evidence", "why")
     for e in tri["evidence"]:
