@@ -7,8 +7,10 @@ LAYER="${LAYER:-$YOCTO/meta-eda-lab}"
 SLOTS="${SLOTS:-$YOCTO/slots}"
 LOGS="${LOGS:-$YOCTO/logs}"
 DEPLOY="$YOCTO/$BUILD_DIR/tmp/deploy/images/$MACHINE_NAME"
-ROOTFS="$DEPLOY/$IMAGE-$MACHINE_NAME.rootfs.ext4"
-QEMUBOOT="$DEPLOY/$IMAGE-$MACHINE_NAME.qemuboot.conf"
+# Yocto 4.2 and later add ".rootfs" to deployed image names; older releases did not. Take whichever exists.
+first_existing() { for f in "$@"; do [ -e "$f" ] && { echo "$f"; return 0; }; done; echo "$1"; }
+ROOTFS="$(first_existing "$DEPLOY/$IMAGE-$MACHINE_NAME.rootfs.ext4" "$DEPLOY/$IMAGE-$MACHINE_NAME.ext4")"
+QEMUBOOT="$(first_existing "$DEPLOY/$IMAGE-$MACHINE_NAME.rootfs.qemuboot.conf" "$DEPLOY/$IMAGE-$MACHINE_NAME.qemuboot.conf")"
 
 yocto_env() {
     cd "$YOCTO" || exit 1

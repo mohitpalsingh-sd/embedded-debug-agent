@@ -65,6 +65,18 @@ def test_lab_scripts_avoid_gnu_only_sed_in_place():
         assert "sed -i" not in f.read_text(), f"{f.name} uses sed -i; use the portable edit() helper"
 
 
+def test_lab_scripts_handle_both_yocto_image_namings(tmp_path):
+    # Yocto 4.2+ names deployed files <image>-<machine>.rootfs.*; flash.sh failed on the first real run until 7c
+    deploy = tmp_path / "build-qemu" / "tmp" / "deploy" / "images" / "qemuarm64"
+    deploy.mkdir(parents=True)
+    for name in ("eda-lab-image-qemuarm64.rootfs.ext4", "eda-lab-image-qemuarm64.rootfs.qemuboot.conf"):
+        (deploy / name).write_text("x")
+    env = {**os.environ, "YOCTO": str(tmp_path), "SLOTS": str(tmp_path / "slots")}
+    p = subprocess.run([str(ROOT / "lab" / "qemuarm64" / "flash.sh")], env=env, capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert (tmp_path / "slots" / "current.ext4").exists() and (tmp_path / "slots" / "current.qemuboot.conf").exists()
+
+
 def test_lab_scripts_parse():
     for f in sorted((ROOT / "lab").rglob("*.sh")):
         subprocess.run(["bash", "-n", str(f)], check=True)
