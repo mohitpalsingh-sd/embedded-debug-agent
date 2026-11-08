@@ -78,3 +78,52 @@ def test_long_log_excerpt_stays_small():
     lines = logs.load_log(ROOT / "samples" / "hard" / "h7_noisy_crash_loop.log")
     ex = logs.excerpt(lines, logs.extract_evidence(lines))
     assert len(lines) == 3000 and len(ex.splitlines()) < 60 and "Start request repeated too quickly" in ex
+
+
+# ---- real serial captures (iteration 7g): colour codes, carriage returns, long logs ----
+ESC = "\x1b"
+REAL_TAIL = [
+    "[   16.440000] sh[211]: modem-config: reading /etc/telematics/modem.conf",
+    "[   16.440100] sh[211]: modem-config: error: cannot open /etc/telematics/modem.conf: No such file or directory",
+    "[   16.440200] sh[211]: modem-config: aborting: configuration missing",
+    "[   16.449000] systemd[1]: modem-config.service: Main process exited, code=exited, status=1/FAILURE",
+    f"[   16.449252] systemd[1]: {ESC}[0;1;38;5;185mmodem-config.service: Failed with result 'exit-code'.{ESC}[0m",
+    f"[{ESC}[0;1;31mFAILED{ESC}[0m] Failed to start {ESC}[0;1;39mModem configuration service{ESC}[0m.",
+    f"[{ESC}[0;1;38;5;185mDEPEND{ESC}[0m] Dependency failed for {ESC}[0;1;39mTelematics gateway{ESC}[0m.",
+]
+
+
+def _real_like_log(tmp_path, preamble=700, context_lines=0):
+    body = [f"[    {i / 100:8.6f}] kernel: boot message {i}" for i in range(preamble)]
+    body += ["  Call trace: dump_backtrace+0x0/0x1a0"] * context_lines
+    path = tmp_path / "real.log"
+    path.write_bytes(("\r\n".join(body + REAL_TAIL) + "\r\n").encode())
+    return path
+
+
+def test_real_logs_are_cleaned_and_keep_their_line_numbers(tmp_path):
+    lines = logs.load_log(_real_like_log(tmp_path))
+    assert len(lines) == 707                                   # same count as `wc -l`
+    assert not any(ESC in ln or "\r" in ln for ln in lines)
+    assert lines[705] == "[FAILED] Failed to start Modem configuration service."
+
+
+def test_a_quote_of_the_cleaned_line_passes_the_citation_check(tmp_path):
+    from agent.observe.evidence import check_evidence
+    from agent.schemas import EvidenceLine
+    lines = logs.load_log(_real_like_log(tmp_path))
+    res = check_evidence(lines, [EvidenceLine(line_no=706, text="[FAILED] Failed to start Modem configuration service.", why="")])
+    assert res["fidelity"] == 1.0
+
+
+def test_excerpt_includes_the_failing_services_own_error(tmp_path):
+    lines = logs.load_log(_real_like_log(tmp_path))
+    ex = logs.excerpt(lines, logs.extract_evidence(lines))
+    assert "modem-config: error: cannot open /etc/telematics/modem.conf" in ex
+
+
+def test_evidence_near_the_end_survives_a_full_excerpt(tmp_path):
+    # 300 stack-trace lines early on used to fill the 120-line excerpt before the real failure was reached
+    lines = logs.load_log(_real_like_log(tmp_path, preamble=50, context_lines=300))
+    ex = logs.excerpt(lines, logs.extract_evidence(lines))
+    assert len(ex.splitlines()) <= 125 and "Failed to start Modem configuration service" in ex

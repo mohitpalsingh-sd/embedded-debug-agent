@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c, 3d, 4, 5, 6 and 7.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 7g.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -583,3 +583,5 @@ page tells the same story with more detail.
 | 5 | Hard set: cloud 8 of 8, local 8B 6 of 8, both misses a recovered failure picked over the lasting one; the anchoring gap of 0.25 changed no answer | prompt v3 (rule 7), held-out h9 and h10, `anchoring_paired`, per-scenario fidelity, `--ids`, `eval/route_sim.py` | 79 |
 | 6 | The replay showed "two or more kinds of error → cloud" matches all-cloud accuracy at about two-thirds of the cost | `agent/decision.py` (rule, `force()`, reasons, cloud-key awareness), `config/capability_map.yaml`, route reason in reports and CLI, `cloud_share`, `route_sim.py --actual` | 91 |
 | 7 | The project needs a fix-and-verify loop on real builds | `agent/fix.py`, `agent/target.py`, `prompts/fix/v1.md`, `FixProposal`, `check()` hook, `eda fix`, `eda target check`, `lab/` (layer, fault branches, scripts, profile) | 105 |
+| 7b–7f | The first real builds and boots: GNU-only `sed -i` and `setsid` on macOS, Yocto 4.2+ image names, `runqemu`'s naming and kernel rules, service output missing from the serial console | portable lab scripts, slot folders, `eda-console` (journal to console), boot stops on `runqemu` errors | 109 |
+| 7g | On the first real log, both models scored 0 on citation fidelity: colour codes and carriage returns made quotes unmatchable, and the excerpt missed the service's own error | `load_log` cleans lines (numbering unchanged), excerpt ranked by priority with the failing services' own lines, `eval/scenarios_real.yaml`, `make real` | 113 |

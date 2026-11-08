@@ -47,6 +47,18 @@ The image includes `eda-console`, which tells journald to forward the journal to
 service output and systemd's failure details (`status=203/EXEC`, `restart counter is at 3`) stay in the journal
 and the serial capture shows only one-line status messages.
 
+## Evaluate on the real logs (on the Mac)
+
+`eval/scenarios_real.yaml` lists the five fault logs with their labels. After copying them into `samples/real/`:
+
+```bash
+make real
+```
+
+runs them on local 8B and the cloud (prompt v2) and publishes `real-local-8b-v2` and `real-cloud-v2`. Real
+captures carry terminal colour codes and carriage returns; `load_log` strips both and keeps line numbers equal to
+the file's, so citations still point at the right lines.
+
 ## Diagnose and propose a fix (on the Mac)
 
 ```bash

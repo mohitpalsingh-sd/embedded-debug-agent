@@ -32,8 +32,25 @@ class Evidence:
     tag: str
 
 
+# Real serial captures carry terminal colour codes (systemd's [FAILED], [DEPEND]) and carriage returns.
+# Left in, they make quotes impossible to match: on the first real log, both models cited the right lines
+# and still scored 0 on fidelity (iteration 7g).
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[@-Z\\-_]")
+CTRL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def clean_line(line: str) -> str:
+    """Remove terminal escape sequences and control characters (keeps tabs)."""
+    return CTRL_RE.sub("", ANSI_RE.sub("", line))
+
+
 def load_log(path: str | Path) -> list[str]:
-    return Path(path).read_text(errors="replace").splitlines()
+    """Lines of a log, cleaned. Splits on newline only, so line N is line N in an editor or `grep -n`."""
+    text = Path(path).read_text(errors="replace")
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return [clean_line(ln) for ln in lines]
 
 
 def parse_kernel_banner(lines: list[str]) -> str | None:
@@ -69,27 +86,46 @@ def features(lines: list[str], evidence: list[Evidence]) -> dict:
     }
 
 
+UNIT_RE = re.compile(r"([A-Za-z0-9@_.-]+)\.service")
+ERRWORD_RE = re.compile(r"error|fail|cannot|no such file|denied|invalid|abort", re.IGNORECASE)
+
+
+def _unit_lines(lines: list[str], evidence: list[Evidence], per_unit: int = 12) -> list[int]:
+    """The failing services' own messages: the lines that mention a unit named in the evidence, error-looking
+    lines first, then those closest to the evidence. On the first real log the script's own
+    'modem-config: error: cannot open ...' line was the cause, and no regex pattern matched it."""
+    names = {n for e in evidence for n in UNIT_RE.findall(lines[e.line_no - 1]) if not n.startswith("systemd-")}
+    picked: list[int] = []
+    ev = [e.line_no for e in evidence]
+    for name in sorted(names):
+        cands = [i for i, ln in enumerate(lines, start=1) if name in ln]
+        cands.sort(key=lambda i: (0 if ERRWORD_RE.search(lines[i - 1]) else 1, min(abs(i - j) for j in ev)))
+        picked.extend(cands[:per_unit])
+    return picked
+
+
 def excerpt(lines: list[str], evidence: list[Evidence], window: int = 3, max_lines: int = 120) -> str:
-    """Evidence lines plus a few lines of context around each, numbered, deduplicated."""
-    keep: set[int] = set()
+    """Numbered excerpt for the model, filled in priority order up to max_lines: evidence with its context and
+    the kernel banner, then the failing services' own messages, then stack traces and memory reports."""
+    first: list[int] = []
     for e in evidence:
-        for j in range(max(1, e.line_no - window), min(len(lines), e.line_no + window) + 1):
-            keep.add(j)
-    for i, line in enumerate(lines, start=1):
-        if CONTEXT_RE.search(line):
-            keep.add(i)
-    if not keep:
-        # No evidence and no context lines: show the head and the tail, because the absence of an
-        # error is itself the clue (a capture that stops, a root device that never appears).
-        # Iteration 4 fix: this check used to run after the banner was added, so a log with a banner
-        # but no evidence produced a one-line excerpt.
-        keep = set(range(1, min(len(lines), 30) + 1)) | set(range(max(1, len(lines) - 30), len(lines) + 1))
+        first.extend(range(max(1, e.line_no - window), min(len(lines), e.line_no + window) + 1))
     banner_idx = next((i for i, ln in enumerate(lines, start=1) if BANNER_RE.search(ln)), None)
+    if not first and not any(CONTEXT_RE.search(ln) for ln in lines):
+        # No evidence and no context lines: show the head and the tail, because the absence of an error is
+        # itself the clue (a capture that stops, a root device that never appears). (Iteration 4 fix.)
+        first = list(range(1, min(len(lines), 30) + 1)) + list(range(max(1, len(lines) - 30), len(lines) + 1))
     if banner_idx:
-        keep.add(banner_idx)
-    ordered = sorted(keep)[:max_lines]
+        first.insert(0, banner_idx)
+    context = [i for i, ln in enumerate(lines, start=1) if CONTEXT_RE.search(ln)]
+    keep: list[int] = []
+    seen: set[int] = set()
+    for i in first + _unit_lines(lines, evidence) + context:
+        if i not in seen and len(keep) < max_lines:
+            seen.add(i)
+            keep.append(i)
     out, prev = [], None
-    for i in ordered:
+    for i in sorted(keep):
         if prev is not None and i != prev + 1:
             out.append("...")
         out.append(f"L{i:04d}: {lines[i - 1].rstrip()}")

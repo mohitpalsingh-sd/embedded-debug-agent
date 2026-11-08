@@ -1,0 +1,35 @@
+# Real captures from the qemuarm64 lab (lab/README.md). Each log is a boot of eda-lab-image built from one
+# fault branch of meta-eda-lab, captured by lab/qemuarm64/capture.sh. Labels are known because the fault was
+# injected in the source. Copy the logs from the build host into samples/real/ before running.
+#   python eval/run_eval.py --scenarios eval/scenarios_real.yaml --tiers local ...
+scenarios:
+  - id: real_missing_modem_conf
+    log: samples/real/missing-modem-conf.log
+    label: failed_unit
+    difficulty: real
+    platform: qemuarm64
+    symptom: "telematics never comes up"
+  - id: real_wrong_execstart
+    log: samples/real/wrong-execstart.log
+    label: failed_unit
+    difficulty: real
+    platform: qemuarm64
+    symptom: "the telematics gateway is not running"
+  - id: real_gnssd_bad_mode
+    log: samples/real/gnssd-bad-mode.log
+    label: crash_loop
+    difficulty: real
+    platform: qemuarm64
+    symptom: "no GNSS fix after boot"
+  - id: real_data_wrong_device
+    log: samples/real/data-wrong-device.log
+    label: hang
+    difficulty: real
+    platform: qemuarm64
+    symptom: "the data partition never mounts"
+  - id: real_logshipper_oom
+    log: samples/real/logshipper-oom.log
+    label: oom
+    difficulty: real
+    platform: qemuarm64
+    symptom: "logs stop uploading shortly after boot"

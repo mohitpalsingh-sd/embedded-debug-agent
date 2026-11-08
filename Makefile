@@ -1,4 +1,4 @@
-.PHONY: setup test lint demo baseline eval study hard v3 route auto route-check plot report report-outputs lock
+.PHONY: setup test lint demo baseline eval study hard v3 route auto route-check real plot report report-outputs lock
 setup:            ## create venv and install (uv if present, else pip)
 	@command -v uv >/dev/null && uv venv && uv pip install -r requirements.txt -e . || (python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -e .)
 test:
@@ -32,6 +32,9 @@ auto:             ## the routing rule live: all scenarios with --tiers auto, pub
 	python eval/run_eval.py --tiers auto --repeats 3 --prompt v2 --label auto-v2 --publish
 route-check:      ## compare the live auto-v2 batch with the replay's prediction (no model calls)
 	python eval/route_sim.py --local docs/results/local-8b-v2.csv docs/results/hard-local-8b-v2.csv docs/results/holdout-local-8b-v2.csv --cloud docs/results/cloud-v2.csv docs/results/hard-cloud-v2.csv docs/results/holdout-cloud-v2.csv --actual docs/results/auto-v2.csv --check-out docs/results/routing-check.md
+real:             ## the five real qemuarm64 fault logs (samples/real/), local 8B and cloud, prompt v2, published
+	python eval/run_eval.py --scenarios eval/scenarios_real.yaml --tiers local --repeats 3 --prompt v2 --no-escalation --label real-local-8b-v2 --publish
+	python eval/run_eval.py --scenarios eval/scenarios_real.yaml --tiers cloud --repeats 3 --prompt v2 --label real-cloud-v2 --publish
 plot:             ## charts and table from docs/results/*.summary.json
 	python eval/plot.py
 lock:             ## pin exact versions after the first install
