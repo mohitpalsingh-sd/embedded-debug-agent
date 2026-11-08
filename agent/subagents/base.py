@@ -55,6 +55,10 @@ class SubAgent:
         if prompt_version:
             self.prompt_version = prompt_version
 
+    def check(self, obj: BaseModel) -> None:
+        """Checks beyond the schema (for example, that a fix's edits match the real files). Raise ValueError to retry."""
+        return None
+
     def system_prompt(self) -> str:
         return (self.prompts_dir / self.name / f"{self.prompt_version}.md").read_text()
 
@@ -78,6 +82,7 @@ class SubAgent:
             out_tok += resp.output_tokens or 0
             try:
                 obj = self.schema.model_validate(extract_json(resp.text))
+                self.check(obj)  # sub-agent specific checks; a ValueError gets the same retry as a schema error
                 rec = CallRecord(subagent=self.name, tier=tier, model=resp.model, latency_ms=(time.perf_counter() - t0) * 1000,
                                  input_tokens=in_tok or None, output_tokens=out_tok or None, attempts=attempts, escalated=escalated)
                 return obj, rec

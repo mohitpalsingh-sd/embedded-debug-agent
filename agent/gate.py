@@ -1,8 +1,9 @@
 """Risk-tiered intervention gate.
 
 T0 and T1 run; T2 needs a complete pre-approval statement and a human yes;
-T3 is never executed by the agent. The MVP only issues T0, but the gate exists
-now so every later capability is born behind it.
+T3 (a change to the source, a build, a flash) is proposed by the Fix sub-agent with a complete statement
+(agent/fix.py: gate_statement) and is not executed by the agent. Iteration 8 lets a human approve T3 steps
+one at a time, on a separate branch, with a verified recovery image.
 """
 from __future__ import annotations
 

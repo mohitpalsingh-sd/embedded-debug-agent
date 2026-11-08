@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class FaultClass(str, Enum):
@@ -97,3 +97,33 @@ class MemoryEntry(BaseModel):
     stated_symptom: str | None = None
     trusted: bool = False  # promoted only after human validation
     created: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
+
+
+class Edit(BaseModel):
+    """One exact find-and-replace in one source file. old_text must occur exactly once in the file."""
+
+    path: str
+    old_text: str = Field(min_length=1)
+    new_text: str
+    why: str
+
+
+class FixProposal(BaseModel):
+    """The Fix sub-agent's output: a candidate repair, never applied without a human (T3)."""
+
+    fixable: bool
+    root_cause: str
+    summary: str
+    edits: list[Edit] = Field(default_factory=list, max_length=6)
+    verify_must_contain: list[str] = Field(default_factory=list, max_length=6)
+    verify_must_not_contain: list[str] = Field(default_factory=list, max_length=6)
+    risk: str
+    confidence: float = Field(ge=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def _fixable_needs_edits_and_checks(self):
+        if self.fixable and not self.edits:
+            raise ValueError("fixable is true but no edits were given")
+        if self.fixable and not (self.verify_must_contain or self.verify_must_not_contain):
+            raise ValueError("fixable is true but nothing says how the next boot log proves the fix")
+        return self

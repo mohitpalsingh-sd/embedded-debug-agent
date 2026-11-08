@@ -20,6 +20,8 @@ from agent.orchestrator import Orchestrator
 app = typer.Typer(help="Autonomous Embedded Debug Agent — Phase 1: T0 triage from captured serial logs.", no_args_is_help=True)
 memory_app = typer.Typer(help="Inspect and promote case memory.")
 app.add_typer(memory_app, name="memory")
+target_app = typer.Typer(help="Target profiles: where the source lives and how to build, flash, recover and boot.")
+app.add_typer(target_app, name="target")
 console = Console()
 
 
@@ -115,6 +117,89 @@ def _render(report: dict) -> None:
     if report.get("image_identity_note"):
         console.print(f"[red]{report['image_identity_note']}[/red]")
     console.print(f"[dim]saved {report.get('saved_to')}[/dim]")
+
+
+
+@target_app.command("check")
+def target_check(profile: Path = typer.Argument(..., exists=True, help="Target profile YAML")):
+    """Read-only checks: the host answers over SSH, the scripts exist, the source is a git repository."""
+    from agent.target import Runner, check_profile, load_profile
+
+    p = load_profile(profile)
+    results = check_profile(p, Runner(p.host))
+    for name, ok, detail in results:
+        console.print(f"{'[green]ok  [/green]' if ok else '[red]FAIL[/red]'} {name}" + ("" if ok else f"  [dim]{detail}[/dim]"))
+    raise typer.Exit(0 if all(ok for _, ok, _ in results) else 1)
+
+
+@app.command()
+def fix(
+    log: Path = typer.Argument(..., exists=True, help="Serial log of the failing boot"),
+    target: Path = typer.Option(..., exists=True, help="Target profile YAML (source tree and scripts)"),
+    symptom: str | None = typer.Option(None, help="What you observed (a prior, not ground truth)"),
+    platform: str = typer.Option("unknown"),
+    tier: str = typer.Option("auto", help="auto | local | cloud | mock"),
+    prompt: str | None = typer.Option(None, help="Triage prompt version (default EDA_TRIAGE_PROMPT)"),
+    fix_prompt: str = typer.Option("v1", help="Fix prompt version"),
+    source_branch: str | None = typer.Option(None, help="Check out this branch of the source tree first, e.g. fault/missing-modem-conf"),
+    offline: bool = typer.Option(False), privacy: bool = typer.Option(False),
+):
+    """Diagnose a failing boot, then propose a fix to the target's source. Proposal only: nothing is applied (T3)."""
+    import json
+    from datetime import UTC, datetime
+
+    from rich.syntax import Syntax
+
+    from agent.fix import run_fix
+    from agent.schemas import TriageResult
+    from agent.target import Runner, load_profile
+
+    settings = Settings()
+    profile = load_profile(target)
+    runner = Runner(profile.host)
+    if source_branch:
+        import shlex
+        rc, out = runner.run(f"git -C {shlex.quote(profile.source.path)} checkout -q {shlex.quote(source_branch)}")
+        if rc != 0:
+            console.print(f"[red]cannot check out {source_branch}:[/red] {out}")
+            raise typer.Exit(1)
+    ctx = intake.build_context(symptom, None, None, None, None, platform, offline, privacy)
+    orch = _orchestrator(settings, ctx, tier, prompt)
+    lines = logs.load_log(log)
+    report = orch.run_triage(lines, ctx, source=str(log))
+    _render(report)
+    triage = TriageResult.model_validate(report["triage"])
+
+    console.print(f"[dim]reading the source tree at {profile.source.path} on {profile.host or 'this machine'}...[/dim]")
+    excerpt = logs.excerpt(lines, logs.extract_evidence(lines))
+    out_fix = run_fix(profile, runner, triage, excerpt, orch.llm_factory, orch.decision, settings.prompts_dir, fix_prompt)
+    proposal, record, route = out_fix["proposal"], out_fix["record"], out_fix["route"]
+    patch, applies, apply_msg, gate = out_fix["patch"], out_fix["applies"], out_fix["apply_check"], out_fix["gate"]
+
+    head = (f"[bold]{'fixable' if proposal.fixable else 'not fixable here'}[/bold]  confidence {proposal.confidence:.2f}   "
+            f"tier={record.tier.value} model={record.model} attempts={record.attempts} latency={record.latency_ms:.0f}ms")
+    console.print(Panel(head, title="Fix proposal"))
+    if route:
+        console.print(f"[dim]route: {route}[/dim]")
+    console.print(f"[bold]Root cause:[/bold] {proposal.root_cause}\n[bold]Change:[/bold] {proposal.summary}\n[bold]Risk:[/bold] {proposal.risk}")
+    if patch:
+        console.print(Syntax(patch, "diff", theme="ansi_dark", word_wrap=True))
+        verdict = "[green]applies cleanly[/green]" if applies else f"[red]does not apply[/red] {apply_msg}"
+        console.print(f"git apply --check on {profile.host or 'this machine'}: {verdict}")
+    console.print("[bold]Verify in the next boot log:[/bold] must contain " + (", ".join(repr(v) for v in proposal.verify_must_contain) or "-")
+                  + "; must not contain " + (", ".join(repr(v) for v in proposal.verify_must_not_contain) or "-"))
+    console.print(Panel("\n".join(f"{k}: {v}" for k, v in gate.items()), title="Gate: T3 pre-approval statement"))
+
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    out = Path(settings.runs_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"fix_{stamp}.json").write_text(json.dumps({
+        "log": str(log), "target": profile.name, "triage": report["triage"], "proposal": proposal.model_dump(mode="json"),
+        "call": record.model_dump(mode="json"), "route": route, "patch_applies": applies, "apply_check": apply_msg, "gate": gate}, indent=2))
+    if patch:
+        (out / f"fix_{stamp}.patch").write_text(patch)
+    console.print(f"[dim]saved {out / f'fix_{stamp}.json'}" + (" and .patch" if patch else "") + "[/dim]")
+
 
 
 if __name__ == "__main__":

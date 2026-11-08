@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c, 3d, 4, 5 and 6.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2, 3, 3b, 3c, 3d, 4, 5, 6 and 7.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -489,7 +489,9 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `agent/llm/anthropic_client.py` | `AnthropicClient` — hosted tier; never sends sampling parameters (SDK 1.0 removed them); token cap at least 8,000 for thinking; optional effort | config (cloud factory) |
 | `agent/llm/ollama_client.py` | `OllamaClient` — self-hosted tier; honours the configured temperature | config (local factory) |
 | `agent/decision.py` | `DecisionModel`, `DEFAULT_MAP` (section 4a) | SubAgent, orchestrator, cli, eval |
-| `agent/subagents/base.py` | `SubAgent`, `extract_json`, `NoValidOutput` (carries the last raw reply) (section 4b) | TriageAgent; later sub-agents subclass it |
+| `agent/subagents/base.py` | `SubAgent`, `extract_json`, `NoValidOutput` (carries the last raw reply), `check()` hook (a ValueError retries like a schema error) (section 4b) | TriageAgent, FixAgent |
+| `agent/fix.py` | `FixAgent`, `apply_edits`, `unified_patch`, `gate_statement`, `run_fix` — edits checked against the real files, turned into a patch, checked with `git apply --check` | cli (`eda fix`), tests |
+| `agent/target.py` | `TargetProfile`, `load_profile`, `Runner` (SSH or local), `read_source`, `check_patch`, `check_profile` | cli (`eda fix`, `eda target check`), fix |
 | `agent/subagents/triage.py` | `TriageAgent` with `build_payload` | orchestrator |
 | `agent/memory.py` | `CaseMemory` — JSON store, platform-scoped lookup, `promote` | orchestrator, cli `memory`, eval |
 | `agent/gate.py` | `Intervention`, `classify`, `missing_pre_approval_fields`, `decide` (section 4c) | tests only, until Probe exists |
@@ -499,6 +501,8 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `agent/transports/replay.py` | `ReplayTransport` — a captured log as the board | Phase 2 orchestrator wiring |
 | `agent/orchestrator.py` | `Orchestrator.run_triage` (section 2) | cli, eval |
 | `agent/cli.py` | Typer app: `triage` (with `--prompt`, `--temperature`; prices the call), `baseline`, `memory list`, `memory promote`; `_render` | you |
+| `prompts/fix/v1.md` | The Fix system prompt: exact edits, verification lines, never hide a symptom | `FixAgent.system_prompt()` |
+| `lab/meta-eda-lab/`, `lab/setup-lab.sh`, `lab/qemuarm64/*.sh`, `lab/profiles/qemuarm64.yaml` | Yocto layer with five services and five fault branches; build, flash, recovery, boot-and-capture scripts; the target profile | the build host, `eda fix` |
 | `agent/observe/evidence.py` | `_norm`, `_find`, `check_evidence` — are cited lines real and verbatim? | orchestrator |
 | `agent/cost.py` | `load_pricing`, `cost_usd` — dollar cost from `config/pricing.yaml` | cli, eval |
 | `eval/run_eval.py` | `preflight`, `run` (failed runs become rows; `--local-model`, `--temperature`, `--no-escalation`, `--label`, `--publish`; stops early on identical failures), `summarize` (consistency, escalations, p95 latency, cost) | you, `make eval`, `make study` |
@@ -578,3 +582,4 @@ page tells the same story with more detail.
 | 4 | Every configuration and the regex baseline scored 1.00; 3B failed the crash loop under a misleading prior and its reply was lost | `samples/hard/` (8 logs), `--only`, `by_difficulty`, `per_scenario`, `NoValidOutput.last_reply`; fixed `excerpt()`, which showed only the banner when a log had no evidence | 70 |
 | 5 | Hard set: cloud 8 of 8, local 8B 6 of 8, both misses a recovered failure picked over the lasting one; the anchoring gap of 0.25 changed no answer | prompt v3 (rule 7), held-out h9 and h10, `anchoring_paired`, per-scenario fidelity, `--ids`, `eval/route_sim.py` | 79 |
 | 6 | The replay showed "two or more kinds of error → cloud" matches all-cloud accuracy at about two-thirds of the cost | `agent/decision.py` (rule, `force()`, reasons, cloud-key awareness), `config/capability_map.yaml`, route reason in reports and CLI, `cloud_share`, `route_sim.py --actual` | 91 |
+| 7 | The project needs a fix-and-verify loop on real builds | `agent/fix.py`, `agent/target.py`, `prompts/fix/v1.md`, `FixProposal`, `check()` hook, `eda fix`, `eda target check`, `lab/` (layer, fault branches, scripts, profile) | 105 |

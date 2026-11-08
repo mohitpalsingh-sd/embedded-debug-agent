@@ -8,6 +8,7 @@ capability_map:
   verify: local
   regression: cloud
   skeptic: cloud
+  fix: cloud        # writing a correct code change is harder than classifying; --privacy keeps it local
 
 # Routing rules, applied on top of the table unless a tier is forced (--tier local|cloud).
 # Evidence (iteration 5, eval/route_sim.py over 78 logged runs): "two or more kinds of error -> cloud"

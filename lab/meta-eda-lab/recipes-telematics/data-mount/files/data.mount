@@ -1,0 +1,11 @@
+[Unit]
+Description=Data partition
+
+[Mount]
+What=tmpfs
+Where=/data
+Type=tmpfs
+Options=size=16m
+
+[Install]
+WantedBy=local-fs.target

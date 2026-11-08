@@ -14,3 +14,7 @@
   general domain knowledge, not as a description of h3 and h8. Two held-out cases of the same kind
   (h9_cgroup_oom_then_device_timeout, h10_one_off_crash_then_missing_binary) were written before v3 and are reported
   separately; the easy set is rerun with v3 to check nothing regressed.
+- fix v1 (2026-11-05): first version. Proposes exact find-and-replace edits rather than a raw diff, because models often
+  produce malformed diffs; every edit's old_text must occur exactly once in the real file, which the agent checks before
+  accepting the reply (a mismatch gets one retry with the error). Rules forbid fixing a symptom by disabling a service,
+  removing a check or ignoring errors, and require verification lines a healthy boot would print.

@@ -1,0 +1,11 @@
+[Unit]
+Description=Telematics gateway
+Requires=modem-config.service
+After=modem-config.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/telematics-gw
+
+[Install]
+WantedBy=multi-user.target

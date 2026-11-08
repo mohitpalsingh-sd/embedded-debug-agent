@@ -120,6 +120,13 @@ twice escalates to the cloud, which is the tiered design at work; `--no-escalati
 numbers instead. A preflight check catches a missing model or key before the batch starts. Current results:
 [`docs/results/`](docs/results/README.md).
 
+**Fixes (iteration 7).** `eda fix LOG --target PROFILE` diagnoses a failing boot, reads the target's source
+tree over SSH, and proposes a fix as exact edits that are checked against the real files and turned into a
+patch, which `git apply --check` verifies without changing anything. A target profile names the host, the
+source tree and one script each for build, flash, recovery and boot. The `lab/` folder holds a Yocto layer
+with five real faults on qemuarm64 and the scripts to build, boot and capture them; see `lab/README.md`.
+Applying a fix is a T3 step and is not done by the agent yet.
+
 **The routing rule.** For triage, the decision model sends a log to the cloud when the regex scan finds two
 or more different kinds of error, and keeps it local otherwise (`config/capability_map.yaml`, set to `null`
 to switch it off). `--privacy`, `--offline`, a spent cloud budget or a missing `ANTHROPIC_API_KEY` keep the

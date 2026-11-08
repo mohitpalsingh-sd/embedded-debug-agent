@@ -1,0 +1,13 @@
+[Unit]
+Description=GNSS daemon
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/gnssd
+Restart=on-failure
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

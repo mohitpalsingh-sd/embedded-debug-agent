@@ -1,0 +1,10 @@
+[Unit]
+Description=Modem configuration service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/libexec/modem-config.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -25,6 +25,7 @@ DEFAULT_MAP = {
     "verify": "local",
     "regression": "cloud",
     "skeptic": "cloud",
+    "fix": "cloud",
 }
 
 

@@ -1,0 +1,9 @@
+[Unit]
+Description=Log shipper
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/logshipper
+
+[Install]
+WantedBy=multi-user.target
