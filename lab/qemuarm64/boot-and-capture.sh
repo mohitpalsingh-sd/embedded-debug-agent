@@ -12,7 +12,10 @@ for f in "$SLOT_ROOTFS" "$SLOT_QB" "$SLOT_KERNEL"; do
 done
 mkdir -p "$(dirname "$LOG")"
 yocto_env
-setsid "${RUNQEMU:-runqemu}" "$SLOT_QB" "$SLOT_ROOTFS" nographic slirp snapshot </dev/null >"$LOG" 2>&1 &
+# Start QEMU in its own process group, so stop() ends it and everything it started. Done with Python's
+# os.setsid() because the setsid command exists on Linux but not on macOS.
+python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
+    "${RUNQEMU:-runqemu}" "$SLOT_QB" "$SLOT_ROOTFS" nographic slirp snapshot </dev/null >"$LOG" 2>&1 &
 QPID=$!
 stop() { kill -TERM -- "-$QPID" 2>/dev/null || true; sleep 3; kill -KILL -- "-$QPID" 2>/dev/null || true; }
 waited=0

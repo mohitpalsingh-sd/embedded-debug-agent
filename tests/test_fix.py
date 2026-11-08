@@ -59,10 +59,14 @@ def test_each_fault_branch_carries_exactly_its_bug(lab, branch, file, needle):
     assert needle in diff
 
 
-def test_lab_scripts_avoid_gnu_only_sed_in_place():
-    # sed -i differs between GNU (Linux) and BSD (macOS); setup-lab.sh failed on macOS until iteration 7b
+def test_lab_scripts_avoid_linux_only_commands():
+    # sed -i differs between GNU (Linux) and BSD (macOS): setup-lab.sh failed on macOS until 7b.
+    # The setsid command does not exist on macOS: boot-and-capture.sh hung there until 7f.
+    import re
     for f in sorted((ROOT / "lab").rglob("*.sh")):
-        assert "sed -i" not in f.read_text(), f"{f.name} uses sed -i; use the portable edit() helper"
+        code = "\n".join(line for line in f.read_text().splitlines() if not line.lstrip().startswith("#"))
+        assert "sed -i" not in code, f"{f.name} uses sed -i; use the portable edit() helper"
+        assert not re.search(r"(^|[\s;&|])setsid\s", code), f"{f.name} calls the setsid command, which macOS lacks"
 
 
 def _fake_build(tmp_path):
