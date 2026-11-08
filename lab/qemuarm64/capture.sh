@@ -11,7 +11,7 @@ git -C "$LAYER" checkout -q "$BRANCH"
 "$HERE/build.sh"
 "$HERE/flash.sh"
 if [ "$NAME" = golden ]; then
-    cp "$SLOT_ROOTFS" "$GOLDEN_ROOTFS"
-    cp "$SLOT_QB" "$GOLDEN_QB"
+    rm -rf "$GOLDEN_DIR"
+    cp -r "$SLOT_DIR" "$GOLDEN_DIR"
 fi
 "$HERE/boot-and-capture.sh" "$LOGS/real/$NAME.log"

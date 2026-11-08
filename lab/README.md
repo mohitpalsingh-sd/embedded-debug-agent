@@ -38,9 +38,10 @@ for f in missing-modem-conf wrong-execstart gnssd-bad-mode data-wrong-device log
 ```
 
 Each capture checks out the branch, builds `eda-lab-image` (incremental after the first), "flashes" it into
-`slots/eda-lab-image-current.ext4`, boots it with `runqemu ... snapshot` and records 210 seconds of console to
-`logs/real/<name>.log`. `golden` also saves `slots/eda-lab-image-golden.ext4`, which `recovery.sh` restores.
-(`runqemu` only accepts a root filesystem whose file name contains `-image-`, hence the names.)
+`slots/current/` (root filesystem, boot settings and kernel, as a real update would), boots it with
+`runqemu ... snapshot` and records 210 seconds of console to `logs/real/<name>.log`, stopping at once if
+`runqemu` reports an error. `golden` also saves `slots/golden/`, which `recovery.sh` restores. (`runqemu` looks
+for the kernel next to the boot settings, and only accepts a root filesystem whose name contains `-image-`.)
 
 The image includes `eda-console`, which tells journald to forward the journal to the serial console. Without it,
 service output and systemd's failure details (`status=203/EXEC`, `restart counter is at 3`) stay in the journal

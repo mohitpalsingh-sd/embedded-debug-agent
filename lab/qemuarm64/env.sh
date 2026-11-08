@@ -12,13 +12,19 @@ first_existing() { for f in "$@"; do [ -e "$f" ] && { echo "$f"; return 0; }; do
 ROOTFS="$(first_existing "$DEPLOY/$IMAGE-$MACHINE_NAME.rootfs.ext4" "$DEPLOY/$IMAGE-$MACHINE_NAME.ext4")"
 QEMUBOOT="$(first_existing "$DEPLOY/$IMAGE-$MACHINE_NAME.rootfs.qemuboot.conf" "$DEPLOY/$IMAGE-$MACHINE_NAME.qemuboot.conf")"
 
-# Slot files. runqemu only accepts a root filesystem whose file name contains "-image-".
-SLOT_ROOTFS="$SLOTS/eda-lab-image-current.ext4"
-SLOT_QB="$SLOTS/eda-lab-image-current.qemuboot.conf"
-GOLDEN_ROOTFS="$SLOTS/eda-lab-image-golden.ext4"
-GOLDEN_QB="$SLOTS/eda-lab-image-golden.qemuboot.conf"
+KERNEL="$DEPLOY/Image"
+
+# A slot is a folder holding everything one boot needs: root filesystem, boot settings and kernel.
+# runqemu looks for the kernel next to the boot settings file, and only accepts a root filesystem
+# whose file name contains "-image-".
+SLOT_DIR="$SLOTS/current"
+GOLDEN_DIR="$SLOTS/golden"
+SLOT_ROOTFS="$SLOT_DIR/eda-lab-image-current.ext4"
+SLOT_QB="$SLOT_DIR/eda-lab-image-current.qemuboot.conf"
+SLOT_KERNEL="$SLOT_DIR/Image"
 
 yocto_env() {
+    [ "${EDA_SKIP_POKY:-0}" = 1 ] && return 0   # tests only
     cd "$YOCTO" || exit 1
     # shellcheck disable=SC1091
     source poky/oe-init-build-env "$BUILD_DIR" >/dev/null

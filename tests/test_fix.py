@@ -65,19 +65,36 @@ def test_lab_scripts_avoid_gnu_only_sed_in_place():
         assert "sed -i" not in f.read_text(), f"{f.name} uses sed -i; use the portable edit() helper"
 
 
-def test_lab_scripts_handle_both_yocto_image_namings(tmp_path):
-    # Yocto 4.2+ names deployed files <image>-<machine>.rootfs.*; flash.sh failed on the first real run until 7c
+def _fake_build(tmp_path):
     deploy = tmp_path / "build-qemu" / "tmp" / "deploy" / "images" / "qemuarm64"
     deploy.mkdir(parents=True)
-    for name in ("eda-lab-image-qemuarm64.rootfs.ext4", "eda-lab-image-qemuarm64.rootfs.qemuboot.conf"):
+    for name in ("eda-lab-image-qemuarm64.rootfs.ext4", "eda-lab-image-qemuarm64.rootfs.qemuboot.conf", "Image"):
         (deploy / name).write_text("x")
-    env = {**os.environ, "YOCTO": str(tmp_path), "SLOTS": str(tmp_path / "slots")}
+    return {**os.environ, "YOCTO": str(tmp_path), "SLOTS": str(tmp_path / "slots"), "EDA_SKIP_POKY": "1"}
+
+
+def test_flash_installs_rootfs_settings_and_kernel_in_one_slot(tmp_path):
+    # Yocto 4.2+ names files <image>-<machine>.rootfs.*; runqemu wants "-image-" in the rootfs name and the
+    # kernel next to the boot settings. The first real boots failed on each of these until 7c to 7e.
+    env = _fake_build(tmp_path)
     p = subprocess.run([str(ROOT / "lab" / "qemuarm64" / "flash.sh")], env=env, capture_output=True, text=True)
     assert p.returncode == 0, p.stderr
-    slot = tmp_path / "slots"
-    assert (slot / "eda-lab-image-current.ext4").exists() and (slot / "eda-lab-image-current.qemuboot.conf").exists()
-    # runqemu rejects a root filesystem whose name lacks "-image-" (the first real boot failed until 7d)
-    assert all("-image-" in f.name for f in slot.iterdir())
+    slot = tmp_path / "slots" / "current"
+    assert sorted(f.name for f in slot.iterdir()) == ["Image", "eda-lab-image-current.ext4", "eda-lab-image-current.qemuboot.conf"]
+    p = subprocess.run([str(ROOT / "lab" / "qemuarm64" / "recovery.sh")], env=env, capture_output=True, text=True)
+    assert p.returncode != 0 and "no golden slot" in p.stderr
+
+
+def test_boot_stops_at_once_when_runqemu_fails(tmp_path):
+    env = _fake_build(tmp_path)
+    subprocess.run([str(ROOT / "lab" / "qemuarm64" / "flash.sh")], env=env, check=True, capture_output=True)
+    fake = tmp_path / "runqemu"
+    fake.write_text("#!/bin/sh\necho 'runqemu - ERROR - KERNEL not found'\nsleep 60\n")
+    fake.chmod(0o755)
+    env["RUNQEMU"] = str(fake)
+    p = subprocess.run([str(ROOT / "lab" / "qemuarm64" / "boot-and-capture.sh"), str(tmp_path / "boot.log"), "120"],
+                       env=env, capture_output=True, text=True, timeout=60)
+    assert p.returncode == 1 and "KERNEL not found" in p.stderr
 
 
 def test_image_forwards_the_journal_to_the_console():
