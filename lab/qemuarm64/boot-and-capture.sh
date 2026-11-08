@@ -6,11 +6,11 @@ set -eo pipefail
 . "$(dirname "$0")/env.sh"
 LOG="${1:-$LOGS/boot-$(date +%Y%m%dT%H%M%S).log}"
 SECS="${2:-${CAPTURE_SECONDS:-210}}"
-[ -e "$SLOTS/current.ext4" ] && [ -e "$SLOTS/current.qemuboot.conf" ] || { echo "boot: nothing in the slot; run ./flash.sh first" >&2; exit 1; }
+[ -e "$SLOT_ROOTFS" ] && [ -e "$SLOT_QB" ] || { echo "boot: nothing in the slot; run ./flash.sh first" >&2; exit 1; }
 mkdir -p "$(dirname "$LOG")"
 yocto_env
 # The boot settings file is passed explicitly, so runqemu does not have to guess which one goes with the slot.
-setsid runqemu "$SLOTS/current.qemuboot.conf" "$SLOTS/current.ext4" nographic slirp snapshot </dev/null >"$LOG" 2>&1 &
+setsid runqemu "$SLOT_QB" "$SLOT_ROOTFS" nographic slirp snapshot </dev/null >"$LOG" 2>&1 &
 QPID=$!
 sleep "$SECS"
 kill -TERM -- "-$QPID" 2>/dev/null || true

@@ -47,7 +47,7 @@ if [ "${EDA_SKIP_POKY:-0}" != 1 ]; then
     cd "$YOCTO"
     # shellcheck disable=SC1091
     source poky/oe-init-build-env "$BUILD_DIR" >/dev/null
-    bitbake-layers add-layer "$LAYER"
+    grep -q "$LAYER" conf/bblayers.conf || bitbake-layers add-layer "$LAYER"
     grep -q '^QB_MEM' conf/local.conf || echo 'QB_MEM = "-m 512"' >> conf/local.conf
     echo "setup: layer added to $BUILD_DIR; QEMU memory set to 512 MB"
 fi

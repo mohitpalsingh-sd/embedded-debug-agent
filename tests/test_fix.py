@@ -74,7 +74,16 @@ def test_lab_scripts_handle_both_yocto_image_namings(tmp_path):
     env = {**os.environ, "YOCTO": str(tmp_path), "SLOTS": str(tmp_path / "slots")}
     p = subprocess.run([str(ROOT / "lab" / "qemuarm64" / "flash.sh")], env=env, capture_output=True, text=True)
     assert p.returncode == 0, p.stderr
-    assert (tmp_path / "slots" / "current.ext4").exists() and (tmp_path / "slots" / "current.qemuboot.conf").exists()
+    slot = tmp_path / "slots"
+    assert (slot / "eda-lab-image-current.ext4").exists() and (slot / "eda-lab-image-current.qemuboot.conf").exists()
+    # runqemu rejects a root filesystem whose name lacks "-image-" (the first real boot failed until 7d)
+    assert all("-image-" in f.name for f in slot.iterdir())
+
+
+def test_image_forwards_the_journal_to_the_console():
+    lab = ROOT / "lab" / "meta-eda-lab"
+    assert "eda-console" in (lab / "recipes-core" / "images" / "eda-lab-image.bb").read_text()
+    assert "ForwardToConsole=yes" in (lab / "recipes-core" / "eda-console" / "files" / "10-eda-console.conf").read_text()
 
 
 def test_lab_scripts_parse():

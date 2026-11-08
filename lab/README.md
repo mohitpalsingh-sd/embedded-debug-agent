@@ -38,8 +38,13 @@ for f in missing-modem-conf wrong-execstart gnssd-bad-mode data-wrong-device log
 ```
 
 Each capture checks out the branch, builds `eda-lab-image` (incremental after the first), "flashes" it into
-`slots/current.ext4`, boots it with `runqemu ... snapshot` and records 210 seconds of console to
-`logs/real/<name>.log`. `golden` also saves `slots/golden.ext4`, which `recovery.sh` restores.
+`slots/eda-lab-image-current.ext4`, boots it with `runqemu ... snapshot` and records 210 seconds of console to
+`logs/real/<name>.log`. `golden` also saves `slots/eda-lab-image-golden.ext4`, which `recovery.sh` restores.
+(`runqemu` only accepts a root filesystem whose file name contains `-image-`, hence the names.)
+
+The image includes `eda-console`, which tells journald to forward the journal to the serial console. Without it,
+service output and systemd's failure details (`status=203/EXEC`, `restart counter is at 3`) stay in the journal
+and the serial capture shows only one-line status messages.
 
 ## Diagnose and propose a fix (on the Mac)
 
