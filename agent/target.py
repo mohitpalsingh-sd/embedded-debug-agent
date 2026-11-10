@@ -37,10 +37,12 @@ class VerifySpec(BaseModel):
     must_contain: list[str] = Field(default_factory=list)
     must_not_contain: list[str] = Field(default_factory=list)
     original_failure_must_be_gone: bool = True
+    baseline_log: str | None = None  # a healthy boot log on the host; its lines never count as "failure still present"
 
 
 class TargetProfile(BaseModel):
     name: str
+    emulated: bool = False  # QEMU and similar; only an emulated target accepts --approve-all
     host: str | None = None
     workdir: str
     source: SourceSpec

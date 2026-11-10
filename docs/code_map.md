@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 7g.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 8.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -491,6 +491,8 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `agent/decision.py` | `DecisionModel`, `DEFAULT_MAP` (section 4a) | SubAgent, orchestrator, cli, eval |
 | `agent/subagents/base.py` | `SubAgent`, `extract_json`, `NoValidOutput` (carries the last raw reply), `check()` hook (a ValueError retries like a schema error) (section 4b) | TriageAgent, FixAgent |
 | `agent/fix.py` | `FixAgent`, `apply_edits`, `unified_patch`, `gate_statement`, `run_fix` — edits checked against the real files, turned into a patch, checked with `git apply --check` | cli (`eda fix`), tests |
+| `agent/repair.py` | `repair` (propose, apply on a branch, build, flash, boot, verify, recover; a gate approval before each change), `verify`, `canon` (numbers masked), `statement` | cli (`eda repair`), `eval/run_repairs.py` |
+| `eval/run_repairs.py` | The closed loop over every real fault, unattended (emulated profiles only); `docs/results/repairs-<label>.md` | you, `make repairs` |
 | `agent/target.py` | `TargetProfile`, `load_profile`, `Runner` (SSH or local), `read_source`, `check_patch`, `check_profile` | cli (`eda fix`, `eda target check`), fix |
 | `agent/subagents/triage.py` | `TriageAgent` with `build_payload` | orchestrator |
 | `agent/memory.py` | `CaseMemory` — JSON store, platform-scoped lookup, `promote` | orchestrator, cli `memory`, eval |
@@ -585,3 +587,4 @@ page tells the same story with more detail.
 | 7 | The project needs a fix-and-verify loop on real builds | `agent/fix.py`, `agent/target.py`, `prompts/fix/v1.md`, `FixProposal`, `check()` hook, `eda fix`, `eda target check`, `lab/` (layer, fault branches, scripts, profile) | 105 |
 | 7b–7f | The first real builds and boots: GNU-only `sed -i` and `setsid` on macOS, Yocto 4.2+ image names, `runqemu`'s naming and kernel rules, service output missing from the serial console | portable lab scripts, slot folders, `eda-console` (journal to console), boot stops on `runqemu` errors | 109 |
 | 7g | On the first real log, both models scored 0 on citation fidelity: colour codes and carriage returns made quotes unmatchable, and the excerpt missed the service's own error | `load_log` cleans lines (numbering unchanged), excerpt ranked by priority with the failing services' own lines, `eval/scenarios_real.yaml`, `make real` | 113 |
+| 8 | The fix agent proposed a correct patch for a real fault; the project needs the fix proved | `agent/repair.py`, `eda repair`, `eval/run_repairs.py`, gate: T3 allowed with a complete statement and a human yes, `emulated` and `baseline_log` in profiles | 120 |

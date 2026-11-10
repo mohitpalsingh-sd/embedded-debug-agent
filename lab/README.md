@@ -59,6 +59,25 @@ runs them on local 8B and the cloud (prompt v2) and publishes `real-local-8b-v2`
 captures carry terminal colour codes and carriage returns; `load_log` strips both and keeps line numbers equal to
 the file's, so citations still point at the right lines.
 
+## Close the loop (on the Mac)
+
+`eda repair` does everything `eda fix` does, then applies the patch on a new branch, builds, flashes, boots and
+verifies, stopping for your approval before applying and before flashing (T3). If the fix does not verify, it
+offers to restore the golden image. The source always goes back to the branch it started on; the fix branch is
+kept for you to review.
+
+```bash
+eda repair samples/real/missing-modem-conf.log --target lab/profiles/qemuarm64.yaml --platform qemuarm64 \
+    --source-branch fault/missing-modem-conf
+```
+
+Verification is deterministic: the fix's own success lines must appear in the fresh boot log, its failure lines
+must be gone, the original failure's evidence lines must be gone (numbers and PIDs masked, lines in the healthy
+`golden.log` ignored), and the login prompt must appear.
+
+`make repairs` runs the loop over all five faults unattended and writes `docs/results/repairs-v2.md`. Approving
+every step in advance is accepted only because the profile says `emulated: true`; a physical board is refused.
+
 ## Diagnose and propose a fix (on the Mac)
 
 ```bash

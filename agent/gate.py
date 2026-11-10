@@ -1,9 +1,9 @@
 """Risk-tiered intervention gate.
 
-T0 and T1 run; T2 needs a complete pre-approval statement and a human yes;
-T3 (a change to the source, a build, a flash) is proposed by the Fix sub-agent with a complete statement
-(agent/fix.py: gate_statement) and is not executed by the agent. Iteration 8 lets a human approve T3 steps
-one at a time, on a separate branch, with a verified recovery image.
+T0 and T1 run. T2 (a controlled fault test) and T3 (a change to the source, a build, a flash) need a complete
+pre-approval statement and a human yes, every time; nothing approves them in advance except an explicit
+--approve-all on a target profile marked emulated (QEMU), never a physical board. Changed in iteration 8:
+T3 used to be proposal-only.
 """
 from __future__ import annotations
 
@@ -42,9 +42,8 @@ def decide(iv: Intervention, ask_human: Callable[[Intervention], bool]) -> tuple
     tier = classify(iv)
     if tier in (RiskTier.T0, RiskTier.T1):
         return True, f"{tier.value}: runs without approval"
-    if tier == RiskTier.T3:
-        return False, "T3: agent proposes only; a human applies and the agent verifies"
     missing = missing_pre_approval_fields(iv)
     if missing:
-        return False, f"T2 refused: pre-approval statement incomplete, missing {missing}"
-    return (True, "T2: human approved the stated experiment") if ask_human(iv) else (False, "T2: human declined")
+        return False, f"{tier.value} refused: pre-approval statement incomplete, missing {missing}"
+    what = "stated experiment" if tier == RiskTier.T2 else "stated change"
+    return (True, f"{tier.value}: human approved the {what}") if ask_human(iv) else (False, f"{tier.value}: human declined")

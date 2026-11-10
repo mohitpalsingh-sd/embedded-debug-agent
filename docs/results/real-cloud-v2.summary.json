@@ -1,0 +1,127 @@
+{
+  "label": "real-cloud-v2",
+  "created": "20261108T180643Z",
+  "host": "Darwin arm64",
+  "args": {
+    "tiers": [
+      "cloud"
+    ],
+    "repeats": 3,
+    "prompt": "v2",
+    "temperature": 0.0,
+    "local_model": "llama3.1:8b",
+    "cloud_model": "claude-sonnet-5-5",
+    "scenarios": "scenarios_real.yaml",
+    "cloud_max_tokens": 8000,
+    "cloud_effort": "provider default",
+    "no_escalation": false,
+    "only": "all",
+    "ids": "all"
+  },
+  "notes": [
+    "temperature applies to the local tier only: the cloud API no longer accepts sampling parameters, so cloud runs use the provider's default sampling"
+  ],
+  "pricing_checked_on": "2026-10-26",
+  "tiers": {
+    "cloud": {
+      "n": 15,
+      "errors": 0,
+      "escalations": 0,
+      "escalation_rate": 0.0,
+      "accuracy": 1.0,
+      "baseline_accuracy": 1.0,
+      "accuracy_with_misleading_prior": null,
+      "anchoring_gap": null,
+      "anchoring_paired": null,
+      "consistency": 1.0,
+      "mean_evidence_fidelity": 1.0,
+      "mean_latency_ms": 11203.38,
+      "p95_latency_ms": 26396.0,
+      "mean_tokens": 4185.6,
+      "mean_cost_usd": 0.020403,
+      "cloud_share": 1.0,
+      "mean_cost_usd_local_free": 0.020403,
+      "total_cost_usd": 0.306,
+      "without_escalation": null,
+      "by_difficulty": {
+        "real": {
+          "n": 15,
+          "errors": 0,
+          "accuracy": 1.0,
+          "baseline_accuracy": 1.0,
+          "accuracy_with_misleading_prior": null,
+          "mean_evidence_fidelity": 1.0,
+          "anchoring_paired": null
+        }
+      },
+      "per_scenario": {
+        "real_missing_modem_conf": {
+          "label": "failed_unit",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "failed_unit",
+          "answers": {
+            "failed_unit": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "real_wrong_execstart": {
+          "label": "failed_unit",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "failed_unit",
+          "answers": {
+            "failed_unit": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "real_gnssd_bad_mode": {
+          "label": "crash_loop",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "crash_loop",
+          "answers": {
+            "crash_loop": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "real_data_wrong_device": {
+          "label": "hang",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "hang",
+          "answers": {
+            "hang": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "real_logshipper_oom": {
+          "label": "oom",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "oom",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        }
+      },
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "prompt": [
+        "v2"
+      ]
+    }
+  }
+}

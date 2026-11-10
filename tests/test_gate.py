@@ -24,7 +24,12 @@ def test_t2_requires_full_statement_then_human():
     assert decide(iv, ask_human=lambda _: True)[0] is True
 
 
-def test_t3_never_executes():
-    iv = Intervention(tier=RiskTier.T3, description="override unit", command="systemctl edit gnssd")
-    ok, why = decide(iv, ask_human=lambda _: True)
-    assert not ok and why.startswith("T3")
+def test_t3_needs_full_statement_then_human():
+    # iteration 8: T3 (apply a fix, build, flash) runs only with a complete statement and a human yes
+    bare = Intervention(tier=RiskTier.T3, description="override unit", command="systemctl edit gnssd")
+    ok, why = decide(bare, ask_human=lambda _: True)
+    assert not ok and "incomplete" in why
+    full = bare.model_copy(update={"hypothesis": "h", "expected_observation": "e", "refuting_observation": "r",
+                                   "recovery_precondition": "golden image restored by recovery.sh"})
+    assert decide(full, ask_human=lambda _: False) == (False, "T3: human declined")
+    assert decide(full, ask_human=lambda _: True) == (True, "T3: human approved the stated change")

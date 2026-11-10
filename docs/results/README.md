@@ -17,6 +17,8 @@ Published evaluation batches. Regenerate with `python eval/plot.py` after `pytho
 | local-8b-v1 | local | llama3.1:8b | v1 | 30 | 0 | 1.00 | 1.00 | 1.00 | 0.26 | – | 15.1 s | 1,773 | – | – |
 | local-8b-v2 | local | llama3.1:8b | v2 | 30 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 16.8 s | 2,037 | – | – |
 | local-8b-v3 | local | llama3.1:8b | v3 | 30 | 0 | 1.00 | 1.00 | 1.00 | 0.88 | 1.00 | 17.5 s | 2,180 | – | – |
+| real-cloud-v2 | cloud | claude-sonnet-5-5 | v2 | 15 | 0 | 1.00 | 1.00 | – | 1.00 | 1.00 | 11.2 s | 4,186 | $0.0204 | – |
+| real-local-8b-v2 | local | llama3.1:8b | v2 | 15 | 0 | 1.00 | 1.00 | – | 0.96 | 1.00 | 22.8 s | 2,926 | – | – |
 | tiered-3b-cloud-v2 | local | claude-sonnet-5-5, llama3.2:3b | v2 | 30 | 0 | 1.00 | 1.00 | 1.00 | 0.90 | 1.00 | 15.5 s | 3,572 | – | 3 of 30 |
 
 ## By difficulty
@@ -32,6 +34,8 @@ Hard scenarios are built so the regex baseline is wrong or blind; this is where 
 | holdout-cloud-v2 | – | – | 1.00 | 0.00 | 0.50 | 0.99 | 0 |
 | holdout-local-8b-v2 | – | – | 0.50 | 0.00 | 0.00 | 0.96 | 0 |
 | local-8b-v3 | 1.00 | 1.00 | – | – | – | – | – |
+| real-cloud-v2 | – | – | – | – | – | – | – |
+| real-local-8b-v2 | – | – | – | – | – | – | – |
 
 ## Notes
 

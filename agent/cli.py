@@ -202,5 +202,73 @@ def fix(
 
 
 
+
+@app.command("repair")
+def repair_cmd(
+    log: Path = typer.Argument(..., exists=True, help="Serial log of the failing boot"),
+    target: Path = typer.Option(..., exists=True, help="Target profile YAML (source tree and scripts)"),
+    symptom: str | None = typer.Option(None, help="What you observed (a prior, not ground truth)"),
+    platform: str = typer.Option("unknown"),
+    tier: str = typer.Option("auto", help="auto | local | cloud | mock"),
+    prompt: str | None = typer.Option(None, help="Triage prompt version (default EDA_TRIAGE_PROMPT)"),
+    fix_prompt: str = typer.Option("v1", help="Fix prompt version"),
+    source_branch: str | None = typer.Option(None, help="Check out this branch of the source tree first"),
+    approve_all: bool = typer.Option(False, help="Approve every step in advance; only for profiles marked emulated: true"),
+    capture_seconds: int | None = typer.Option(None, help="How long to record the new boot (default: the boot script's)"),
+    offline: bool = typer.Option(False), privacy: bool = typer.Option(False),
+):
+    """Diagnose, propose a fix, then apply, build, flash, boot and verify it, with your approval at each step (T3)."""
+    import json
+    import shlex
+
+    from rich.syntax import Syntax
+
+    from agent.repair import repair as run_repair
+    from agent.target import Runner, load_profile
+
+    settings = Settings()
+    profile = load_profile(target)
+    if approve_all and not profile.emulated:
+        console.print("[red]--approve-all is accepted only for profiles marked emulated: true (QEMU), never a physical board.[/red]")
+        raise typer.Exit(2)
+    runner = Runner(profile.host)
+    if source_branch:
+        rc, out = runner.run(f"git -C {shlex.quote(profile.source.path)} checkout -q {shlex.quote(source_branch)}")
+        if rc != 0:
+            console.print(f"[red]cannot check out {source_branch}:[/red] {out}")
+            raise typer.Exit(1)
+    ctx = intake.build_context(symptom, None, None, None, None, platform, offline, privacy)
+    orch = _orchestrator(settings, ctx, tier, prompt)
+    report = orch.run_triage(logs.load_log(log), ctx, source=str(log))
+    _render(report)
+
+    def approve(step: str, stmt: dict) -> bool:
+        if approve_all:
+            console.print(f"[dim]{step}: approved in advance (--approve-all on an emulated target)[/dim]")
+            return True
+        keys = ("description", "hypothesis", "expected_observation", "refuting_observation", "command", "recovery_precondition")
+        console.print(Panel("\n".join(f"{k}: {stmt.get(k)}" for k in keys), title=f"Gate T3: {step}"))
+        if stmt.get("patch"):
+            console.print(Syntax(stmt["patch"], "diff", theme="ansi_dark", word_wrap=True))
+        return typer.confirm(f"Approve: {step}?", default=(step == "recover"))
+
+    out = run_repair(profile, runner, log, report, orch.llm_factory, orch.decision, settings.prompts_dir, approve, fix_prompt,
+                     capture_seconds, notify=lambda m: console.print(f"[dim]{m}[/dim]"), local_dir=settings.runs_dir)
+    t = Table(title="Repair steps")
+    for col in ("step", "ok", "seconds", "detail"):
+        t.add_column(col)
+    for st in out["steps"]:
+        t.add_row(st["step"], "[green]yes[/green]" if st["ok"] else "[red]no[/red]", str(st["seconds"]), (st.get("detail") or "")[:90])
+    console.print(t)
+    for c in out["verification"]:
+        console.print(f"{'[green]ok  [/green]' if c['ok'] else '[red]FAIL[/red]'} {c['check']} {c.get('detail', '')}")
+    colour = "green" if out.get("verified") else "yellow"
+    console.print(Panel(f"[bold {colour}]{out['status']}[/bold {colour}]  ({out['seconds']} s)", title="Result"))
+    path = Path(settings.runs_dir) / f"repair_{out['stamp']}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, indent=2, default=str))
+    console.print(f"[dim]saved {path}[/dim]")
+
+
 if __name__ == "__main__":
     app()

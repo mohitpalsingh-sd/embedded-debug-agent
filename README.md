@@ -125,7 +125,10 @@ tree over SSH, and proposes a fix as exact edits that are checked against the re
 patch, which `git apply --check` verifies without changing anything. A target profile names the host, the
 source tree and one script each for build, flash, recovery and boot. The `lab/` folder holds a Yocto layer
 with five real faults on qemuarm64 and the scripts to build, boot and capture them; see `lab/README.md`.
-Applying a fix is a T3 step and is not done by the agent yet.
+`eda repair` closes the loop (iteration 8): after the proposal it applies the patch on a new branch, builds,
+flashes, boots and verifies the fix against a fresh boot log, with your approval before applying and before
+flashing; a fix that does not verify is rolled back to the known-good image. `make repairs` runs it over all
+five lab faults; approving in advance is allowed only on a profile marked `emulated: true` (QEMU).
 
 **The routing rule.** For triage, the decision model sends a log to the cloud when the regex scan finds two
 or more different kinds of error, and keeps it local otherwise (`config/capability_map.yaml`, set to `null`
