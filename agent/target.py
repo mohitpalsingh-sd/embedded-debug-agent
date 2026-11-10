@@ -100,6 +100,20 @@ def check_patch(profile: TargetProfile, runner: Runner, patch: str) -> tuple[boo
     return rc == 0, out
 
 
+MIN_FREE_KB = 1024 * 1024  # 1 GB; BitBake stops all tasks when /tmp drops below its own limits
+
+
+def free_space(profile: TargetProfile, runner: Runner) -> list[tuple[str, int]]:
+    """Free space in KB on the host's /tmp and on the workdir's filesystem."""
+    rc, out = runner.run(f"df -Pk /tmp {shlex.quote(profile.workdir)}", timeout=20)
+    rows = []
+    for line in out.splitlines()[1:] if rc == 0 else []:
+        parts = line.split()
+        if len(parts) >= 6 and parts[3].isdigit():
+            rows.append((parts[5], int(parts[3])))
+    return rows
+
+
 def check_profile(profile: TargetProfile, runner: Runner) -> list[tuple[str, bool, str]]:
     """Read-only checks: the host answers, the workdir and scripts exist, the source is a git repository."""
     results = []
@@ -117,4 +131,6 @@ def check_profile(profile: TargetProfile, runner: Runner) -> list[tuple[str, boo
     results.append((f"source {profile.source.path} is a git repository", rc == 0, f"on branch {out}" if rc == 0 else out[-200:]))
     rc, out = runner.run(f"git -C {src} rev-parse --verify --quiet {shlex.quote(profile.source.base_branch)}")
     results.append((f"base branch {profile.source.base_branch} exists", rc == 0, out[-200:]))
+    for mount, kb in free_space(profile, runner):
+        results.append((f"free space on {mount}: {kb / 1048576:.1f} GB (need 1 GB)", kb >= MIN_FREE_KB, ""))
     return results

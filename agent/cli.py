@@ -260,6 +260,9 @@ def repair_cmd(
     for st in out["steps"]:
         t.add_row(st["step"], "[green]yes[/green]" if st["ok"] else "[red]no[/red]", str(st["seconds"]), (st.get("detail") or "")[:90])
     console.print(t)
+    for st in out["steps"]:
+        if not st["ok"] and st.get("detail"):
+            console.print(Panel(st["detail"], title=f"{st['step']}: output", border_style="red"))
     for c in out["verification"]:
         console.print(f"{'[green]ok  [/green]' if c['ok'] else '[red]FAIL[/red]'} {c['check']} {c.get('detail', '')}")
     colour = "green" if out.get("verified") else "yellow"

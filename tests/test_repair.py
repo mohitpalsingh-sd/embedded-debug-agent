@@ -158,3 +158,27 @@ def test_approve_all_is_refused_for_a_physical_board(tmp_path):
     from agent.cli import app
     res = CliRunner().invoke(app, ["repair", str(log), "--target", str(prof), "--approve-all"])
     assert res.exit_code == 2 and "emulated" in res.output
+
+
+def test_failed_build_output_keeps_bitbakes_error_lines():
+    from agent.repair import _tail
+    out = "\n".join(["NOTE: Executing Tasks", "WARNING: low space"] + [f"NOTE: line {i}" for i in range(30)] +
+                    ["Summary: There were 2 ERROR messages, returning a non-zero exit code.",
+                     'ERROR: No new tasks can be executed since the disk space monitor action is "STOPTASKS"!'])
+    t = _tail(out)
+    assert "STOPTASKS" in t and t.count("STOPTASKS") == 1
+
+
+def test_repair_stops_before_changing_anything_when_the_disk_is_full(lab, monkeypatch):
+    import agent.repair as rep
+    monkeypatch.setattr(rep, "free_space", lambda profile, runner: [("/tmp", 0)])
+    out = run_loop(lab, fix_reply(ANCHOR + LOST), lambda step, stmt: True)
+    _, layer, _, _ = lab
+    assert out["status"].startswith("not enough free space") and "eda/fix" not in git(layer, "branch", "--list")
+
+
+def test_target_check_reports_free_space(lab):
+    from agent.target import Runner, check_profile
+    profile, _, _, _ = lab
+    names = [n for n, ok, _ in check_profile(profile, Runner(None))]
+    assert any(n.startswith("free space on") for n in names)

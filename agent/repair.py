@@ -22,7 +22,7 @@ from agent import gate
 from agent.fix import run_fix
 from agent.observe import logs
 from agent.schemas import FixProposal, RiskTier, TriageResult
-from agent.target import Runner, TargetProfile
+from agent.target import MIN_FREE_KB, Runner, TargetProfile, free_space
 
 Approver = Callable[[str, dict], bool]  # (step, statement) -> approved?
 
@@ -52,7 +52,14 @@ def verify(old_lines: list[str], new_lines: list[str], proposal: FixProposal, mu
 
 
 def _tail(text: str, n: int = 12) -> str:
-    return "\n".join(text.strip().splitlines()[-n:])
+    """The error lines (BitBake prints them last, after its summary), then the last n lines, without repeats."""
+    lines = text.strip().splitlines()
+    errors = [ln for ln in lines if "ERROR" in ln or "error:" in ln][:15]
+    out: list[str] = []
+    for ln in errors + lines[-n:]:
+        if ln not in out:
+            out.append(ln)
+    return "\n".join(out)
 
 
 def _fetch_log(runner: Runner, path: str) -> list[str]:
@@ -118,6 +125,11 @@ def repair(profile: TargetProfile, runner: Runner, log_path: str | Path, triage_
             step("recovery: known-good image restored", rc == 0, s2, _tail(text, 4))
         else:
             out["steps"].append({"step": "recovery", "ok": False, "seconds": 0, "detail": why})
+
+    low = [f"{m} has {kb / 1048576:.1f} GB free" for m, kb in free_space(profile, runner) if kb < MIN_FREE_KB]
+    if low:
+        out["status"] = "not enough free space on the build host (" + "; ".join(low) + "); nothing was changed"
+        return _done(out, t0)
 
     # gate 1: apply on a branch and build
     iv = statement(RiskTier.T3, f"apply the patch on new branch {branch}, then build", f"git apply on {branch}; {profile.build.script}",
