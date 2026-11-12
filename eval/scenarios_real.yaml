@@ -33,3 +33,10 @@ scenarios:
     difficulty: real
     platform: qemuarm64
     symptom: "logs stop uploading shortly after boot"
+  # Negative control (iteration 8c): a healthy boot. The right answer is that nothing failed. Before the
+  # healthy-boot check, local 8B called this no_boot, citing harmless lines verbatim.
+  - id: real_golden_healthy
+    log: samples/real/golden.log
+    label: none
+    difficulty: control
+    platform: qemuarm64

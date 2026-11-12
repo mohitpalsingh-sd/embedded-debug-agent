@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 8.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 8c.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -588,3 +588,5 @@ page tells the same story with more detail.
 | 7b–7f | The first real builds and boots: GNU-only `sed -i` and `setsid` on macOS, Yocto 4.2+ image names, `runqemu`'s naming and kernel rules, service output missing from the serial console | portable lab scripts, slot folders, `eda-console` (journal to console), boot stops on `runqemu` errors | 109 |
 | 7g | On the first real log, both models scored 0 on citation fidelity: colour codes and carriage returns made quotes unmatchable, and the excerpt missed the service's own error | `load_log` cleans lines (numbering unchanged), excerpt ranked by priority with the failing services' own lines, `eval/scenarios_real.yaml`, `make real` | 113 |
 | 8 | The fix agent proposed a correct patch for a real fault; the project needs the fix proved | `agent/repair.py`, `eda repair`, `eval/run_repairs.py`, gate: T3 allowed with a complete statement and a human yes, `emulated` and `baseline_log` in profiles | 120 |
+| 8b | A repair's build failed: the host's root partition was full; the table hid the error | disk-space checks (`eda target check`, before a repair), full error output, QEMU overlays off `/` | 123 |
+| 8c | Given a healthy boot, local 8B declared `no_boot` with verbatim but irrelevant citations | `none` outcome, `boot_completed()` (last boot only), healthy-boot route with no model, fix and repair stop on `none`, golden control scenario, declined-proposal gate statement, full proposals in `repairs-<label>.json` | 129 |

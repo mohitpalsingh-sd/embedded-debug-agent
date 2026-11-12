@@ -67,7 +67,7 @@ def baseline(log: Path = typer.Argument(..., exists=True)):
     """Rule-based classification only. The LLM has to beat this."""
     lines = logs.load_log(log)
     ev = logs.extract_evidence(lines)
-    console.print(f"[bold]{rules.classify(ev).value}[/bold]  ({len(ev)} evidence lines, kernel {logs.parse_kernel_banner(lines)})")
+    console.print(f"[bold]{rules.classify(ev, lines).value}[/bold]  ({len(ev)} evidence lines, kernel {logs.parse_kernel_banner(lines)})")
     for e in ev[:10]:
         console.print(f"  L{e.line_no:04d} [{e.tag}] {e.text}")
 
@@ -169,6 +169,9 @@ def fix(
     report = orch.run_triage(lines, ctx, source=str(log))
     _render(report)
     triage = TriageResult.model_validate(report["triage"])
+    if triage.fault_class.value == "none":
+        console.print("[green]No failure found: nothing to fix.[/green]")
+        return
 
     console.print(f"[dim]reading the source tree at {profile.source.path} on {profile.host or 'this machine'}...[/dim]")
     excerpt = logs.excerpt(lines, logs.extract_evidence(lines))

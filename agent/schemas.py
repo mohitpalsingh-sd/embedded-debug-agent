@@ -18,6 +18,7 @@ class FaultClass(str, Enum):
     FAILED_UNIT = "failed_unit"
     CRASH_LOOP = "crash_loop"
     HANG = "hang"
+    NONE = "none"  # the boot completed and nothing failed (iteration 8c: the agent must be able to say so)
     UNKNOWN = "unknown"
 
 

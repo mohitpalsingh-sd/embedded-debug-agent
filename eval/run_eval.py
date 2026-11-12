@@ -104,7 +104,7 @@ def run(scenarios_path: Path, tiers: list[str], repeats: int, out_dir: Path, moc
         tier_rows = []
         for sc in scenarios:
             lines = logs.load_log(ROOT / sc["log"])
-            baseline = rules.classify(logs.extract_evidence(lines)).value
+            baseline = rules.classify(logs.extract_evidence(lines), lines).value
             for rep in range(repeats):
                 for prior in ("none", "misleading") if sc.get("misleading_symptom") else ("none",):
                     symptom = sc.get("misleading_symptom") if prior == "misleading" else sc.get("symptom")

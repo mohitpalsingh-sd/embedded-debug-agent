@@ -127,3 +127,44 @@ def test_evidence_near_the_end_survives_a_full_excerpt(tmp_path):
     lines = logs.load_log(_real_like_log(tmp_path, preamble=50, context_lines=300))
     ex = logs.excerpt(lines, logs.extract_evidence(lines))
     assert len(ex.splitlines()) <= 125 and "Failed to start Modem configuration service" in ex
+
+
+# ---- healthy boots (iteration 8c): the agent must be able to say that nothing failed ----
+HEALTHY = ["[    0.000000] Linux version 6.6.160-yocto-standard (oe-user@oe-host)",
+           "[    0.100000] efi: UEFI not found.",
+           "[   10.514416] sh[211]: modem-config: APN=lab.apn, configured",
+           "[   12.000000] systemd[1]: Reached target Multi-User System.",
+           "qemuarm64 login:"]
+
+
+def test_a_healthy_boot_is_none_for_the_rules():
+    assert logs.boot_completed(HEALTHY) == 4
+    assert rules.classify(logs.extract_evidence(HEALTHY), HEALTHY) == FaultClass.NONE
+
+
+def test_a_reboot_after_login_is_not_a_completed_boot():
+    rebooted = HEALTHY + ["[    0.000000] Linux version 6.6.160-yocto-standard (oe-user@oe-host)", "[    1.0] random: crng init done"]
+    assert logs.boot_completed(rebooted) is None
+
+
+def test_no_existing_scenario_is_called_healthy():
+    import yaml
+    for sc in yaml.safe_load((ROOT / "eval" / "scenarios.yaml").read_text())["scenarios"]:
+        lines = logs.load_log(ROOT / sc["log"])
+        assert rules.classify(logs.extract_evidence(lines), lines) != FaultClass.NONE, sc["id"]
+
+
+def test_orchestrator_asks_no_model_about_a_healthy_boot(tmp_path):
+    from agent.decision import DecisionModel
+    from agent.memory import CaseMemory
+    from agent.orchestrator import Orchestrator
+    from agent.schemas import SessionContext
+
+    class Refuse:
+        def complete(self, *a, **k):
+            raise AssertionError("no model should be called for a healthy boot")
+
+    orch = Orchestrator(lambda tier: Refuse(), DecisionModel(), CaseMemory(tmp_path / "m.json"), ROOT / "prompts", tmp_path)
+    report = orch.run_triage(HEALTHY, SessionContext(platform="qemuarm64"))
+    assert report["triage"]["fault_class"] == "none" and report["call"]["tier"] == "none"
+    assert "login prompt" in orch.decision.log[-1]["reason"]

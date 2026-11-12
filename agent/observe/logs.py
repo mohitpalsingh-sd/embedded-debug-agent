@@ -86,6 +86,16 @@ def features(lines: list[str], evidence: list[Evidence]) -> dict:
     }
 
 
+COMPLETED_RE = re.compile(r"^\S+ login:|Reached target Multi-User System")
+
+
+def boot_completed(lines: list[str]) -> int | None:
+    """Line number where the last boot reached a login prompt (or multi-user), else None. Only the last boot
+    counts: a reboot after a login prompt is not a completed boot."""
+    start = max((i for i, ln in enumerate(lines, start=1) if BANNER_RE.search(ln)), default=1)
+    return next((i for i, ln in enumerate(lines, start=1) if i >= start and COMPLETED_RE.search(ln)), None)
+
+
 UNIT_RE = re.compile(r"([A-Za-z0-9@_.-]+)\.service")
 ERRWORD_RE = re.compile(r"error|fail|cannot|no such file|denied|invalid|abort", re.IGNORECASE)
 

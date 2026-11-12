@@ -21,7 +21,12 @@ TO_CLASS = {
 }
 
 
-def classify(evidence: list[Evidence]) -> FaultClass:
+def classify(evidence: list[Evidence], lines: list[str] | None = None) -> FaultClass:
+    """The rule baseline. With the log lines, a boot that completed with no failure evidence is NONE."""
+    if not evidence and lines is not None:
+        from agent.observe.logs import boot_completed
+        if boot_completed(lines):
+            return FaultClass.NONE
     tags = {e.tag for e in evidence}
     for tag in PRIORITY:
         if tag in tags:

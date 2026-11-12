@@ -49,7 +49,7 @@ def run(profile_path: Path, scenarios_path: Path, tier: str = "auto", label: str
     src = shlex.quote(profile.source.path)
     rows, runs_dir = [], Path(tempfile.mkdtemp())
     try:
-        for sc in scenarios:
+        for sc in (s for s in scenarios if s["label"] != "none"):   # the healthy control has nothing to repair
             name = Path(sc["log"]).stem
             rc, out = runner.run(f"git -C {src} checkout -q fault/{shlex.quote(name)}")
             if rc != 0:
@@ -75,6 +75,10 @@ def run(profile_path: Path, scenarios_path: Path, tier: str = "auto", label: str
                 "fix_model": fix_call.get("model"), "triage_model": report["call"]["model"],
                 "cost_usd": round(sum(costs), 4) if costs else None,
                 "checks": [f"{'ok' if c['ok'] else 'FAIL'}: {c['check']}" for c in res.get("verification", [])],
+                "root_cause": (res.get("fix") or {}).get("proposal", {}).get("root_cause"),
+                "change": (res.get("fix") or {}).get("proposal", {}).get("summary"),
+                "patch": (res.get("fix") or {}).get("patch", ""),
+                "steps": res.get("steps", []),
             })
     finally:
         runner.run(f"git -C {src} checkout -q {shlex.quote(profile.source.base_branch)}")

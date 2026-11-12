@@ -92,6 +92,9 @@ def repair(profile: TargetProfile, runner: Runner, log_path: str | Path, triage_
         out["steps"].append({"step": name, "ok": ok, "seconds": round(time.perf_counter() - started, 1), "detail": detail})
         notify(f"{'ok  ' if ok else 'FAIL'} {name} ({time.perf_counter() - started:.0f} s)")
 
+    if triage.fault_class.value == "none":
+        out["status"] = "no failure found: nothing to repair"
+        return _done(out, t0)
     s = time.perf_counter()
     fx = run_fix(profile, runner, triage, logs.excerpt(old_lines, logs.extract_evidence(old_lines)), llm_factory, decision,
                  prompts_dir, fix_prompt)

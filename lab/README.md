@@ -78,6 +78,13 @@ must be gone, the original failure's evidence lines must be gone (numbers and PI
 `make repairs` runs the loop over all five faults unattended and writes `docs/results/repairs-v2.md`. Approving
 every step in advance is accepted only because the profile says `emulated: true`; a physical board is refused.
 
+## A healthy boot is not a failure
+
+`samples/real/golden.log` is a negative control in `eval/scenarios_real.yaml`: the right answer is `none`. Before
+iteration 8c, local 8B called it `no_boot`, quoting harmless lines verbatim (so the citation check passed). Now a
+boot with no failure lines whose last boot reached a login prompt is reported as `none` without asking a model,
+and `eda fix` and `eda repair` stop there.
+
 ## Diagnose and propose a fix (on the Mac)
 
 ```bash

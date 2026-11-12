@@ -199,3 +199,9 @@ def test_profile_checks_pass_locally(lab, tmp_path):
         (tmp_path / s).chmod(0o755)
     results = check_profile(profile_for(lab, tmp_path), Runner(None))
     assert all(ok for _, ok, _ in results), results
+
+
+def test_a_declined_proposal_has_nothing_to_apply():
+    p = FixProposal(fixable=False, root_cause="the disk comes from the QEMU configuration", summary="none", risk="none", confidence=0.6)
+    g = gate_statement(TRIAGE, p, "./build.sh", "./flash.sh", "./recovery.sh")
+    assert g["command"].startswith("none") and "nothing to apply" in g["decision"]

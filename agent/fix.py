@@ -76,6 +76,10 @@ class FixAgent(SubAgent):
 
 def gate_statement(triage: TriageResult, proposal: FixProposal, build: str, flash: str, recovery: str) -> dict:
     """The T3 pre-approval statement the gate requires before anything touches the source or the board."""
+    if not proposal.fixable:
+        return {"tier": "T3", "hypothesis": proposal.root_cause, "change": proposal.summary,
+                "command": "none: no change proposed", "recovery_precondition": "not needed: nothing will be applied",
+                "decision": "nothing to apply; the proposal says what a human should check"}
     return {
         "tier": "T3",
         "hypothesis": proposal.root_cause,

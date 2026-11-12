@@ -182,3 +182,17 @@ def test_target_check_reports_free_space(lab):
     profile, _, _, _ = lab
     names = [n for n, ok, _ in check_profile(profile, Runner(None))]
     assert any(n.startswith("free space on") for n in names)
+
+
+def test_a_healthy_boot_is_never_repaired(lab):
+    profile, layer, work, tmp = lab
+    healthy = {"triage": TriageResult(fault_class=FaultClass.NONE, confidence=0.9, summary="boot completed",
+                                      evidence=[EvidenceLine(line_no=4, text="qemuarm64 login:", why="")]).model_dump(mode="json")}
+
+    class Refuse:
+        def complete(self, *a, **k):
+            raise AssertionError("no fix should be proposed for a healthy boot")
+
+    out = repair(profile, Runner(None), tmp / "healthy.log", healthy, lambda tier: Refuse(), DecisionModel(), ROOT / "prompts",
+                 lambda *_: True, local_dir=tmp / "runs")
+    assert out["status"] == "no failure found: nothing to repair" and "eda/fix" not in git(layer, "branch", "--list")

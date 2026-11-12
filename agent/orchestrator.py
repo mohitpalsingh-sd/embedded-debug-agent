@@ -16,7 +16,7 @@ from agent.llm.base import LLMClient
 from agent.memory import CaseMemory
 from agent.observe import logs, rules
 from agent.observe.evidence import check_evidence
-from agent.schemas import CallRecord, MemoryEntry, SessionContext, Tier, TriageResult
+from agent.schemas import CallRecord, FaultClass, MemoryEntry, SessionContext, Tier, TriageResult
 from agent.subagents.triage import TriageAgent
 
 
@@ -33,7 +33,8 @@ class Orchestrator:
         banner = logs.parse_kernel_banner(lines)
         evidence = logs.extract_evidence(lines)
         feats = logs.features(lines, evidence)
-        rule_hint = rules.classify(evidence)
+        rule_hint = rules.classify(evidence, lines)
+        completed = logs.boot_completed(lines) if not evidence else None
         sig = logs.signature(evidence)
         hit = self.memory.lookup(sig, ctx.platform)
         feats.update({
@@ -42,9 +43,23 @@ class Orchestrator:
             "rule_hint": rule_hint.value,
             "has_symptom": bool(ctx.symptom),
             "has_build_tree": bool(ctx.build_tree),
+            "healthy_boot": completed or 0,
         })
 
-        if hit and hit.trusted:
+        if completed:
+            # Deterministic healthy-boot check (iteration 8c). Given a healthy boot, local 8B once declared no_boot
+            # citing harmless lines verbatim; with no failure lines and a completed boot, no model is asked.
+            tier = self.decision.route("triage", feats)
+            result = TriageResult(
+                fault_class=FaultClass.NONE, confidence=0.9,
+                summary="The boot completed and the scan found no failure lines, so no failure is reported and no model was asked.",
+                evidence=[{"line_no": completed, "text": lines[completed - 1], "why": "the last boot reached a login prompt"}],
+                kernel_version=banner,
+                notes="Healthy-boot check: no failure evidence anywhere in the log and the last boot reached a login prompt. "
+                      "A failure that prints nothing would not be seen here; if the symptom persists, check the device.",
+            )
+            record = CallRecord(subagent="triage", tier=tier, model=None)
+        elif hit and hit.trusted:
             tier = self.decision.route("triage", feats)  # logs the no-LLM route
             result = TriageResult(
                 fault_class=hit.fault_class, confidence=hit.confidence,

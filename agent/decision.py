@@ -69,7 +69,9 @@ class DecisionModel:
         f = features or {}
         default = Tier(self.map.get(subagent, "local"))
         barred = self.cloud_barred_reason()
-        if f.get("memory_hit_trusted"):
+        if f.get("healthy_boot"):
+            tier, reason = Tier.NONE, f"no failure evidence and the boot reached a login prompt (L{f['healthy_boot']:04d}): no model needed"
+        elif f.get("memory_hit_trusted"):
             tier, reason = Tier.NONE, "trusted memory match: no model needed"
         elif f.get("force_tier"):
             tier, reason = Tier(f["force_tier"]), "forced by caller"
