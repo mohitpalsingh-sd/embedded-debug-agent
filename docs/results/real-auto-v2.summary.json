@@ -1,6 +1,6 @@
 {
   "label": "real-auto-v2",
-  "created": "20261112T024830Z",
+  "created": "20261112T025501Z",
   "host": "Darwin arm64",
   "args": {
     "tiers": [
@@ -22,7 +22,7 @@
   "pricing_checked_on": "2026-10-26",
   "tiers": {
     "auto": {
-      "n": 5,
+      "n": 6,
       "errors": 0,
       "escalations": 0,
       "escalation_rate": 0.0,
@@ -33,15 +33,24 @@
       "anchoring_paired": null,
       "consistency": null,
       "mean_evidence_fidelity": 1.0,
-      "mean_latency_ms": 12370.02,
-      "p95_latency_ms": 16513.2,
-      "mean_tokens": 3030,
+      "mean_latency_ms": 9694.6667,
+      "p95_latency_ms": 16911.2,
+      "mean_tokens": 2503.1667,
       "mean_cost_usd": null,
-      "cloud_share": 0.4,
-      "mean_cost_usd_local_free": 0.008319,
+      "cloud_share": 0.333,
+      "mean_cost_usd_local_free": 0.006714,
       "total_cost_usd": null,
       "without_escalation": null,
       "by_difficulty": {
+        "control": {
+          "n": 1,
+          "errors": 0,
+          "accuracy": 1.0,
+          "baseline_accuracy": 1.0,
+          "accuracy_with_misleading_prior": null,
+          "mean_evidence_fidelity": 1.0,
+          "anchoring_paired": null
+        },
         "real": {
           "n": 5,
           "errors": 0,
@@ -108,6 +117,18 @@
           "baseline": "oom",
           "answers": {
             "oom": 1
+          },
+          "correct": 1,
+          "n": 1,
+          "fidelity": 1.0
+        },
+        "real_golden_healthy": {
+          "label": "none",
+          "difficulty": "control",
+          "holdout": false,
+          "baseline": "none",
+          "answers": {
+            "none": 1
           },
           "correct": 1,
           "n": 1,
