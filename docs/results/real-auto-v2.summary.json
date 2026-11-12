@@ -1,0 +1,126 @@
+{
+  "label": "real-auto-v2",
+  "created": "20261112T024830Z",
+  "host": "Darwin arm64",
+  "args": {
+    "tiers": [
+      "auto"
+    ],
+    "repeats": 1,
+    "prompt": "v2",
+    "temperature": 0.0,
+    "local_model": "llama3.1:8b",
+    "cloud_model": "claude-sonnet-5-5",
+    "scenarios": "scenarios_real.yaml",
+    "cloud_max_tokens": 8000,
+    "cloud_effort": "provider default",
+    "no_escalation": false,
+    "only": "all",
+    "ids": "all"
+  },
+  "notes": [],
+  "pricing_checked_on": "2026-10-26",
+  "tiers": {
+    "auto": {
+      "n": 5,
+      "errors": 0,
+      "escalations": 0,
+      "escalation_rate": 0.0,
+      "accuracy": 1.0,
+      "baseline_accuracy": 1.0,
+      "accuracy_with_misleading_prior": null,
+      "anchoring_gap": null,
+      "anchoring_paired": null,
+      "consistency": null,
+      "mean_evidence_fidelity": 1.0,
+      "mean_latency_ms": 12370.02,
+      "p95_latency_ms": 16513.2,
+      "mean_tokens": 3030,
+      "mean_cost_usd": null,
+      "cloud_share": 0.4,
+      "mean_cost_usd_local_free": 0.008319,
+      "total_cost_usd": null,
+      "without_escalation": null,
+      "by_difficulty": {
+        "real": {
+          "n": 5,
+          "errors": 0,
+          "accuracy": 1.0,
+          "baseline_accuracy": 1.0,
+          "accuracy_with_misleading_prior": null,
+          "mean_evidence_fidelity": 1.0,
+          "anchoring_paired": null
+        }
+      },
+      "per_scenario": {
+        "real_missing_modem_conf": {
+          "label": "failed_unit",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "failed_unit",
+          "answers": {
+            "failed_unit": 1
+          },
+          "correct": 1,
+          "n": 1,
+          "fidelity": 1.0
+        },
+        "real_wrong_execstart": {
+          "label": "failed_unit",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "failed_unit",
+          "answers": {
+            "failed_unit": 1
+          },
+          "correct": 1,
+          "n": 1,
+          "fidelity": 1.0
+        },
+        "real_gnssd_bad_mode": {
+          "label": "crash_loop",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "crash_loop",
+          "answers": {
+            "crash_loop": 1
+          },
+          "correct": 1,
+          "n": 1,
+          "fidelity": 1.0
+        },
+        "real_data_wrong_device": {
+          "label": "hang",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "hang",
+          "answers": {
+            "hang": 1
+          },
+          "correct": 1,
+          "n": 1,
+          "fidelity": 1.0
+        },
+        "real_logshipper_oom": {
+          "label": "oom",
+          "difficulty": "real",
+          "holdout": false,
+          "baseline": "oom",
+          "answers": {
+            "oom": 1
+          },
+          "correct": 1,
+          "n": 1,
+          "fidelity": 1.0
+        }
+      },
+      "models": [
+        "claude-sonnet-5-5",
+        "llama3.1:8b"
+      ],
+      "prompt": [
+        "v2"
+      ]
+    }
+  }
+}

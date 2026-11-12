@@ -1,0 +1,6 @@
+tier,model,prompt,temperature,scenario,difficulty,holdout,repeat,prior,label,predicted,correct,confidence,baseline,baseline_correct,latency_ms,in_tok,out_tok,cost_usd,route,escalated,route_reason,evidence_fidelity,evidence_ok,evidence_total,error,last_reply
+auto,llama3.1:8b,v2,0.0,real_missing_modem_conf,real,0,0,none,failed_unit,failed_unit,1,0.9,failed_unit,1,15243.9,1830,320,,local,False,capability map: triage -> local,1.0,5,5,,
+auto,llama3.1:8b,v2,0.0,real_wrong_execstart,real,0,0,none,failed_unit,failed_unit,1,0.9,failed_unit,1,8637.8,1335,189,,local,False,capability map: triage -> local,1.0,2,2,,
+auto,claude-sonnet-5-5,v2,0.0,real_gnssd_bad_mode,real,0,0,none,crash_loop,crash_loop,1,0.93,crash_loop,1,9990.1,3495,1558,0.02257,cloud,False,"2 kinds of error (crash_loop, failed_unit): rule sends to cloud",1.0,7,7,,
+auto,claude-sonnet-5-5,v2,0.0,real_data_wrong_device,real,0,0,none,hang,hang,1,0.75,hang,1,11465.1,1963,1510,0.019026,cloud,False,"2 kinds of error (failed_unit, hang): rule sends to cloud",1.0,6,6,,
+auto,llama3.1:8b,v2,0.0,real_logshipper_oom,real,0,0,none,oom,oom,1,0.9,oom,1,16513.2,2641,309,,local,False,capability map: triage -> local,1.0,3,3,,

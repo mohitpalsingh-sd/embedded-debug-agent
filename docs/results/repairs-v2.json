@@ -1,0 +1,119 @@
+{
+  "label": "v2",
+  "created": "20261110T075201Z",
+  "target": "qemuarm64-lab",
+  "tier": "auto",
+  "n": 5,
+  "verified": 4,
+  "exact_restore": 3,
+  "rows": [
+    {
+      "fault": "missing-modem-conf",
+      "label": "failed_unit",
+      "diagnosed": "failed_unit",
+      "fixable": true,
+      "patch_applies": true,
+      "verified": true,
+      "exact_restore": true,
+      "diff_vs_golden": "",
+      "status": "fixed and verified by a fresh boot",
+      "seconds": 381.3,
+      "fix_model": "claude-sonnet-5-5",
+      "triage_model": "llama3.1:8b",
+      "cost_usd": 0.0222,
+      "checks": [
+        "ok: next boot contains 'modem-config: APN=lab.apn, configured'",
+        "ok: next boot contains 'telematics-gw: telematics gateway started'",
+        "ok: next boot contains 'login:'",
+        "ok: next boot does not contain 'modem-config: error: cannot open /etc/telematics/modem.conf'",
+        "ok: next boot does not contain 'Dependency failed for Telematics gateway'",
+        "ok: the original failure's 6 evidence lines are gone"
+      ]
+    },
+    {
+      "fault": "wrong-execstart",
+      "label": "failed_unit",
+      "diagnosed": "failed_unit",
+      "fixable": true,
+      "patch_applies": true,
+      "verified": true,
+      "exact_restore": true,
+      "diff_vs_golden": "",
+      "status": "fixed and verified by a fresh boot",
+      "seconds": 243.4,
+      "fix_model": "claude-sonnet-5-5",
+      "triage_model": "llama3.1:8b",
+      "cost_usd": 0.018,
+      "checks": [
+        "ok: next boot contains 'telematics-gw: telematics gateway started'",
+        "ok: next boot contains 'login:'",
+        "ok: next boot does not contain 'telematics-gw.service: Main process exited, code=exited, status=203/EXEC'",
+        "ok: next boot does not contain \"telematics-gw.service: Failed with result 'exit-code'\"",
+        "ok: the original failure's 1 evidence lines are gone"
+      ]
+    },
+    {
+      "fault": "gnssd-bad-mode",
+      "label": "crash_loop",
+      "diagnosed": "crash_loop",
+      "fixable": true,
+      "patch_applies": true,
+      "verified": true,
+      "exact_restore": false,
+      "diff_vs_golden": "recipes-telematics/gnssd/files/gnssd.c | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "status": "fixed and verified by a fresh boot",
+      "seconds": 387.4,
+      "fix_model": "claude-sonnet-5-5",
+      "triage_model": "claude-sonnet-5-5",
+      "cost_usd": 0.0515,
+      "checks": [
+        "ok: next boot contains 'gnssd: fix mode 1 Hz (4)'",
+        "ok: next boot contains 'gnssd: fix 3D sats=9 hdop=0.9'",
+        "ok: next boot contains 'login:'",
+        "ok: next boot does not contain 'gnssd.service: Main process exited, code=dumped, status=11/SEGV'",
+        "ok: next boot does not contain 'gnssd.service: Start request repeated too quickly'",
+        "ok: next boot does not contain 'Failed to start GNSS daemon'",
+        "ok: the original failure's 18 evidence lines are gone"
+      ]
+    },
+    {
+      "fault": "data-wrong-device",
+      "label": "hang",
+      "diagnosed": "hang",
+      "fixable": false,
+      "patch_applies": false,
+      "verified": false,
+      "exact_restore": false,
+      "diff_vs_golden": "",
+      "status": "not fixable in the given source",
+      "seconds": 8.4,
+      "fix_model": "claude-sonnet-5-5",
+      "triage_model": "claude-sonnet-5-5",
+      "cost_usd": 0.0413,
+      "checks": []
+    },
+    {
+      "fault": "logshipper-oom",
+      "label": "oom",
+      "diagnosed": "oom",
+      "fixable": true,
+      "patch_applies": true,
+      "verified": true,
+      "exact_restore": true,
+      "diff_vs_golden": "",
+      "status": "fixed and verified by a fresh boot",
+      "seconds": 385.3,
+      "fix_model": "claude-sonnet-5-5",
+      "triage_model": "llama3.1:8b",
+      "cost_usd": 0.0257,
+      "checks": [
+        "ok: next boot contains 'logshipper: buffer ready, uploading'",
+        "ok: next boot contains 'login:'",
+        "ok: next boot does not contain 'Out of memory: Killed process'",
+        "ok: next boot does not contain \"logshipper.service: Failed with result 'oom-kill'\"",
+        "ok: next boot does not contain 'logshipper invoked oom-killer'",
+        "ok: the original failure's 7 evidence lines are gone"
+      ]
+    }
+  ]
+}
