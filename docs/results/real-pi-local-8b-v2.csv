@@ -1,0 +1,13 @@
+tier,model,prompt,temperature,scenario,difficulty,holdout,repeat,prior,label,predicted,correct,confidence,baseline,baseline_correct,latency_ms,in_tok,out_tok,cost_usd,route,escalated,route_reason,evidence_fidelity,evidence_ok,evidence_total,error,last_reply
+local,llama3.1:8b,v2,0.0,pi_missing_modem_conf,real-pi,0,0,none,failed_unit,failed_unit,1,0.9,failed_unit,1,29495.0,1804,548,,local,False,forced by --tier,0.8,8,10,,
+local,llama3.1:8b,v2,0.0,pi_missing_modem_conf,real-pi,0,1,none,failed_unit,failed_unit,1,0.9,failed_unit,1,15784.9,1804,369,,local,False,forced by --tier,0.833,5,6,,
+local,llama3.1:8b,v2,0.0,pi_missing_modem_conf,real-pi,0,2,none,failed_unit,failed_unit,1,0.9,failed_unit,1,15897.2,1804,369,,local,False,forced by --tier,0.833,5,6,,
+local,llama3.1:8b,v2,0.0,pi_gnssd_bad_mode,real-pi,0,0,none,crash_loop,crash_loop,1,0.9,crash_loop,1,23371.4,3460,417,,local,False,forced by --tier,1.0,6,6,,
+local,llama3.1:8b,v2,0.0,pi_gnssd_bad_mode,real-pi,0,1,none,crash_loop,crash_loop,1,0.9,crash_loop,1,18060.4,3460,417,,local,False,forced by --tier,1.0,6,6,,
+local,llama3.1:8b,v2,0.0,pi_gnssd_bad_mode,real-pi,0,2,none,crash_loop,crash_loop,1,0.9,crash_loop,1,19236.1,3460,417,,local,False,forced by --tier,1.0,6,6,,
+local,llama3.1:8b,v2,0.0,pi_logshipper_oom,real-pi,0,0,none,oom,oom,1,0.9,oom,1,23007.3,2895,408,,local,False,forced by --tier,1.0,4,4,,
+local,llama3.1:8b,v2,0.0,pi_logshipper_oom,real-pi,0,1,none,oom,oom,1,0.9,oom,1,17660.8,2895,408,,local,False,forced by --tier,1.0,4,4,,
+local,llama3.1:8b,v2,0.0,pi_logshipper_oom,real-pi,0,2,none,oom,oom,1,0.9,oom,1,17672.0,2895,408,,local,False,forced by --tier,1.0,4,4,,
+local,,v2,0.0,pi_golden_healthy,control-pi,0,0,none,none,none,1,0.9,none,1,0.0,0,0,0.0,none,False,no failure evidence and the boot completed (L0734): no model needed,1.0,1,1,,
+local,,v2,0.0,pi_golden_healthy,control-pi,0,1,none,none,none,1,0.9,none,1,0.0,0,0,0.0,none,False,no failure evidence and the boot completed (L0734): no model needed,1.0,1,1,,
+local,,v2,0.0,pi_golden_healthy,control-pi,0,2,none,none,none,1,0.9,none,1,0.0,0,0,0.0,none,False,no failure evidence and the boot completed (L0734): no model needed,1.0,1,1,,

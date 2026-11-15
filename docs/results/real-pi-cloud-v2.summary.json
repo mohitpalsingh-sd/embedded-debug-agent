@@ -1,0 +1,124 @@
+{
+  "label": "real-pi-cloud-v2",
+  "created": "20261115T211356Z",
+  "host": "Darwin arm64",
+  "args": {
+    "tiers": [
+      "cloud"
+    ],
+    "repeats": 3,
+    "prompt": "v2",
+    "temperature": 0.0,
+    "local_model": "llama3.1:8b",
+    "cloud_model": "claude-sonnet-5-5",
+    "scenarios": "scenarios_real_pi.yaml",
+    "cloud_max_tokens": 8000,
+    "cloud_effort": "provider default",
+    "no_escalation": false,
+    "only": "all",
+    "ids": "all"
+  },
+  "notes": [
+    "temperature applies to the local tier only: the cloud API no longer accepts sampling parameters, so cloud runs use the provider's default sampling"
+  ],
+  "pricing_checked_on": "2026-10-26",
+  "tiers": {
+    "cloud": {
+      "n": 12,
+      "errors": 0,
+      "escalations": 0,
+      "escalation_rate": 0.0,
+      "accuracy": 1.0,
+      "baseline_accuracy": 1.0,
+      "accuracy_with_misleading_prior": null,
+      "anchoring_gap": null,
+      "anchoring_paired": null,
+      "consistency": 1.0,
+      "mean_evidence_fidelity": 1.0,
+      "mean_latency_ms": 9497.8417,
+      "p95_latency_ms": 15870.8,
+      "mean_tokens": 4181.4167,
+      "mean_cost_usd": 0.020038,
+      "cloud_share": 0.75,
+      "mean_cost_usd_local_free": 0.020038,
+      "total_cost_usd": 0.2405,
+      "without_escalation": null,
+      "by_difficulty": {
+        "control-pi": {
+          "n": 3,
+          "errors": 0,
+          "accuracy": 1.0,
+          "baseline_accuracy": 1.0,
+          "accuracy_with_misleading_prior": null,
+          "mean_evidence_fidelity": 1.0,
+          "anchoring_paired": null
+        },
+        "real-pi": {
+          "n": 9,
+          "errors": 0,
+          "accuracy": 1.0,
+          "baseline_accuracy": 1.0,
+          "accuracy_with_misleading_prior": null,
+          "mean_evidence_fidelity": 1.0,
+          "anchoring_paired": null
+        }
+      },
+      "per_scenario": {
+        "pi_missing_modem_conf": {
+          "label": "failed_unit",
+          "difficulty": "real-pi",
+          "holdout": false,
+          "baseline": "failed_unit",
+          "answers": {
+            "failed_unit": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "pi_gnssd_bad_mode": {
+          "label": "crash_loop",
+          "difficulty": "real-pi",
+          "holdout": false,
+          "baseline": "crash_loop",
+          "answers": {
+            "crash_loop": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "pi_logshipper_oom": {
+          "label": "oom",
+          "difficulty": "real-pi",
+          "holdout": false,
+          "baseline": "oom",
+          "answers": {
+            "oom": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        },
+        "pi_golden_healthy": {
+          "label": "none",
+          "difficulty": "control-pi",
+          "holdout": false,
+          "baseline": "none",
+          "answers": {
+            "none": 3
+          },
+          "correct": 3,
+          "n": 3,
+          "fidelity": 1.0
+        }
+      },
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "prompt": [
+        "v2"
+      ]
+    }
+  }
+}

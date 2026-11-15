@@ -20,6 +20,9 @@ Published evaluation batches. Regenerate with `python eval/plot.py` after `pytho
 | real-auto-v2 | auto | claude-sonnet-5-5, llama3.1:8b | v2 | 6 | 0 | 1.00 | 1.00 | – | 1.00 | – | 9.7 s | 2,503 | – | – |
 | real-cloud-v2 | cloud | claude-sonnet-5-5 | v2 | 15 | 0 | 1.00 | 1.00 | – | 1.00 | 1.00 | 11.2 s | 4,186 | $0.0204 | – |
 | real-local-8b-v2 | local | llama3.1:8b | v2 | 15 | 0 | 1.00 | 1.00 | – | 0.96 | 1.00 | 22.8 s | 2,926 | – | – |
+| real-pi-auto-v2 | auto | claude-sonnet-5-5, llama3.1:8b | v2 | 4 | 0 | 1.00 | 1.00 | – | 0.96 | – | 10.5 s | 3,669 | – | – |
+| real-pi-cloud-v2 | cloud | claude-sonnet-5-5 | v2 | 12 | 0 | 1.00 | 1.00 | – | 1.00 | 1.00 | 9.5 s | 4,181 | $0.0200 | – |
+| real-pi-local-8b-v2 | local | llama3.1:8b | v2 | 12 | 0 | 1.00 | 1.00 | – | 0.96 | 1.00 | 15.0 s | 2,353 | – | – |
 | tiered-3b-cloud-v2 | local | claude-sonnet-5-5, llama3.2:3b | v2 | 30 | 0 | 1.00 | 1.00 | 1.00 | 0.90 | 1.00 | 15.5 s | 3,572 | – | 3 of 30 |
 
 ## By difficulty
@@ -38,6 +41,9 @@ Hard scenarios are built so the regex baseline is wrong or blind; this is where 
 | real-auto-v2 | – | – | – | – | – | – | – |
 | real-cloud-v2 | – | – | – | – | – | – | – |
 | real-local-8b-v2 | – | – | – | – | – | – | – |
+| real-pi-auto-v2 | – | – | – | – | – | – | – |
+| real-pi-cloud-v2 | – | – | – | – | – | – | – |
+| real-pi-local-8b-v2 | – | – | – | – | – | – | – |
 
 ## Notes
 
