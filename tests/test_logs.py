@@ -167,4 +167,24 @@ def test_orchestrator_asks_no_model_about_a_healthy_boot(tmp_path):
     orch = Orchestrator(lambda tier: Refuse(), DecisionModel(), CaseMemory(tmp_path / "m.json"), ROOT / "prompts", tmp_path)
     report = orch.run_triage(HEALTHY, SessionContext(platform="qemuarm64"))
     assert report["triage"]["fault_class"] == "none" and report["call"]["tier"] == "none"
-    assert "login prompt" in orch.decision.log[-1]["reason"]
+    assert "boot completed" in orch.decision.log[-1]["reason"]
+    assert report["call"]["attempts"] == 0
+    assert report["triage"]["evidence"][0]["why"] == "the last boot reached the multi-user target"
+
+
+def test_a_journal_replayed_banner_is_not_a_reboot():
+    # On the Pi, journald replays early kernel messages, banner included, after the login prompt (iteration 8d)
+    replayed = HEALTHY + ["[   12.149511] kernel[215]: [    0.000000] Linux version 6.6.63-v8 (oe-user@oe-host)",
+                          "[   12.150000] kernel[215]: [    4.815812] systemd[1]: Starting Load Kernel Module drm..."]
+    assert logs.boot_starts(replayed) == [1]
+    assert logs.boot_completed(replayed) == 4
+    assert rules.classify(logs.extract_evidence(replayed), replayed) == FaultClass.NONE
+
+
+def test_real_board_noise_is_not_failure_evidence():
+    noise = ["[    6.099294] FAT-fs (mmcblk0p1): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.",
+             "[    6.624206] lan78xx 1-1.1.1:1.0 eth0: Link is Down",
+             "[    2.100000] hwmon hwmon1: Undervoltage detected!",
+             "[    5.098244] systemd[1]: FUSE Control File System was skipped because of an unmet condition check.",
+             "[    5.027567] systemd[1]: modprobe@configfs.service: Deactivated successfully."]
+    assert logs.extract_evidence(noise) == []

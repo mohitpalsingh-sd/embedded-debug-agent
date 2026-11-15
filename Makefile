@@ -1,4 +1,4 @@
-.PHONY: setup test lint demo baseline eval study hard v3 route auto route-check real repairs plot report report-outputs lock
+.PHONY: setup test lint demo baseline eval study hard v3 route auto route-check real real-pi repairs plot report report-outputs lock
 setup:            ## create venv and install (uv if present, else pip)
 	@command -v uv >/dev/null && uv venv && uv pip install -r requirements.txt -e . || (python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -e .)
 test:
@@ -35,6 +35,10 @@ route-check:      ## compare the live auto-v2 batch with the replay's prediction
 real:             ## the five real qemuarm64 fault logs (samples/real/), local 8B and cloud, prompt v2, published
 	python eval/run_eval.py --scenarios eval/scenarios_real.yaml --tiers local --repeats 3 --prompt v2 --no-escalation --label real-local-8b-v2 --publish
 	python eval/run_eval.py --scenarios eval/scenarios_real.yaml --tiers cloud --repeats 3 --prompt v2 --label real-cloud-v2 --publish
+real-pi:          ## the Raspberry Pi 3B+ logs (samples/real-pi/): local 8B, cloud and the routing rule, prompt v2, published
+	python eval/run_eval.py --scenarios eval/scenarios_real_pi.yaml --tiers local --repeats 3 --prompt v2 --no-escalation --label real-pi-local-8b-v2 --publish
+	python eval/run_eval.py --scenarios eval/scenarios_real_pi.yaml --tiers cloud --repeats 3 --prompt v2 --label real-pi-cloud-v2 --publish
+	python eval/run_eval.py --scenarios eval/scenarios_real_pi.yaml --tiers auto --repeats 1 --prompt v2 --label real-pi-auto-v2 --publish
 repairs:          ## the closed loop over the five real faults on QEMU, approved in advance (emulated targets only)
 	python eval/run_repairs.py --target lab/profiles/qemuarm64.yaml --label v2
 plot:             ## charts and table from docs/results/*.summary.json

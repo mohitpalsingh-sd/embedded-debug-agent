@@ -87,13 +87,28 @@ def features(lines: list[str], evidence: list[Evidence]) -> dict:
 
 
 COMPLETED_RE = re.compile(r"^\S+ login:|Reached target Multi-User System")
+LOGIN_RE = re.compile(r"^\S+ login:")
+# A line the journal re-logged from the kernel ring buffer: "kernel[215]: [    0.000000] Linux version ...".
+# With the journal forwarded to the console, early kernel messages appear a second time, the banner included.
+REPLAY_RE = re.compile(r"\bkernel\[\d+\]:")
+
+
+def boot_starts(lines: list[str]) -> list[int]:
+    """Line numbers of kernel banners that start a boot. Banners the journal replayed are not new boots
+    (on the Raspberry Pi the replay arrives after the login prompt; iteration 8d)."""
+    return [i for i, ln in enumerate(lines, start=1) if BANNER_RE.search(ln) and not REPLAY_RE.search(ln)]
 
 
 def boot_completed(lines: list[str]) -> int | None:
     """Line number where the last boot reached a login prompt (or multi-user), else None. Only the last boot
     counts: a reboot after a login prompt is not a completed boot."""
-    start = max((i for i, ln in enumerate(lines, start=1) if BANNER_RE.search(ln)), default=1)
+    start = max(boot_starts(lines), default=1)
     return next((i for i, ln in enumerate(lines, start=1) if i >= start and COMPLETED_RE.search(ln)), None)
+
+
+def completion_kind(line: str) -> str:
+    """How a completed boot announced itself, in words."""
+    return "a login prompt" if LOGIN_RE.search(line) else "the multi-user target"
 
 
 UNIT_RE = re.compile(r"([A-Za-z0-9@_.-]+)\.service")

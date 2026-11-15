@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 8c.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 8d.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -492,8 +492,9 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `agent/subagents/base.py` | `SubAgent`, `extract_json`, `NoValidOutput` (carries the last raw reply), `check()` hook (a ValueError retries like a schema error) (section 4b) | TriageAgent, FixAgent |
 | `agent/fix.py` | `FixAgent`, `apply_edits`, `unified_patch`, `gate_statement`, `run_fix` — edits checked against the real files, turned into a patch, checked with `git apply --check` | cli (`eda fix`), tests |
 | `agent/repair.py` | `repair` (propose, apply on a branch, build, flash, boot, verify, recover; a gate approval before each change), `verify`, `canon` (numbers masked), `statement` | cli (`eda repair`), `eval/run_repairs.py` |
+| `eda verify` (in `agent/cli.py`) | Checks a hand-flashed fix: `repair.verify` on the failing and the new boot log, plus the rule baseline on the new boot; `runs/verify_<stamp>.json` | you |
 | `eval/run_repairs.py` | The closed loop over every real fault, unattended (emulated profiles only); `docs/results/repairs-<label>.md` | you, `make repairs` |
-| `agent/target.py` | `TargetProfile`, `load_profile`, `Runner` (SSH or local), `read_source`, `check_patch`, `check_profile` | cli (`eda fix`, `eda target check`), fix |
+| `agent/target.py` | `TargetProfile` (`emulated`, `manual_flash`), `load_profile`, `Runner` (SSH or local), `read_source`, `check_patch`, `check_profile` | cli (`eda fix`, `eda target check`), fix |
 | `agent/subagents/triage.py` | `TriageAgent` with `build_payload` | orchestrator |
 | `agent/memory.py` | `CaseMemory` — JSON store, platform-scoped lookup, `promote` | orchestrator, cli `memory`, eval |
 | `agent/gate.py` | `Intervention`, `classify`, `missing_pre_approval_fields`, `decide` (section 4c) | tests only, until Probe exists |
@@ -505,6 +506,7 @@ metrics for the calls that stayed local. `eval/plot.py` then reads every publish
 | `agent/cli.py` | Typer app: `triage` (with `--prompt`, `--temperature`; prices the call), `baseline`, `memory list`, `memory promote`; `_render` | you |
 | `prompts/fix/v1.md` | The Fix system prompt: exact edits, verification lines, never hide a symptom | `FixAgent.system_prompt()` |
 | `lab/meta-eda-lab/`, `lab/setup-lab.sh`, `lab/qemuarm64/*.sh`, `lab/profiles/qemuarm64.yaml` | Yocto layer with five services and five fault branches; build, flash, recovery, boot-and-capture scripts; the target profile | the build host, `eda fix` |
+| `lab/rpi3/*.sh`, `lab/profiles/rpi3.yaml`, `eval/scenarios_real_pi.yaml` | Raspberry Pi 3B+: build, SD-card write with safety checks, serial capture, the hand-flashed profile, the hardware scenario set | you, `make real-pi`, `eda fix`, `eda verify` |
 | `agent/observe/evidence.py` | `_norm`, `_find`, `check_evidence` — are cited lines real and verbatim? | orchestrator |
 | `agent/cost.py` | `load_pricing`, `cost_usd` — dollar cost from `config/pricing.yaml` | cli, eval |
 | `eval/run_eval.py` | `preflight`, `run` (failed runs become rows; `--local-model`, `--temperature`, `--no-escalation`, `--label`, `--publish`; stops early on identical failures), `summarize` (consistency, escalations, p95 latency, cost) | you, `make eval`, `make study` |
@@ -590,3 +592,4 @@ page tells the same story with more detail.
 | 8 | The fix agent proposed a correct patch for a real fault; the project needs the fix proved | `agent/repair.py`, `eda repair`, `eval/run_repairs.py`, gate: T3 allowed with a complete statement and a human yes, `emulated` and `baseline_log` in profiles | 120 |
 | 8b | A repair's build failed: the host's root partition was full; the table hid the error | disk-space checks (`eda target check`, before a repair), full error output, QEMU overlays off `/` | 123 |
 | 8c | Given a healthy boot, local 8B declared `no_boot` with verbatim but irrelevant citations | `none` outcome, `boot_completed()` (last boot only), healthy-boot route with no model, fix and repair stop on `none`, golden control scenario, declined-proposal gate statement, full proposals in `repairs-<label>.json` | 129 |
+| 8d | The lab moved to a physical Pi: hand-flashed SD cards, a journal-replayed kernel banner after the login prompt, board noise | `lab/rpi3/`, `manual_flash`, `eda verify`, `boot_starts()` ignores replayed banners, completion named correctly, no-model calls shown plainly, `make real-pi` | 140 |

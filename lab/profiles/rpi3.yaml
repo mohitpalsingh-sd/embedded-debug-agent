@@ -1,0 +1,19 @@
+# Target profile for the Raspberry Pi 3B+ lab. The build runs on the Yocto host; the card is written and the Pi
+# powered by a person, so the agent cannot close the loop here (manual_flash). Use eda fix for the proposal and
+# eda verify after you have flashed and captured the next boot.
+name: rpi3-lab
+emulated: false
+manual_flash: true
+host: mohit@mohit-ThinkPad-X1-Carbon-7th.local
+workdir: /media/new_partition/yocto/lab/rpi3
+source:
+  path: /media/new_partition/yocto/meta-eda-lab
+  base_branch: golden
+build:    {script: ./build.sh, timeout_s: 7200}
+flash:    {script: ./flash.sh, timeout_s: 600}
+recovery: {script: ./recovery.sh, timeout_s: 600}
+boot:     {script: ./boot-and-capture.sh, timeout_s: 300}
+verify:
+  must_contain: ["login:"]
+  original_failure_must_be_gone: true
+  baseline_log: /media/new_partition/yocto/logs/real-pi/golden.log

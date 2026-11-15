@@ -43,6 +43,7 @@ class VerifySpec(BaseModel):
 class TargetProfile(BaseModel):
     name: str
     emulated: bool = False  # QEMU and similar; only an emulated target accepts --approve-all
+    manual_flash: bool = False  # a person writes the image (an SD card); eda repair refuses, eda fix and eda verify work
     host: str | None = None
     workdir: str
     source: SourceSpec

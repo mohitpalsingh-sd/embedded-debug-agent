@@ -130,6 +130,11 @@ flashes, boots and verifies the fix against a fresh boot log, with your approval
 flashing; a fix that does not verify is rolled back to the known-good image. `make repairs` runs it over all
 five lab faults; approving in advance is allowed only on a profile marked `emulated: true` (QEMU).
 
+**Physical hardware (iteration 8d).** The same faults run on a Raspberry Pi 3B+, captured over a serial cable
+(`lab/rpi3/`, `make real-pi`). Its card is written by hand, so `eda repair` refuses the Pi's profile; instead
+`eda fix` proposes the change, a person applies, builds and flashes it, and `eda verify OLD_LOG NEW_LOG --fix ...`
+checks the next boot with the same deterministic rules.
+
 **The routing rule.** For triage, the decision model sends a log to the cloud when the regex scan finds two
 or more different kinds of error, and keeps it local otherwise (`config/capability_map.yaml`, set to `null`
 to switch it off). `--privacy`, `--offline`, a spent cloud budget or a missing `ANTHROPIC_API_KEY` keep the

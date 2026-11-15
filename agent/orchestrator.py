@@ -53,12 +53,14 @@ class Orchestrator:
             result = TriageResult(
                 fault_class=FaultClass.NONE, confidence=0.9,
                 summary="The boot completed and the scan found no failure lines, so no failure is reported and no model was asked.",
-                evidence=[{"line_no": completed, "text": lines[completed - 1], "why": "the last boot reached a login prompt"}],
+                evidence=[{"line_no": completed, "text": lines[completed - 1],
+                           "why": f"the last boot reached {logs.completion_kind(lines[completed - 1])}"}],
                 kernel_version=banner,
-                notes="Healthy-boot check: no failure evidence anywhere in the log and the last boot reached a login prompt. "
-                      "A failure that prints nothing would not be seen here; if the symptom persists, check the device.",
+                notes=f"Healthy-boot check: no failure evidence anywhere in the log and the last boot reached "
+                      f"{logs.completion_kind(lines[completed - 1])}. A failure that prints nothing would not be seen here; "
+                      "if the symptom persists, check the device.",
             )
-            record = CallRecord(subagent="triage", tier=tier, model=None)
+            record = CallRecord(subagent="triage", tier=tier, model=None, attempts=0)
         elif hit and hit.trusted:
             tier = self.decision.route("triage", feats)  # logs the no-LLM route
             result = TriageResult(
@@ -67,7 +69,7 @@ class Orchestrator:
                 evidence=[{"line_no": e.line_no, "text": e.text, "why": f"matches stored signature ({e.tag})"} for e in evidence[:5]],
                 kernel_version=banner, notes="Served from trusted memory; no model called.",
             )
-            record = CallRecord(subagent="triage", tier=tier, model=None)
+            record = CallRecord(subagent="triage", tier=tier, model=None, attempts=0)
         else:
             excerpt = logs.excerpt(lines, evidence)
             payload = TriageAgent.build_payload(ctx, excerpt, banner, rule_hint)

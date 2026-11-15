@@ -92,10 +92,13 @@ def memory_promote(signature: str, platform: str):
 
 def _render(report: dict) -> None:
     tri, call = report["triage"], report["call"]
-    head = (f"[bold]{tri['fault_class']}[/bold]  confidence {tri['confidence']:.2f}   "
-            f"tier={call['tier']} model={call['model']} attempts={call['attempts']} escalated={call['escalated']} "
-            f"latency={call['latency_ms']:.0f}ms tokens={call['input_tokens']}/{call['output_tokens']}"
-            + (f" cost=${report['cost_usd']:.4f}" if report.get("cost_usd") is not None else ""))
+    if call["model"] is None:  # healthy boot or trusted memory: no model was asked, so there is nothing to meter
+        head = f"[bold]{tri['fault_class']}[/bold]  confidence {tri['confidence']:.2f}   tier={call['tier']}  no model called"
+    else:
+        head = (f"[bold]{tri['fault_class']}[/bold]  confidence {tri['confidence']:.2f}   "
+                f"tier={call['tier']} model={call['model']} attempts={call['attempts']} escalated={call['escalated']} "
+                f"latency={call['latency_ms']:.0f}ms tokens={call['input_tokens']}/{call['output_tokens']}"
+                + (f" cost=${report['cost_usd']:.4f}" if report.get("cost_usd") is not None else ""))
     console.print(Panel(head, title="Triage"))
     if report.get("route_reason"):
         console.print(f"[dim]route: {report['route_reason']}[/dim]")
@@ -231,6 +234,11 @@ def repair_cmd(
 
     settings = Settings()
     profile = load_profile(target)
+    if profile.manual_flash:
+        console.print(f"[red]{profile.name} is flashed by hand, so the agent cannot close the loop on it.[/red] Use "
+                      "[bold]eda fix[/bold] for the proposal, apply it, build and write the card yourself, capture the "
+                      "next boot, then [bold]eda verify OLD_LOG NEW_LOG --fix runs/fix_<stamp>.json[/bold].")
+        raise typer.Exit(2)
     if approve_all and not profile.emulated:
         console.print("[red]--approve-all is accepted only for profiles marked emulated: true (QEMU), never a physical board.[/red]")
         raise typer.Exit(2)
@@ -274,6 +282,50 @@ def repair_cmd(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=2, default=str))
     console.print(f"[dim]saved {path}[/dim]")
+
+
+
+@app.command("verify")
+def verify_cmd(
+    old_log: Path = typer.Argument(..., exists=True, help="Serial log of the failing boot"),
+    new_log: Path = typer.Argument(..., exists=True, help="Serial log of the boot after the fix"),
+    fix: Path | None = typer.Option(None, exists=True, help="The fix_<stamp>.json that eda fix saved: its success and failure lines are checked"),
+    baseline: Path | None = typer.Option(None, exists=True, help="A healthy boot log: its lines never count as the failure still being present"),
+    must_contain: list[str] = typer.Option(["login:"], help="Text the new boot must contain (repeatable)"),
+):
+    """Check a fix applied and flashed by hand: compare the failing boot with the boot after the fix (no model is called)."""
+    import json
+    from datetime import UTC, datetime
+
+    from agent.repair import verify
+    from agent.schemas import FixProposal
+
+    old_lines, new_lines = logs.load_log(old_log), logs.load_log(new_log)
+    if fix:
+        proposal = FixProposal.model_validate(json.loads(fix.read_text())["proposal"])
+    else:
+        proposal = FixProposal(fixable=False, root_cause="(no proposal given)", summary="", risk="", confidence=0.0)
+    base = logs.load_log(baseline) if baseline else None
+    checks = verify(old_lines, new_lines, proposal, must_contain, [], True, base)
+    new_ev = logs.extract_evidence(new_lines)
+    healthy = rules.classify(new_ev, new_lines).value
+    for c in checks:
+        console.print(f"{'[green]ok  [/green]' if c['ok'] else '[red]FAIL[/red]'} {c['check']} {c.get('detail', '')}")
+    console.print(f"[dim]rule baseline on the new boot: {healthy} ({len(new_ev)} failure lines)[/dim]")
+    verified = all(c["ok"] for c in checks)
+    colour = "green" if verified else "yellow"
+    status = "fixed and verified by a fresh boot" if verified else "not verified: the failure, or part of it, is still there"
+    console.print(Panel(f"[bold {colour}]{status}[/bold {colour}]", title="Verify"))
+    settings = Settings()
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    out = Path(settings.runs_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"verify_{stamp}.json"
+    path.write_text(json.dumps({"old_log": str(old_log), "new_log": str(new_log), "fix": str(fix) if fix else None,
+                                "baseline": str(baseline) if baseline else None, "checks": checks, "verified": verified,
+                                "new_boot_rule_class": healthy}, indent=2))
+    console.print(f"[dim]saved {path}[/dim]")
+    raise typer.Exit(0 if verified else 1)
 
 
 if __name__ == "__main__":

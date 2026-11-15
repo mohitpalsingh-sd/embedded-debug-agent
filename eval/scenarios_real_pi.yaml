@@ -1,0 +1,30 @@
+# Real captures from a Raspberry Pi 3B+ (lab/README.md, "The Raspberry Pi"). Same layer and faults as the qemuarm64
+# set, built for raspberrypi3-64, written to an SD card and recorded over a 3.3 V USB-TTL serial cable. The prompts
+# and code are unchanged from the QEMU runs: this set tests whether the diagnosis transfers to physical hardware.
+# Copy the logs from the build host into samples/real-pi/ before running.
+scenarios:
+  - id: pi_missing_modem_conf
+    log: samples/real-pi/missing-modem-conf.log
+    label: failed_unit
+    difficulty: real-pi
+    platform: raspberrypi3-64
+    symptom: "telematics never comes up"
+  - id: pi_gnssd_bad_mode
+    log: samples/real-pi/gnssd-bad-mode.log
+    label: crash_loop
+    difficulty: real-pi
+    platform: raspberrypi3-64
+    symptom: "no GNSS fix after boot"
+  - id: pi_logshipper_oom
+    log: samples/real-pi/logshipper-oom.log
+    label: oom
+    difficulty: real-pi
+    platform: raspberrypi3-64
+    symptom: "logs stop uploading shortly after boot"
+  # Negative control: a healthy boot on hardware, with the board's own noise (an SD card that was not cleanly
+  # unmounted, no RTC, no Ethernet cable). The right answer is that nothing failed.
+  - id: pi_golden_healthy
+    log: samples/real-pi/golden.log
+    label: none
+    difficulty: control-pi
+    platform: raspberrypi3-64
