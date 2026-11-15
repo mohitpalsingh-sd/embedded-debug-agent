@@ -1,0 +1,39 @@
+{
+  "old_log": "samples/real-pi/logshipper-oom.log",
+  "new_log": "samples/real-pi/logshipper-oom-fixed.log",
+  "fix": "runs/fix_20261115T211941Z.json",
+  "baseline": "samples/real-pi/golden.log",
+  "checks": [
+    {
+      "check": "next boot contains 'logshipper: allocating a 32 MB upload buffer'",
+      "ok": true
+    },
+    {
+      "check": "next boot contains 'logshipper: buffer ready, uploading'",
+      "ok": true
+    },
+    {
+      "check": "next boot contains 'login:'",
+      "ok": true
+    },
+    {
+      "check": "next boot does not contain 'logshipper invoked oom-killer'",
+      "ok": true
+    },
+    {
+      "check": "next boot does not contain 'Out of memory: Killed process'",
+      "ok": true
+    },
+    {
+      "check": "next boot does not contain \"logshipper.service: Failed with result 'signal'\"",
+      "ok": true
+    },
+    {
+      "check": "the original failure's 7 evidence lines are gone",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "new_boot_rule_class": "none"
+}

@@ -1,0 +1,7 @@
+diff --git a/recipes-telematics/logshipper/files/logshipper.conf b/recipes-telematics/logshipper/files/logshipper.conf
+--- a/recipes-telematics/logshipper/files/logshipper.conf
++++ b/recipes-telematics/logshipper/files/logshipper.conf
+@@ -1,2 +1,2 @@
+ # In-memory upload buffer, in MB
+-buffer_mb=2048
++buffer_mb=32

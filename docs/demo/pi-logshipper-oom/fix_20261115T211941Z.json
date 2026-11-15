@@ -1,0 +1,92 @@
+{
+  "log": "samples/real-pi/logshipper-oom.log",
+  "target": "rpi3-lab",
+  "triage": {
+    "fault_class": "oom",
+    "confidence": 0.95,
+    "summary": "The kernel OOM killer fired in a global (non-cgroup) out-of-memory event. It killed logshipper (PID 221), which held about 852 MB of anonymous memory. systemd then logged the service as killed with SIGKILL.",
+    "evidence": [
+      {
+        "line_no": 33,
+        "text": "[    0.000000] Linux version 6.6.63-v8 (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.5.0, GNU ld (GNU Binutils) 2.42.0.20240723) #1 SMP PREEMPT Fri Dec  6 10:10:05 UTC 2024",
+        "why": "Kernel version banner."
+      },
+      {
+        "line_no": 1236,
+        "text": "[   13.749990] kernel[216]: [    9.545854] logshipper invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=0",
+        "why": "The kernel OOM killer was invoked by logshipper's own allocation."
+      },
+      {
+        "line_no": 1313,
+        "text": "[   14.775530] kernel[216]: [   10.092128] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/,task=logshipper,pid=221,uid=0",
+        "why": "Shows a global OOM with no cgroup constraint, with logshipper selected as the victim."
+      },
+      {
+        "line_no": 1314,
+        "text": "[   14.775974] kernel[216]: [   10.105733] Out of memory: Killed process 221 (logshipper) total-vm:854440kB, anon-rss:852224kB, file-rss:128kB, shmem-rss:0kB, UID:0 pgtables:1700kB oom_score_adj:0",
+        "why": "The cause line: logshipper was killed while holding about 852 MB of anonymous RSS."
+      },
+      {
+        "line_no": 920,
+        "text": "[   10.509298] systemd[1]: logshipper.service: Main process exited, code=killed, status=9/KILL",
+        "why": "systemd saw the service's main process die from SIGKILL, which matches the OOM kill."
+      },
+      {
+        "line_no": 922,
+        "text": "[   10.580485] systemd[1]: logshipper.service: Failed with result 'signal'.",
+        "why": "The unit failure is a consequence of the OOM kill, so the class is oom rather than failed_unit."
+      }
+    ],
+    "kernel_version": "6.6.63-v8",
+    "symptom_consistent": null,
+    "notes": "No symptom or flashed image was stated, so there is nothing to compare against the banner or the user's expectation. Lines L0791-L0879 are garbled, with kernel ring-buffer text interleaved mid-line. Clean copies of the same OOM messages appear at L1236-L1314, so I cited those. The system kept running after the kill: gnssd and telematics-gw still logged at L1315-L1317. The excerpt does not show whether logshipper was restarted."
+  },
+  "proposal": {
+    "fixable": true,
+    "root_cause": "logshipper.conf sets buffer_mb=2048. logshipper allocates and touches the whole buffer at startup, but the Raspberry Pi 3B+ has only about 948 MB of RAM (the node range ends at 0x3b3fffff). The process reached about 852 MB RSS and the kernel OOM killer ended it.",
+    "summary": "Reduce the logshipper in-memory upload buffer from 2048 MB to 32 MB, which is the program's built-in default and fits easily in RAM.",
+    "edits": [
+      {
+        "path": "recipes-telematics/logshipper/files/logshipper.conf",
+        "old_text": "buffer_mb=2048",
+        "new_text": "buffer_mb=32",
+        "why": "A 2048 MB buffer that is fully touched cannot fit in about 948 MB of RAM. 32 MB is a multiple of the 16 MB chunk size and matches the default in logshipper.c."
+      }
+    ],
+    "verify_must_contain": [
+      "logshipper: allocating a 32 MB upload buffer",
+      "logshipper: buffer ready, uploading"
+    ],
+    "verify_must_not_contain": [
+      "logshipper invoked oom-killer",
+      "Out of memory: Killed process",
+      "logshipper.service: Failed with result 'signal'"
+    ],
+    "risk": "The upload buffer is smaller, so logshipper may batch less data between uploads. Memory pressure on the other services drops. If a larger buffer is needed, size it well below the roughly 948 MB of RAM and in multiples of 16 MB.",
+    "confidence": 0.95
+  },
+  "call": {
+    "subagent": "fix",
+    "tier": "cloud",
+    "model": "claude-sonnet-5-5",
+    "latency_ms": 6556.914957705885,
+    "input_tokens": 9296,
+    "output_tokens": 857,
+    "attempts": 1,
+    "escalated": false,
+    "created": "2026-11-15T21:19:41.602477+00:00"
+  },
+  "route": "capability map: fix -> cloud",
+  "patch_applies": true,
+  "apply_check": "",
+  "gate": {
+    "tier": "T3",
+    "hypothesis": "logshipper.conf sets buffer_mb=2048. logshipper allocates and touches the whole buffer at startup, but the Raspberry Pi 3B+ has only about 948 MB of RAM (the node range ends at 0x3b3fffff). The process reached about 852 MB RSS and the kernel OOM killer ended it.",
+    "change": "Reduce the logshipper in-memory upload buffer from 2048 MB to 32 MB, which is the program's built-in default and fits easily in RAM.",
+    "expected_observation": "next boot log contains: logshipper: allocating a 32 MB upload buffer; logshipper: buffer ready, uploading",
+    "refuting_observation": "next boot log still contains: logshipper invoked oom-killer; Out of memory: Killed process; logshipper.service: Failed with result 'signal'",
+    "command": "apply the patch on a new branch; ./build.sh; ./flash.sh",
+    "recovery_precondition": "./recovery.sh restores the known-good image",
+    "decision": "proposal only: applying, building and flashing need a human (T3)"
+  }
+}
