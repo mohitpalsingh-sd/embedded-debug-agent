@@ -1,0 +1,10 @@
+diff --git a/recipes-telematics/modem-config/modem-config_1.0.bb b/recipes-telematics/modem-config/modem-config_1.0.bb
+index 67a57a2..a6b1ed8 100644
+--- a/recipes-telematics/modem-config/modem-config_1.0.bb
++++ b/recipes-telematics/modem-config/modem-config_1.0.bb
+@@ -16,4 +16,4 @@ do_install() {
+     install -m 0644 ${WORKDIR}/modem-config.service ${D}${systemd_system_unitdir}/modem-config.service
+ }
+ 
+-FILES:${PN} += "${libexecdir}/modem-config.sh ${systemd_system_unitdir}/modem-config.service"
++FILES:${PN} += "${libexecdir}/modem-config.sh ${sysconfdir}/telematics/modem.conf ${systemd_system_unitdir}/modem-config.service"

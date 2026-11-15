@@ -1,0 +1,13 @@
+diff --git a/recipes-telematics/gnssd/files/gnssd.c b/recipes-telematics/gnssd/files/gnssd.c
+index 0a9da9c..ac20b23 100644
+--- a/recipes-telematics/gnssd/files/gnssd.c
++++ b/recipes-telematics/gnssd/files/gnssd.c
+@@ -23,7 +23,7 @@ static int read_mode(void)
+ int main(void)
+ {
+     int mode = read_mode();
+-    if (mode < 0 || mode > 3)
++    if (mode < 1 || mode > 3)
+         mode = 1;
+     size_t n = strlen(MODES[mode]);
+     printf("gnssd: fix mode %s (%zu)\n", MODES[mode], n);
