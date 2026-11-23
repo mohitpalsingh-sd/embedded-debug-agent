@@ -188,3 +188,20 @@ def test_real_board_noise_is_not_failure_evidence():
              "[    5.098244] systemd[1]: FUSE Control File System was skipped because of an unmet condition check.",
              "[    5.027567] systemd[1]: modprobe@configfs.service: Deactivated successfully."]
     assert logs.extract_evidence(noise) == []
+
+
+# ---- bare carriage returns (iteration 8e): systemd redraws its progress line with \r ----
+def test_line_numbers_match_grep_when_the_console_redraws_a_line(tmp_path):
+    raw = (b"[    0.000000] Linux version 6.6.160-yocto-standard (oe-user@oe-host)\r\n"
+           b"[ ***  ] A start job is running for /dev/vdb1 (1s / 1min 30s)\r"
+           b"[  *** ] A start job is running for /dev/vdb1 (2s / 1min 30s)\r"
+           b"\x1b[0;1;31m[ TIME ]\x1b[0m Timed out waiting for device /dev/vdb1.\x1b[K\r\n"
+           b"[   16.411828] sh[208]: modem-config: error: cannot open /etc/telematics/modem.conf\r\n")
+    path = tmp_path / "redraw.log"
+    path.write_bytes(raw)
+    lines = logs.load_log(path)
+    assert len(lines) == raw.count(b"\n") == 3                     # what wc -l and an editor see
+    assert lines[1] == "[ TIME ] Timed out waiting for device /dev/vdb1."  # what the terminal showed last
+    assert lines[2].endswith("cannot open /etc/telematics/modem.conf")   # grep -n says line 3
+    assert [e.tag for e in logs.extract_evidence(lines)] == ["hang"]
+    assert logs.extract_evidence(lines)[0].line_no == 2

@@ -44,13 +44,24 @@ def clean_line(line: str) -> str:
     return CTRL_RE.sub("", ANSI_RE.sub("", line))
 
 
+def last_drawn(line: str) -> str:
+    """A line the console redrew with bare carriage returns (systemd's "A start job is running..." spinner), as a
+    terminal shows it: the last segment drawn that has visible text."""
+    parts = line.split("\r")
+    return next((p for p in reversed(parts) if clean_line(p).strip()), parts[-1])
+
+
 def load_log(path: str | Path) -> list[str]:
-    """Lines of a log, cleaned. Splits on newline only, so line N is line N in an editor or `grep -n`."""
-    text = Path(path).read_text(errors="replace")
+    """Lines of a log, cleaned. Read without newline translation and split on newline only, so a bare carriage
+    return does not start a new line and line N is line N in an editor or `grep -n`. (Python's default universal
+    newlines turned each spinner redraw into a line, and real QEMU logs were numbered about 105 lines ahead of
+    the file until iteration 8e.)"""
+    with open(path, encoding="utf-8", errors="replace", newline="") as f:
+        text = f.read()
     lines = text.split("\n")
     if lines and lines[-1] == "":
         lines.pop()
-    return [clean_line(ln) for ln in lines]
+    return [clean_line(last_drawn(ln)) for ln in lines]
 
 
 def parse_kernel_banner(lines: list[str]) -> str | None:

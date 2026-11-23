@@ -196,3 +196,11 @@ def test_a_healthy_boot_is_never_repaired(lab):
     out = repair(profile, Runner(None), tmp / "healthy.log", healthy, lambda tier: Refuse(), DecisionModel(), ROOT / "prompts",
                  lambda *_: True, local_dir=tmp / "runs")
     assert out["status"] == "no failure found: nothing to repair" and "eda/fix" not in git(layer, "branch", "--list")
+
+
+def test_fetched_logs_keep_their_bytes(tmp_path):
+    from agent.repair import _fetch_log
+    p = tmp_path / "boot.log"
+    p.write_bytes(b"a\r\nspinner 1\rspinner 2\r[ TIME ] Timed out waiting for device /dev/vdb1.\r\nlast\r\n")
+    lines = _fetch_log(Runner(None), str(p))
+    assert lines == ["a", "[ TIME ] Timed out waiting for device /dev/vdb1.", "last"]

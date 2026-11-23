@@ -2,7 +2,7 @@
 
 How the Python files depend on each other, what runs when you type `eda triage`, and which
 classes live where. Diagrams are Mermaid, so GitHub renders them; edit this file in the same
-commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 8d.** Section 7 lists what each iteration changed. Boxes marked
+commit that changes the code it describes. **Status: Phase 1 + iterations 2 to 8e.** Section 7 lists what each iteration changed. Boxes marked
 *planned* do not exist yet.
 
 ---
@@ -593,3 +593,4 @@ page tells the same story with more detail.
 | 8b | A repair's build failed: the host's root partition was full; the table hid the error | disk-space checks (`eda target check`, before a repair), full error output, QEMU overlays off `/` | 123 |
 | 8c | Given a healthy boot, local 8B declared `no_boot` with verbatim but irrelevant citations | `none` outcome, `boot_completed()` (last boot only), healthy-boot route with no model, fix and repair stop on `none`, golden control scenario, declined-proposal gate statement, full proposals in `repairs-<label>.json` | 129 |
 | 8d | The lab moved to a physical Pi: hand-flashed SD cards, a journal-replayed kernel banner after the login prompt, board noise | `lab/rpi3/`, `manual_flash`, `eda verify`, `boot_starts()` ignores replayed banners, completion named correctly, no-model calls shown plainly, `make real-pi` | 140 |
+| 8e | Recording the demo: grep numbered the error line 627, the agent L0732. Python's universal newlines turned each bare carriage return (systemd's spinner redraws) into a line | `load_log` reads without newline translation and keeps a redrawn line's last segment; the repair loop fetches boot logs as exact bytes. Synthetic logs have no carriage returns, so their results are unchanged; real-log accuracy and fidelity were self-consistent, only the shown numbers were off | 142 |

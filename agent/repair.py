@@ -10,6 +10,7 @@ The source is always returned to the branch it started on; the fix branch is kep
 """
 from __future__ import annotations
 
+import base64
 import re
 import shlex
 import tempfile
@@ -63,11 +64,12 @@ def _tail(text: str, n: int = 12) -> str:
 
 
 def _fetch_log(runner: Runner, path: str) -> list[str]:
-    rc, text = runner.run(f"cat {shlex.quote(path)}", timeout=120)
+    """The log's exact bytes, carried as base64 so no newline translation renumbers its lines (iteration 8e)."""
+    rc, text = runner.run(f"base64 < {shlex.quote(path)}", timeout=120)
     if rc != 0:
         raise RuntimeError(f"cannot read {path}: {text[:200]}")
-    with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False) as f:
-        f.write(text + "\n")
+    with tempfile.NamedTemporaryFile("wb", suffix=".log", delete=False) as f:
+        f.write(base64.b64decode("".join(text.split())))
     return logs.load_log(f.name)
 
 
