@@ -5,7 +5,7 @@ verdict, proposes a fix in the Yocto source, and proves the fix with a fresh boo
 risky.
 
 Final project for **AAI-530-01 Large Language Model Engineering**, Master of Science in Applied Artificial
-Intelligence, University of San Diego. **Group 2.**
+Intelligence, University of San Diego. **Group 2: Mohit Pal Singh** (sole team member).
 
 - **Who it is for:** embedded and BSP engineers who flash a new image and find that a board that worked yesterday
   no longer boots, with a thousand-line serial log as the only evidence; and test farms that boot new images every day.
@@ -249,4 +249,4 @@ ethical considerations, is in the report.
 
 ## License
 
-To be chosen by the team before publication (MIT or Apache-2.0 recommended for a portfolio repository).
+To be chosen before publication (MIT or Apache-2.0 recommended for a portfolio repository).
