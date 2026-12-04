@@ -1,66 +1,77 @@
 \section{Prompt and instruction strategy}
 \label{sec:prompts}
 
-The model's behaviour is shaped by four things working together: a versioned system prompt, a user-message template
-that labels every piece of context, a strict output schema, and a validation loop that rejects and retries replies that do
-not fit. Appendix~\ref{app:prompts} reproduces them.
+Each model step is shaped by four things working together: a versioned system prompt, a user message that labels every
+piece of context, a strict output schema, and code that rejects and retries a reply that does not fit. Appendix~\ref{app:prompts}
+reproduces the prompts.
 
-\subsection{The system prompt}
+\subsection{The triage prompt}
 
-The Triage system prompt (Appendix~\ref{app:prompts}) gives the model one job and fences it in:
+The triage system prompt gives the model one job and fences it in.
 
 \begin{itemize}
-\item \textbf{One output.} A single JSON object with a fault class from a fixed list of seven, a confidence between 0 and
-1, a summary, one to ten evidence lines (line number, verbatim text, and why it matters), the kernel version, whether the
-user's symptom is consistent with the log, and notes.
+\item \textbf{One output.} A single JSON object: a fault class from a fixed list of seven, a confidence between 0 and 1, a
+summary, one to ten cited lines (line number, the exact text, and why it matters), the kernel version, whether the user's
+symptom fits the log, and notes.
 \item \textbf{How to cite} (added in v2). A worked example: the excerpt line \code{L0042: [   44.120401] Out of memory...}
-becomes \code{"line_no": 42} with the whole line copied; ``\code{line_no} is 42, not 0042, not 2042''; never shorten a
-quote or write \code{...}.
-\item \textbf{Rules.} Cite only lines in the excerpt; treat the symptom and suspected cause as priors and say so when the log
-disagrees; flag a claimed image that does not match the kernel banner; pick the deepest cause (an unmountable root is
-\emph{no\_boot}, not \emph{panic}); calibrate confidence to the evidence; classify only, never propose fixes or commands.
-\item \textbf{Class definitions} for the seven classes, so that labels mean the same thing to the model, the regex
-baseline and the evaluator.
+becomes \code{"line_no": 42} with the whole line copied; ``\code{line_no} is 42, not 0042, not 2042''; never shorten a quote
+or write \code{...}.
+\item \textbf{Rules.} Cite only lines in the excerpt. Treat the symptom and suspected cause as priors and say so when the log
+disagrees. Flag a claimed image that does not match the kernel banner. Pick the deepest cause (a root filesystem that cannot
+be mounted is \emph{no\_boot}, not \emph{panic}). Match confidence to the evidence. Classify only; never propose fixes.
+\item \textbf{Class definitions} for the seven classes, so that a label means the same thing to the model, the regex baseline
+and the evaluator. The eighth outcome, \emph{none} for a healthy boot, is decided by code before any model is called.
 \end{itemize}
 
-\subsection{The user-message template}
+\subsection{The fix prompt}
 
-Context reaches the model through a fixed template (Appendix~\ref{app:payload}). Each item is labelled with how much
-weight it deserves: the user's symptom is ``a prior, not ground truth''; a suspected cause is ``one candidate among others,
-never the frame''; the regex verdict is ``a hint; the log decides''. The numbered excerpt follows. This is design
-principle~7 made concrete: the template is where ``user context is a prior'' reaches the model.
+The fix prompt (Appendix~\ref{app:fixprompt}) receives the diagnosis, the excerpt and every text file of the layer, and asks
+for the smallest change that removes the cause.
 
-\subsection{Structured output and the validation loop}
+\begin{itemize}
+\item \textbf{Edits, not diffs.} Models often write malformed diffs, so the prompt asks for exact find-and-replace edits:
+a path, the old text copied exactly, the new text and a reason. The agent checks that each old text occurs exactly once in
+its file, retries once with the error if not, and only then builds the diff itself.
+\item \textbf{Fix the cause, not the symptom.} Never delete, disable or mask a failing service, never remove a check, never
+add \code{|| true}. A model asked to make a failure go away will otherwise find the easiest way to silence it.
+\item \textbf{Say how to prove it.} The reply names lines a healthy boot will print (ideally the program's own ``started''
+or ``configured'' message, so the check cannot pass by accident) and lines from the failure that must be gone. These become
+the verifier's rules.
+\item \textbf{Know when to stop.} If the cause lies outside the given source (hardware, kernel, bootloader, a missing disk),
+the model must answer \code{"fixable": false} with no edits and explain why.
+\end{itemize}
 
-The reply is parsed and validated against a Pydantic schema. Because the schema requires at least one evidence line, a
-verdict without a citation is rejected, not accepted with a warning. A reply that fails is retried once on the same tier
-with the validation error appended to the message. If a local call fails twice, the decision model is asked again; if the
-cloud is allowed it answers, otherwise the run ends as an error. When no attempt succeeds, the last raw reply is kept so
-the failure can be read, not just counted.
+\subsection{The user message}
 
-\subsection{How the prompt was developed, tested and revised}
+Context reaches the model through a fixed template (Appendix~\ref{app:payload}). Each item is labelled with how much weight it
+deserves: the user's symptom is ``a prior, not ground truth''; a suspected cause is ``one candidate among others, never the
+frame''; the regex verdict is ``a hint; the log decides''. The numbered excerpt follows. This is where design principle~5
+reaches the model.
 
-Prompts are files, and a file that has been used in an evaluation is never edited again; a change becomes the next
-version, with a changelog entry naming the test failure that motivated it. Table~\ref{tab:promptversions} summarises the
-history; Section~\ref{sec:results} and Appendix~\ref{app:revisions} give the evidence.
+\subsection{How the prompts were developed, tested and revised}
+
+Prompts are files. A file that has been used in an evaluation is never edited again: a change becomes the next version, with
+a changelog entry naming the failure that motivated it (Table~\ref{tab:promptversions}).
 
 \begin{table}[H]
 \centering\small
-\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}}
 \toprule
 \textbf{Version} & \textbf{What changed} & \textbf{Why} & \textbf{Decision} \\
 \midrule
-v1 & Schema, six rules, class definitions & Initial design from domain knowledge & Superseded \\
-v2 & Worked citation example; ``never shorten a quote'' & Llama 3.1 8B named the right class but cited line 2021 for line 21; citation fidelity 0.26 & \textbf{Adopted}: fidelity 1.00 \\
-v3 & Rule 7: answer with the failure whose effect persists; a recovered failure is context & On hard logs, 8B picked a failure that had already recovered (2 of 8 misses) & \textbf{Rejected}: fixed none of its targets, broke a held-out case, lowered fidelity \\
+triage v1 & Schema, six rules, class definitions & Initial design from domain knowledge & Superseded \\
+triage v2 & Worked citation example; ``never shorten a quote'' & Llama 3.1 8B named the right class but cited line 2021 for line 21; citation fidelity 0.26 & \textbf{Adopted}: fidelity 1.00 \\
+triage v3 & Rule 7: answer with the failure whose effect lasts; a recovered failure is context & On hard logs the 8B model picked a failure that had already recovered & \textbf{Rejected}: fixed none of its targets, broke a held-out case, lowered fidelity \\
+fix v1 & Exact edits, five rules, verification lines, \code{fixable: false} & First version, written for the closed loop & \textbf{In use}: 4 of 5 real faults verified; the fifth correctly refused \\
 \bottomrule
 \end{tabularx}
 \caption{Prompt versions. Every revision was measured on the same scenarios before a decision.}
 \label{tab:promptversions}
 \end{table}
 
-\begin{finding}[What the two revisions suggest]
-The revision that worked (v2) gave the small model a \emph{worked example}; the revision that failed (v3) gave it an
-\emph{abstract rule}. Llama 3.1 8B followed the example almost perfectly and could not apply the rule. We treat this as a
-hypothesis for the next revision (Section~\ref{sec:future}), not a conclusion: it rests on two revisions of one prompt.
+\begin{finding}[What the revisions suggest]
+The triage revision that worked (v2) gave the small model a \emph{worked example}; the one that failed (v3) gave it an
+\emph{abstract rule}. Llama 3.1 8B followed the example almost perfectly and could not apply the rule. The fix prompt was
+written the same way, with a worked edit, and needed no revision. We treat this as a hypothesis for the next revision, not a
+conclusion: it rests on a handful of prompt versions.
 \end{finding}

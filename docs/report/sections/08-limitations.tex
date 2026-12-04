@@ -4,46 +4,51 @@
 \subsection{Limitations of the evidence}
 
 \begin{itemize}
-\item \textbf{Synthetic logs.} All seventeen scenarios are synthetic serial captures written to resemble real boards. They
-were reviewed by a BSP engineer, but no log yet comes from a physical board; real captures are longer, noisier and stranger.
-\item \textbf{Small samples.} Ten hard scenarios and six misleading variants; at temperature 0 the local repeats are
-identical. Results show directions, not statistically strong differences (Section~\ref{sec:evaluation}).
-\item \textbf{The test authors and the tested model share a vendor.} The scenarios and labels were written with the help of
-an Anthropic model, and the hosted model under test is also Anthropic's. Its 100\% on the hard set may partly reflect
-familiarity with how the cases were constructed. Scenarios written independently, ideally from real failures, are the
-remedy (Section~\ref{sec:future}).
-\item \textbf{One labeller.} Hard-case labels follow a stated rule and one engineer's judgement; two engineers labelling
-independently would let us measure agreement.
-\item \textbf{A weak holdout.} The held-out cases were written by the same author as the prompt revision they tested, before
-it existed but with knowledge of the failures it targeted.
-\item \textbf{The routing rule was chosen and confirmed on the same scenarios.} The live batch tests the replay's
-assumptions with fresh calls; it does not test whether the rule generalises to new kinds of log, beyond the two held-out cases.
-\item \textbf{Designed toward competing signals.} The hard set is rich in logs with several evidence tags, which flatters the
-``competing tags'' routing rule's coverage; its savings must be re-measured on real logs.
-\item \textbf{One machine, one hosted model, one local family.} Latency on a MacBook Air does not predict a workstation with
-a GPU; other hosted and open models may behave differently.
+\item \textbf{Planted faults in one lab.} The real logs are real captures, but every fault was written by the author into a
+small layer of five services, and each produces one clear failure. Field failures are messier: several faults at once,
+vendor kernels, partial logs. The regex baseline's perfect score on the real logs shows how much easier they are than the
+hard synthetic set.
+\item \textbf{Small samples.} Ten hard synthetic scenarios, eight real fault logs, five repairs. At temperature 0 the local
+repeats are identical. The results show directions, not statistically strong differences.
+\item \textbf{The test authors and the tested model share a vendor.} The synthetic scenarios and labels were written with the
+help of an Anthropic model, and the hosted model under test is also Anthropic's. Its 10 of 10 on the hard set may partly
+reflect familiarity with how the cases were built. The real lab logs reduce this concern but do not remove it, since the same
+assistant helped write the lab's services.
+\item \textbf{One labeller.} Labels follow a stated rule and one engineer's judgement. Two engineers labelling independently
+would let us measure agreement.
+\item \textbf{A weak holdout.} The held-out cases were written by the author of the prompt revision they tested.
+\item \textbf{The routing rule was chosen and confirmed on the same scenarios}, and the synthetic hard set is rich in logs with
+several kinds of error. On the real logs it sent four of ten to the cloud with no loss of accuracy, which is encouraging but
+small.
+\item \textbf{One laptop, one hosted model, one local family.} Latency on a MacBook Air does not predict a workstation with a
+GPU; other models may behave differently.
 \item \textbf{Hosted results are not repeatable by construction.} The cloud tier cannot be pinned to temperature 0. Its
-answers agreed across repeats here, but its wording and citations can vary.
-\item \textbf{Phase 1 only.} The agent reads captured logs. Live probes, hypothesis testing and regression analysis are
-designed but not built, so no claim is made about them.
+diagnoses agreed across repeats here, but its fixes did not always pick the same value (32\,MB once, 64\,MB once).
+\item \textbf{Verification is only as good as its rules.} The verifier checks lines the model proposed plus the original
+evidence. A fix that removes the symptom while breaking something the boot log does not show would pass. The golden-boot
+baseline and the rule against masking failures reduce this risk; they do not test the board's function.
+\item \textbf{What is not built.} Live probes of a running board, controlled fault tests, power control, regression analysis
+between two images, and boards other than QEMU and the Pi.
 \end{itemize}
 
 \subsection{Failure modes observed}
 
 \begin{table}[H]
 \centering\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.8cm}}
 \toprule
-\textbf{Failure mode} & \textbf{What happens} & \textbf{Current mitigation} \\
+\textbf{Failure mode} & \textbf{What happens} & \textbf{Mitigation} \\
 \midrule
-Fabricated citations & Right class, line numbers that do not exist (v1: fidelity 0.26) & Citation check; prompt v2 \\
-Recovered failure chosen as the cause & 8B names an alarming failure that recovered instead of the one that persisted (h3, h8, h9) & Route such logs to the cloud; a v4 with a worked example \\
-Anchoring on a recovered failure & A misleading symptom that points at a recovered failure flips the answer, on both tiers (h9 cloud, h10 local) & Priors labelled; paired metric; Skeptic planned \\
-Output collapse under pressure & 3B produces no valid answer when the symptom contradicts the log & Retry, escalation, raw reply kept \\
-Citation drift from longer prompts & v3's extra rule lowered fidelity on easy logs (1.00 to 0.88) & Acceptance rule rejects such revisions \\
-Context the model wanted was elided & The hosted model noted that the excerpt hid memory details and a call trace & Larger or adaptive excerpts (future work) \\
-Silent fallback & A local batch that quietly used the cloud for 3 of 30 calls & Escalation counted and split; \code{--no-escalation} \\
-Right class, poor citations & With routing on, the watchdog-reset log stayed local and was classified right with fidelity 0.17 & Route no-evidence logs to the cloud too (future work) \\
+Made-up citations & Right class, line numbers that do not exist (v1: fidelity 0.26) & Citation check; prompt v2 \\
+Recovered failure chosen as the cause & The 8B model names an alarming failure that recovered instead of the one that lasted (h3, h8, h9) & Route such logs to the cloud; a v4 with a worked example \\
+Anchoring on a recovered failure & A misleading symptom that points at a recovered failure flips the answer, on both tiers & Priors labelled; paired metric; a Skeptic is planned \\
+Healthy boot called a failure & The 8B model called a clean boot \emph{no\_boot}, with real but irrelevant citations & Code decides \emph{none} before any model \\
+Line numbers that differ from the file & Cleaning or newline handling shifted numbers (7g, 8e) & Byte-exact reading; tests against \code{grep -n} \\
+A fix that differs from the known-good source & GNSS: the daemon was hardened instead of the configuration fixed & A person reviews every change on real hardware \\
+Fix outside the source & A missing disk cannot be fixed in the layer & \code{fixable: false}; masking forbidden \\
+Output collapse under pressure & 3B produced no valid answer when the symptom contradicted the log & Retry, escalation, raw reply kept \\
+Silent fallback & A local batch quietly used the cloud for 3 of 30 calls & Escalations counted; \code{--no-escalation} \\
+Right class, poor citations & The watchdog log stayed local and was cited with fidelity 0.17 & Route logs with no error lines to the cloud (future) \\
 \bottomrule
 \end{tabularx}
 \caption{Failure modes seen in testing.}

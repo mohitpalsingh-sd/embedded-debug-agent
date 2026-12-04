@@ -4,31 +4,31 @@
 In priority order, each with the evidence that motivates it:
 
 \begin{enumerate}
-\item \textbf{Sharpen the routing rule.} The rule is built and confirmed live, but it sends 62\% of logs to the cloud where an
-oracle needs 27\%. Candidate signals: a failure that later recovered (a unit that reports \code{Deactivated successfully}, a
-service that restarts and reports ready), which targets the local model's actual mistake; and logs with no evidence lines,
-which the local model classifies correctly but cites poorly. Each candidate is replayed first, then confirmed live.
-\item \textbf{Build the Skeptic and Hypothesis sub-agents.} The anchoring finding gives the Skeptic a concrete target: flag
-an answer that agrees with the user's symptom when the log shows that failure recovered.
-\item \textbf{Try a prompt v4 with a worked example} of a recovered failure, tested on new held-out cases written by someone
-other than the prompt's author. v2's worked example succeeded where v3's rule failed.
-\item \textbf{Move to real captures.} Bring up the Raspberry~Pi and i.MX bench with a Yocto build host, inject faults into
-golden images (QEMU first), and rerun every experiment on real logs, which also addresses the shared-vendor concern.
-\item \textbf{Strengthen the evaluation}: two independent labellers, more hard scenarios, confidence calibration, a
-temperature study on the local tier, and 8-bit against 4-bit quantization.
-\item \textbf{Improve the excerpt.} The hosted model noted when memory details and a call trace were elided; an adaptive
-excerpt that keeps such sections could help both tiers.
-\item \textbf{Later phases}: live read-only probes over serial and SSH through the gate, controlled fault tests with power
-control, regression ranking between a good and a bad image from Yocto buildhistory, and a learned router trained on the
-evaluation's own labels.
+\item \textbf{Field logs, not planted faults.} The real lab logs were easy enough for a regex. The next evaluation should use
+failures from real products and bring-ups, labelled by two engineers independently, which also answers the shared-vendor
+concern.
+\item \textbf{A Skeptic step.} Both models were flipped by a user belief that matched a recovered failure. A second call that
+looks for exactly that pattern, an answer agreeing with the symptom while the log shows that failure recovered, would target the
+measured weakness.
+\item \textbf{Sharper routing.} The rule sends 62\% of synthetic logs to the cloud where an oracle needs 27\%. Candidate
+signals: a failure that later recovered, and logs with no error lines (cited poorly by the local model). Each is replayed first,
+then confirmed live.
+\item \textbf{Stronger verification.} Add a functional check to the rules, for example a service's own health command over
+the serial console, so a fix must make the service work, not only make the log look healthy.
+\item \textbf{More boards.} Add profiles and scripts for an i.MX board and a Qualcomm automotive board, with power control so
+that real hardware can close the loop safely, and live read-only probes (T1) through the gate.
+\item \textbf{Prompt v4 with a worked example} of a recovered failure, tested on held-out cases written by someone else. v2's
+example succeeded where v3's rule failed.
+\item \textbf{Measure what is assumed}: confidence calibration, temperature on the local tier, 8-bit against 4-bit
+quantization, and a local model for the fix step under \code{--privacy}.
 \end{enumerate}
 
 \section{Conclusion}
 
-A host-resident agent with a small local model already diagnoses boot failures that defeat pattern matching: 7 of 10 hard
-cases against 1 of 10. A hosted model does better on every axis we measured (10 of 10, faster, about two cents a call), and a
-simple routing rule, chosen by replaying logged runs and confirmed live, recovers its accuracy at two-thirds of its cost while
-keeping more than a third of logs on the engineer's laptop. The most useful features were the ones that
-check the model: verifying citations exposed fabricated evidence that accuracy hid, held-out cases exposed a revision that
-did harm, and paired comparisons exposed anchoring that a summary statistic had both invented and hidden. The project's next
-steps follow directly from those measurements.
+The agent does what an engineer does with a failing board, end to end: it reads the serial log, names the fault with evidence
+it has checked, proposes a source fix, and, with a person's approval, builds, flashes and proves it on a fresh boot. On real
+QEMU and Raspberry~Pi logs every diagnosis was right; four of five real faults were fixed and proved, and the fifth was refused
+for a good reason. A small local model is enough for clear failures and keeps logs on the laptop; a hosted model is better on
+hard ones and costs about two cents a log; a simple rule gets most of both. The features that made the agent trustworthy were
+the ones that check it: citation checks exposed made-up evidence that accuracy hid, held-out cases exposed a revision that did
+harm, and a rule-based verifier means the model never grades its own fix.

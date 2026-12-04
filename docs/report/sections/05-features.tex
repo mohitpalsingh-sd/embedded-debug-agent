@@ -1,33 +1,41 @@
 \section{Context, evaluation and safety features}
 \label{sec:features}
 
-The project includes all three kinds of feature the course describes. Context handling and safety are part of the agent;
-the evaluation process is described in Section~\ref{sec:evaluation}.
+The project has all three kinds of feature the course describes. Context handling and safety are part of the agent; the
+evaluation process is described in Section~\ref{sec:evaluation}.
 
 \subsection{Context handling}
 
 \begin{itemize}
-\item \textbf{Session intake.} Every input is optional: the symptom, a suspected cause, the image the user believes is
-flashed, a known-good image, the Yocto build tree, the platform, and policy flags (\code{--privacy}, \code{--offline}).
-With none, the agent reads the log cold.
-\item \textbf{Excerpting.} The model reads an excerpt, not the whole log: on the out-of-memory sample, 21 of 46 lines; on a
-3{,}000-line boot, about 30. This keeps cost roughly constant as logs grow. Testing found that the excerpt fell back to a
-single line for logs with a kernel banner but no evidence line; that bug, present since Phase~1, was fixed in iteration~4.
-\item \textbf{Image identity.} If the user names an image, it is compared with the kernel banner; a mismatch (a wrong A/B
-slot, a flash that did not take) is reported before any diagnosis is trusted.
-\item \textbf{Case memory.} Each answer is stored with its provenance (inferred from logs, confirmed by a test, or confirmed
-by bisection), confidence, platform and the user's description. Lookup is scoped to the platform, so a Qualcomm finding is
-never served for an NXP board, and only an entry a human has promoted can answer without a model.
+\item \textbf{Real logs, read exactly.} Real captures carry colour codes and carriage returns. The first real log scored zero
+on citation fidelity for both models because quotes no longer matched (iteration 7g). Later, Python's newline handling turned
+each systemd spinner redraw into an extra line, so while recording the demo the agent cited \code{L0732} for the line
+\code{grep -n} numbers 627 (iteration 8e). The log is now read as bytes, cleaned per line, and numbered exactly like the file.
+\item \textbf{Excerpting.} The model reads an excerpt, not the whole log: a few dozen lines of a 1{,}000-line boot. It holds the
+error lines with context, the failing services' own lines, stack traces and the kernel banner. A log with no error line gets
+its first and last lines instead, because the absence of an error is itself a clue.
+\item \textbf{Healthy boots.} Given a healthy boot, the local 8B model once declared \emph{no\_boot} with real but irrelevant
+citations (iteration 8c). The agent now checks the last boot in the log: if it reached a login prompt with no error, the
+answer is \emph{none}, no model is called, and fix and repair stop.
+\item \textbf{Replayed journals.} On the Pi, journald replays the kernel's early messages after the login prompt, including the
+\code{Linux version} banner. Code that looked for the last boot by its banner then saw a new, empty boot. Replayed banners are
+now ignored (iteration 8d).
+\item \textbf{Session intake.} Every input is optional: symptom, suspected cause, the image the user believes is flashed, the
+platform, and policy flags (\code{--privacy}, \code{--offline}). With none, the agent reads the log cold.
+\item \textbf{Image identity.} If the user names an image, it is compared with the kernel banner; a mismatch (a wrong A/B slot,
+a flash that did not take) is reported before any diagnosis is trusted.
+\item \textbf{Case memory.} Each answer is stored with how it was established, its confidence and the platform. Only an entry
+a person has promoted may answer without a model.
 \end{itemize}
 
 \subsection{The decision model}
 \label{sec:decision}
 
-Before every model call, a decision model chooses the compute: no model, the local tier, the cloud tier, or a human. Version~1
-was a table (triage goes to the local tier by default) plus hard policy limits. Version~1.5 adds one rule, chosen by replaying
-logged runs and confirmed in a live batch (Section~\ref{sec:routing}): if the regex scan found two or more different kinds of
-error, triage goes to the cloud (Table~\ref{tab:routes}). It chooses compute, never actions: what may touch the board is the
-gate's decision alone. Every decision records a plain-language reason, shown in the report and on screen, for example
+Before every model call, a decision model chooses where it runs: no model, the local tier, the cloud tier, or a person.
+Version~1 was a table (triage local, fix cloud) plus hard policy limits. Version~1.5 adds one rule, chosen by replaying logged
+runs and confirmed in a live batch (Section~\ref{sec:routing}): if the regex scan found two or more kinds of error, triage goes
+to the cloud (Table~\ref{tab:routes}). The decision model chooses compute, never actions; what may change the board is the
+gate's decision alone. Every choice records a plain reason, for example
 \code{route: 2 kinds of error (failed_unit, hang): rule sends to cloud}.
 
 \begin{table}[H]
@@ -36,48 +44,57 @@ gate's decision alone. Every decision records a plain-language reason, shown in 
 \toprule
 \textbf{Route} & \textbf{Chosen when} \\
 \midrule
-No model & A trusted memory entry matches the failure's fingerprint on this platform \\
-Cloud (rule) & Triage, the regex scan found two or more kinds of error, no tier was forced, and the cloud is allowed \\
-Local & The capability map says so (triage, by default), or the cloud is barred \\
-Cloud & The map says so, or the local model failed twice and the cloud is allowed \\
-Human & The local model failed twice and the cloud is barred (\code{--privacy}, \code{--offline}, the budget is spent, or no cloud key is configured) \\
+No model & A healthy boot, or a trusted memory entry for this failure on this platform \\
+Cloud (rule) & Triage, two or more kinds of error, no tier forced, and the cloud is allowed \\
+Local & The capability map says so (triage by default), or the cloud is barred \\
+Cloud & The map says so (fix by default), or the local model failed twice and the cloud is allowed \\
+Person & The local model failed twice and the cloud is barred (\code{--privacy}, \code{--offline}, a spent budget, no key) \\
 \bottomrule
 \end{tabularx}
-\caption{Decision model v1.5. Policy flags are hard limits; nothing overrides \code{--privacy}. \code{--tier local|cloud} bypasses the rule.}
+\caption{Decision model v1.5. Policy flags are hard limits; nothing overrides \code{--privacy}.}
 \label{tab:routes}
 \end{table}
 
 \subsection{Safety and responsible-use features}
 \label{sec:gate}
 
+An agent that changes a board has to be safe by construction, not by good behaviour. These are the safeguards, in the order a
+fix meets them.
+
 \begin{itemize}
-\item \textbf{Output verification.} Every cited line is checked against the log: does the line exist, and does it contain
-the quoted text? Each citation is ``ok'', ``wrong line number'', ``not in log'' or ``out of range''. Evidence fidelity, the
-share of citations that are ok, is a first-class metric. This feature found the most important defect in the project
-(Section~\ref{sec:v1v2}).
-\item \textbf{Priors stay priors.} Context is labelled as such in the template, and the evaluation measures whether a
-misleading symptom changes the answer (Section~\ref{sec:anchoring}).
-\item \textbf{A risk gate for actions} (built and tested; nothing calls it until live probes exist). Every proposed action is
-classified before it reaches the board (Table~\ref{tab:tiers}); a command that writes is reclassified upward whatever the
-agent declared; T2 needs a complete pre-approval statement and a human yes; T3 is never executed by the agent.
-\item \textbf{Human review of memory.} New knowledge is provisional until a human promotes it.
-\item \textbf{Privacy and credentials.} \code{--privacy} keeps logs on the machine by barring the cloud tier. No key or
-captured log is ever committed; the repository lists the environment variables instead.
-\item \textbf{Cost transparency.} Every call records its tier, model, tokens, latency and, when priced, dollars.
+\item \textbf{Checked evidence.} Every cited line is matched against the log: ``ok'', ``wrong line number'', ``not in log'' or
+``out of range''. Evidence fidelity, the share of citations that are ok, is reported for every run.
+\item \textbf{Checked edits.} An edit whose old text is not found exactly once is rejected; the diff must pass
+\code{git apply --check} before a person sees it.
+\item \textbf{A gate a person answers} (Table~\ref{tab:tiers}). Changing source and flashing are T3. The gate refuses a T3
+step without a complete statement (hypothesis, expected and refuting observation, command, recovery), and asks twice: before
+the patch is applied and before build, flash and boot. A command that writes is reclassified upward whatever the agent
+claims. \code{--approve-all} is refused unless the profile says \code{emulated: true}.
+\item \textbf{Real hardware stays in human hands.} On a \code{manual_flash} profile the agent never flashes; it proposes, and
+\code{eda verify} checks the result. The Pi's \code{flash.sh} also refuses anything that is not plainly a removable SD card
+and asks for a typed confirmation.
+\item \textbf{Reversible changes.} Each fix goes on its own branch; the known-good branch is never touched. A boot that fails
+verification triggers \code{recovery.sh}, which restores the known-good image. Builds stop early if the disk is nearly full
+(iteration 8b).
+\item \textbf{Verification by rules.} The verdict on a fix comes from string rules over the new boot log, not from a model, so
+a model cannot talk its own fix into passing.
+\item \textbf{Privacy and credentials.} \code{--privacy} keeps every call on the laptop. No key or \code{.env} file is ever
+committed; the repository ships \code{.env.example} instead.
+\item \textbf{Cost transparency.} Every call records tier, model, tokens, time and, when priced, dollars.
 \end{itemize}
 
 \begin{table}[H]
 \centering\small
-\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.2cm}}
 \toprule
-\textbf{Tier} & \textbf{What it is} & \textbf{Changes the board} & \textbf{Approval} \\
+\textbf{Tier} & \textbf{What it is} & \textbf{Changes} & \textbf{Approval} \\
 \midrule
-T0 & Read logs, journal and build-tree artefacts on the host & No & None \\
-T1 & Read-only probe on the target (for example \code{cat /proc/meminfo}) & No & Automatic \\
-T2 & Controlled fault test to confirm or refute a hypothesis & Runtime state; may hang the board & Human, after a complete statement \\
-T3 & Candidate fix (unit override, kernel parameter) & Persistent & Never by the agent; a human applies it \\
+T0 & Read logs and source on the host & Nothing & None \\
+T1 & Read-only probe of a live board (planned) & Nothing & Automatic \\
+T2 & Controlled fault test to confirm a hypothesis (planned) & Runtime state & A person, after a complete statement \\
+T3 & Apply a fix, build, flash, boot & Source and the board's image & A person, twice, after a complete statement; never automatic on real hardware \\
 \bottomrule
 \end{tabularx}
-\caption{Risk tiers enforced by the gate. The pre-approval statement for T2 names the hypothesis, the expected and the refuting observation, the exact command and the recovery path.}
+\caption{Risk tiers enforced by the gate.}
 \label{tab:tiers}
 \end{table}

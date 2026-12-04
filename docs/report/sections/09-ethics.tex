@@ -1,42 +1,49 @@
 \section{Ethical and responsible-use considerations}
 \label{sec:ethics}
 
-The risks below are the ones specific to an agent that diagnoses, and will later act on, physical devices.
+The risks below are the ones specific to an agent that diagnoses physical devices and changes what runs on them.
 
-\paragraph{Physical consequences.} A wrong action on a board can hang it, corrupt storage or brick it. Phase~1 is read-only;
-the design keeps it that way by default. Every proposed action passes a gate (Table~\ref{tab:tiers}); a command that writes is
-reclassified upward whatever the agent claims; controlled fault tests need a stated experiment, a verified recovery path and a
-human yes; fixes are never applied by the agent.
+\paragraph{Physical consequences.} A wrong change can hang a board, corrupt its storage or leave it unbootable. The agent
+therefore never acts without a person: every change is a T3 step that needs a complete statement and two approvals, real
+hardware is flashed only by a person (\code{manual_flash}), automatic approval is refused anywhere but an emulator, each fix
+lives on its own branch, the known-good image is kept, and a failed verification restores it. The Pi's flashing script
+refuses any disk that is not plainly a removable SD card, because writing the wrong disk would destroy it.
 
-\paragraph{Hallucinated evidence.} We measured it: the first prompt cited nonexistent lines in about three of every four
+\paragraph{Fixing the symptom instead of the cause.} An agent rewarded for a clean log can learn to silence the log: mask the
+service, add \code{nofail}, ignore the error. The fix prompt forbids this explicitly, the verifier checks that the program's
+own success line appears rather than only that the error is gone, and on the one fault outside the source the agent refused
+and explained instead of masking (Section~\ref{sec:repairs}).
+
+\paragraph{Made-up evidence.} We measured it: the first prompt cited non-existent lines in about three of every four
 citations while naming the right failure. The citation check now makes this visible on every run. It checks that a quoted
-line exists, not that the model's explanation of it is right; the ``why'' text remains unverified.
+line exists, not that the model's explanation of it is right; the ``why'' text remains unchecked.
 
-\paragraph{Over-reliance and anchoring.} A confident, well-formatted diagnosis invites trust. Two effects work against the
-engineer here. Automation bias: the engineer may accept a wrong answer. And the reverse: the engineer's own wrong belief can
-steer the model, which we observed on both tiers when the belief matched a failure that had recovered
-(Section~\ref{sec:anchoring}). Mitigations: context is labelled as a prior, citations let the engineer check the evidence, the
-regex verdict is shown alongside, and memory is provisional until a human promotes it. Confidence calibration was not
-measured and should not be relied on.
+\paragraph{Over-reliance and anchoring.} A confident, well-formatted answer invites trust, and the engineer's own wrong belief
+can steer the model, which we saw on both tiers (Section~\ref{sec:anchoring}). Mitigations: context is labelled as a prior,
+citations let the engineer check the evidence, the regex verdict is shown alongside, the plan states what would prove it wrong,
+and the final verdict comes from rules. Confidence calibration was not measured and should not be relied on.
 
 \paragraph{Privacy, sensitive data and intellectual property.} Serial logs can contain serial numbers, network addresses,
-customer identifiers and, on badly configured images, secrets printed at boot. Sending them to a hosted model moves them off
-the bench. \code{--privacy} and \code{--offline} bar the cloud tier entirely; the local tier keeps logs on the laptop. All logs in
-this project are synthetic: no employer or customer log was used, which also keeps the repository publishable. Before using
-the hosted tier on real logs, a team should check the provider's data-retention terms and its own data-handling rules. Model
-licences (the Llama community licence, the hosted API's terms) apply to any deployment.
+customer identifiers and, on badly configured images, secrets printed at boot. The fix step also sends source files. Sending
+either to a hosted model moves it off the bench. \code{--privacy} and \code{--offline} keep everything on the laptop. All logs
+and source in this project come from the author's own lab; no employer or customer data was used, which also keeps the
+repository publishable. Before using the hosted tier on real products, a team should check the provider's data-retention terms
+and its own rules. Model licences (the Llama community licence, the hosted API's terms) apply to any deployment. API keys stay
+in an untracked \code{.env} file and were kept off screen in the recorded demo.
 
-\paragraph{Bias and fairness of the evaluation.} The test data was written with AI assistance from the same vendor as the
-hosted model, and labelled by one engineer (Section~\ref{sec:limitations}). We report this rather than correct for it.
+\paragraph{Bias in the evaluation.} The synthetic data was written with AI help from the same vendor as the hosted model, and
+everything was labelled by one engineer (Section~\ref{sec:limitations}). We report this rather than correct for it.
 
-\paragraph{Transparency.} Every report records the model, tier, prompt version, tokens, time and cost of each call, and every
-answer comes with its evidence. Section~\ref{sec:aiuse} discloses how AI was used to build the project.
+\paragraph{Transparency.} Every run records the model, tier, prompt version, tokens, time and cost; every diagnosis comes with
+its evidence; every fix with its statement, patch and verification record. Section~\ref{sec:aiuse} discloses how AI was used to
+build the project.
 
-\paragraph{Accessibility.} The agent is a command-line tool, which suits its users but excludes others; the visual explorer
-and diagrams pair colour with text labels. Prompts and outputs are English-only.
+\paragraph{Misuse.} An agent that builds and flashes images could be pointed at devices one is not authorised to touch. It acts
+only through scripts named in a profile the engineer writes, on boards the engineer owns, and contains no exploitation
+capability.
 
-\paragraph{Misuse.} An agent that probes devices could be pointed at devices one is not authorised to touch. The design is
-read-only by default, scoped to boards the engineer owns, and contains no exploitation capability.
+\paragraph{Accessibility.} The agent is a command-line tool, which suits its users but excludes others. Diagrams pair colour
+with text labels, and prompts and outputs are English only.
 
-\paragraph{Human oversight, summarised.} A human decides what reaches the board (T2 approval), what the agent learns (memory
+\paragraph{Human oversight, summarised.} A person decides what reaches the board (the gate), what the agent learns (memory
 promotion), whether the cloud may be used (\code{--privacy}), and whether a prompt revision ships (the acceptance rule).

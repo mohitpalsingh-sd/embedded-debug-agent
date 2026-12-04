@@ -1,0 +1,34 @@
+$ eda fix samples/real-pi/demo-oom.log --target lab/profiles/rpi3.yaml
+target: rpi3-lab (manual_flash: a person writes the SD card)   route: capability map: fix -> cloud
+model: claude-sonnet-5-5   8.9 s   9114 in / 940 out tokens
+
+triage: oom  confidence 0.95  kernel 6.6.63-v8
+  L671: [    9.616987] logshipper[220]: logshipper: buffer 768/2048 MB
+  L672: [    9.632105] logshipper invoked oom-killer: gfp_mask=0x140dca(GFP_HIGHUSER_MOVABLE|__GFP_COMP|__GF [...]
+  L748: [   10.157625] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oo [...]
+  L749: [   10.170569] Out of memory: Killed process 220 (logshipper) total-vm:854440kB, anon-rss:848768kB,  [...]
+  L768: [   10.668262] systemd[1]: logshipper.service: Main process exited, code=killed, status=9/KILL
+  L770: [   10.708255] systemd[1]: logshipper.service: Failed with result 'signal'.
+
+root_cause: logshipper.conf sets buffer_mb=2048, and logshipper.c allocates and touches that whole buffer at startup. The target is a Raspberry Pi 3 B+ with about 948 MB of RAM (the log shows memory ending at 0x3b3fffff). The process hits the global OOM killer at roughly 848 MB, well short of the 2048 MB it asked for.
+edit: recipes-telematics/logshipper/files/logshipper.conf:  buffer_mb=2048  ->  buffer_mb=64
+risk: A smaller upload buffer may hold less log data before shipping, so under heavy logging or a long network outage it could fill sooner. Only logshipper reads this file. If a larger buffer is really needed, size it to the board's RAM, leaving headroom for the other services.
+confidence: 0.93   patch applies: True
+
+gate statement (T3)
+  hypothesis: logshipper.conf sets buffer_mb=2048, and logshipper.c allocates and touches that whole buffer at startup. The target is a Raspberry Pi 3 B+ with about 948 MB of RAM (the log shows memory ending at 0x3b3fffff). The process hits the global OOM killer at roughly 848 MB, well short of the 2048 MB it asked for.
+  change: Reduce logshipper's in-memory upload buffer from 2048 MB to 64 MB so it fits comfortably in the board's RAM.
+  expected_observation: next boot log contains: logshipper: buffer 64/64 MB; logshipper: buffer ready, uploading
+  refuting_observation: next boot log still contains: invoked oom-killer; Out of memory: Killed process; logshipper.service: Failed with result 'signal'
+  command: apply the patch on a new branch; ./build.sh; ./flash.sh
+  recovery_precondition: ./recovery.sh restores the known-good image
+  decision: proposal only: applying, building and flashing need a human (T3)
+
+patch (fix_20261125T040203Z.patch)
+diff --git a/recipes-telematics/logshipper/files/logshipper.conf b/recipes-telematics/logshipper/files/logshipper.conf
+--- a/recipes-telematics/logshipper/files/logshipper.conf
++++ b/recipes-telematics/logshipper/files/logshipper.conf
+@@ -1,2 +1,2 @@
+ # In-memory upload buffer, in MB
+-buffer_mb=2048
++buffer_mb=64

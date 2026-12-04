@@ -1,0 +1,16 @@
+Fault branch: fault/gnssd-bad-mode. The configuration selects fix mode 0, which does not exist, and gnssd
+indexes MODES[0], a NULL entry, so it crashes on every start (crash_loop). The known-good branch fixes the
+configuration; the agent's fix hardened the daemon instead. Diff of the agent's branch against golden:
+
+diff --git a/recipes-telematics/gnssd/files/gnssd.c b/recipes-telematics/gnssd/files/gnssd.c
+@@ -23,7 +23,7 @@ static int read_mode(void)
+ int main(void)
+ {
+     int mode = read_mode();
+-    if (mode < 0 || mode > 3)
++    if (mode < 1 || mode > 3)
+         mode = 1;
+     size_t n = strlen(MODES[mode]);
+     printf("gnssd: fix mode %s (%zu)\n", MODES[mode], n);
+
+Next boot: "gnssd: fix mode 1 Hz (4)" and "gnssd: fix 3D sats=9 hdop=0.9"; no crash, no restart.

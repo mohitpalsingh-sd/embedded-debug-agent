@@ -1,69 +1,69 @@
-\section{Purpose and intended users}
+\section{Purpose, users and problem}
 \label{sec:intro}
 
-This project builds an \emph{autonomous debug agent for embedded Linux targets}: software that runs on an engineer's
-computer, reads what a failing board printed on its serial console, decides what kind of failure occurred, and says which
-log lines show it. The longer-term design adds read-only probes of the live board, hypothesis testing under human
-approval, and regression analysis between a good and a bad image; this report covers the first phase, which works from a
-captured log, and the evaluation built around it.
+This project builds an \emph{autonomous debug agent for embedded Linux boot failures}. It runs on an engineer's computer,
+never on the board. It reads what a failing board printed on its serial console, names the kind of failure and the log
+lines that show it, proposes a change to the source that built the image, and, once a person approves, builds, flashes and
+boots the change and checks the new boot log to prove that the failure is gone.
 
-\textbf{Intended users} are embedded, board-support-package (BSP) and kernel engineers who bring up and maintain
-ARM64 boards running Yocto or Qualcomm Linux Embedded (LE) images with systemd, on silicon such as Qualcomm, NVIDIA and
-NXP parts or a Raspberry~Pi. Two secondary audiences matter for the design: test engineers who need to triage many
-failed runs quickly, and less experienced engineers who need an explanation, not just a label.
+\textbf{Intended users} are embedded, board-support-package (BSP) and kernel engineers who bring up and maintain ARM64
+boards running Yocto or Qualcomm Linux Embedded images with systemd. Two other groups shaped the design: test engineers who
+must triage many failed runs quickly, and less experienced engineers who need an explanation with evidence, not just a label.
 
 \subsection{The problem}
 \label{sec:problem}
 
-A familiar situation in board bring-up and image maintenance: image~1 boots, image~2 does not, and the evidence is a
-serial capture of a few hundred to a few thousand lines. Finding the cause means reading the bootloader handoff, kernel
-messages and systemd unit states, recognising which of several alarming lines matters, and telling a failure that
-recovered from one that persisted. Simple pattern matching catches the obvious cases; it fails when the surface signal
-points the wrong way. Examples from our own test set:
+A familiar situation in board bring-up: image~1 boots, image~2 does not, and the evidence is a serial capture of a few
+hundred to a few thousand lines. Finding the cause means reading the bootloader handoff, kernel messages and systemd unit
+states, recognising which of several alarming lines matters, and telling a failure that recovered from one that lasted.
+Then the real work starts: change the recipe or the code, rebuild (minutes to hours with Yocto), reflash, boot, and read
+the next log to see whether the change helped. Pattern matching catches the obvious cases. It fails when the surface signal
+points the wrong way, for example:
 
 \begin{itemize}
-\item a kernel panic whose real cause is memory exhaustion, because \code{panic_on_oom=1} turned an out-of-memory
-condition into a panic;
-\item an out-of-memory kill that is a deliberate factory stress test, sitting next to the real failure, a service whose
-configuration file is missing;
-\item a capture that simply stops after \code{Starting kernel ...}, because U-Boot loaded the device tree of the wrong
-board, so there is no error line to match at all.
+\item a kernel panic whose real cause is memory exhaustion, because \code{panic_on_oom=1} turned an out-of-memory condition
+into a panic;
+\item an out-of-memory kill that is a deliberate factory stress test, next to the real failure, a service whose configuration
+file is missing;
+\item a capture that simply stops after \code{Starting kernel ...}, because U-Boot loaded the wrong board's device tree, so
+there is no error line to match.
 \end{itemize}
 
-Large language models can read such logs the way an engineer does, but they bring their own risks: they can name the
-right failure while citing lines that do not exist, they can be led by what the user already believes, and the hosted
-ones cost money per call and send logs off the bench. The project therefore asks three questions:
+Large language models can read such logs the way an engineer does, but they bring their own risks. They can name the right
+failure while citing lines that do not exist. They can be led by what the user already believes. The hosted ones cost money
+per call and move logs off the bench. And an agent that changes a board can break it. The project asks three questions:
 
 \begin{enumerate}
-\item Does an LLM diagnose boot failures better than a regular-expression baseline, and on which kinds of failure?
-\item What does each deployment option (a self-hosted open-weight model on the engineer's laptop, or a hosted frontier
-model) cost in money, time and quality, and when is each worth it?
-\item Which design features keep the answers trustworthy: verified citations, treating user context as a prior, and a
-gate on any action that could touch the board?
+\item Can a language model diagnose boot failures with evidence an engineer can check, and is it better than a
+pattern-matching baseline?
+\item Can the agent go further, propose a source fix and prove it on a real boot, while a person stays in control?
+\item What does each deployment option cost in money, time and quality: a free open-weight model on the laptop, or a hosted
+frontier model?
 \end{enumerate}
 
 \subsection{Relation to existing work}
 
-The methods we use are established; the setting is not. Intervention-driven debugging, in which an agent forms a
-hypothesis, intervenes and checks the result, has been demonstrated for LLM multi-agent systems~\cite{dover}. Agents that
-resolve Linux kernel crashes work on kernel source in an emulated environment~\cite{kagent,taming}. Programmatic fault
-injection has been used to build labelled failure traces~\cite{agentracer}, and a production regression agent at
-Microsoft attributes performance regressions with explicit confidence and a second agent that challenges overconfident
-claims~\cite{dotnetperf}. All of these operate where mistakes can be undone. None works on a deployed physical board that
-may be hung or one bad write from a brick. That setting is what makes our risk-tiered gate (Section~\ref{sec:gate}) part
-of the method rather than an afterthought, and it is the gap a later phase targets.
+The methods are established; the setting is not. Intervention-driven debugging, in which an agent forms a hypothesis,
+intervenes and checks the result, has been shown for multi-agent LLM systems~\cite{dover}. Agents that resolve Linux kernel
+crashes work on kernel source in an emulated environment~\cite{kagent,taming}. Programmatic fault injection has been used to
+build labelled failure traces~\cite{agentracer}, and a production agent at Microsoft attributes performance regressions with
+explicit confidence and a second agent that challenges overconfident claims~\cite{dotnetperf}. These systems work where
+mistakes are cheap to undo. Ours works on a physical board that may be hung or one bad write away from needing a new SD
+card, which is why the approval gate, the rule-based verifier and the recovery path are part of the method rather than
+extras.
 
 \subsection{What was built and measured}
 
 \begin{itemize}
-\item A working Phase-1 agent: deterministic log parsing, a regex baseline, a decision model that picks the compute tier
-for each call, a Triage sub-agent with a versioned system prompt and a schema-validated output, three model clients
-(local, cloud, mock), a citation check, case memory, and a command-line interface (Section~\ref{sec:design}).
-\item An evaluation harness with preflight checks, failure handling, cost accounting and publishing, plus a routing
-simulator that replays logged runs (Section~\ref{sec:evaluation}).
-\item Seventeen labelled scenarios: seven straightforward, ten built to defeat the baseline, two of them written before
-the last prompt revision and held out from its design (Appendix~\ref{app:tests}).
-\item A routing rule in the decision model, chosen by replaying logged runs and confirmed in a live batch.
-\item Twelve published evaluation batches (402 runs) plus exploratory runs, across two local models and one hosted model, three
-prompt versions, and a 79-test automated suite (Section~\ref{sec:results}).
+\item \textbf{The agent}: eight steps from log to proven fix (page~1, Section~\ref{sec:design}), behind one command-line
+tool, \code{eda}, with commands to diagnose (\code{triage}), propose a fix (\code{fix}), run the whole loop (\code{repair}),
+verify a boot a person flashed (\code{verify}), check a target (\code{target check}) and run the regex baseline
+(\code{baseline}).
+\item \textbf{A Yocto lab}: a layer, \code{meta-eda-lab}, with five small telematics services, a known-good branch and five
+branches that each carry one real bug, built for QEMU \code{qemuarm64} and for a Raspberry~Pi~3B+.
+\item \textbf{An evaluation} at three levels: 17 synthetic scenarios (402 runs), 10 real boot logs (64 runs), and fixes that
+were built, flashed and booted (5 on QEMU with the agent closing the loop, 2 on the Pi with a person flashing).
+\item \textbf{142 automated tests} and eight development iterations, each started by a failure seen in a real run
+(Appendix~\ref{app:revisions}).
+\item \textbf{A recorded demonstration} of both labs (Table~\ref{tab:deliverables}).
 \end{itemize}

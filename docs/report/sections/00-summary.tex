@@ -1,0 +1,43 @@
+\section*{Executive summary}
+\addcontentsline{toc}{section}{Executive summary}
+
+\textbf{The problem.} When an embedded Linux board stops booting after an image change, the evidence is a serial log of
+hundreds or thousands of lines. An engineer reads it, finds the line that matters, changes the source, rebuilds, reflashes
+and boots again to see whether the change worked. Each round takes minutes to hours, and the reading takes experience.
+
+\textbf{What we built.} An agent that runs on the engineer's laptop and does that whole loop (page~1). Code reads and numbers
+the log and picks out the error lines. A language model names the fault and cites the lines that show it, and code checks
+every citation word for word; the model is Llama~3.1~8B on the laptop or Claude Sonnet~5.5 in the cloud, chosen per log by a
+simple rule. A second model call proposes an exact source edit, and code checks that it applies. A person approves a
+plain-language plan, twice. The board's own scripts then build, flash and boot the fix, and rules, not a model, decide from the
+new boot log whether the fault is gone. A failed fix restores the known-good image.
+
+\textbf{What we found.}
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Real boards.} On 10 real boot logs from our Yocto lab (five faults and a healthy boot on QEMU; three faults and
+a healthy boot on a Raspberry~Pi~3B+), all 64 runs were right on both models. Every cloud citation checked out; the local
+model's scored 0.95.
+\item \textbf{The closed loop works.} Given five real faults, the agent fixed four and proved each with a fresh boot, in 4 to
+6.5 minutes and for 2 to 5 cents per fault; three fixes were identical to the known-good source. It refused the fifth, a
+missing disk outside the source, and said why instead of hiding the failure.
+\item \textbf{Human in the loop on hardware.} On the Pi, where a person must write the SD card, the agent proposed a one-line
+fix for an out-of-memory crash. After it was flashed by hand, \code{eda verify} passed all seven checks.
+\item \textbf{Checking the model mattered most.} The first prompt named the right fault but made up three of every four line
+numbers, which accuracy alone hid. A revision with a worked example raised citation accuracy from 0.26 to 1.00; a later one
+built on an abstract rule made things worse and was rejected on held-out cases.
+\item \textbf{Models beat patterns only on hard logs.} On the real lab logs a 12-pattern regex also scored 100\%, so there
+the model's value is the checked evidence and the fix. On ten synthetic logs built to mislead pattern matching, the regex got
+1 right, the local model 7 and the cloud model 10.
+\item \textbf{Cost.} A cloud diagnosis costs 2 to 3 cents and takes 11 to 13 seconds; the local model is free and takes 20
+to 23. Sending only logs with two or more kinds of error to the cloud matched all-cloud accuracy at two-thirds of the cost
+(\$0.0138 against \$0.0209 per log, confirmed live).
+\end{itemize}
+
+\textbf{Limits.} The faults were planted by us in one lab, and the samples are small. The hosted model and the AI assistant that
+helped build the project come from the same vendor. Both models can be misled by a user's wrong guess when it points at a
+failure that had already recovered (Section~\ref{sec:limitations}).
+
+\textbf{Recommendation.} Use the agent as an assistant that drafts and proves fixes under a person's approval, not as an
+unattended fixer. Keep the gate, the citation check and the rule-based verifier; run triage locally by default and let the
+routing rule decide when the cloud is worth it. Next: field logs from real products, independent labels, and a second model
+that challenges anchored answers (Section~\ref{sec:future}).

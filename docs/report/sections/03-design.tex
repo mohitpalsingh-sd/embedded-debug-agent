@@ -1,72 +1,107 @@
 \section{System design and workflow}
 \label{sec:design}
 
-\subsection{Architecture}
+\subsection{Architecture and data flow}
 
-The agent runs on the engineer's host, never on the board: a crashed or hung target cannot take down the program
-diagnosing it. Figure~\ref{fig:architecture} shows the full design. Parts drawn solid were built and are measured in this
-report; dashed parts are designed and planned for later phases, so the figure does not overstate what exists.
+The diagram on page~1 is the architecture. The agent runs on the engineer's laptop, never on the board, so a crashed or hung
+target cannot take down the program that diagnoses it. Its eight steps fall into two halves.
 
-\begin{figure}[H]
-\centering
-\resizebox{\textwidth}{!}{\input{figures/architecture}}
-\caption{Architecture. The orchestrator is deterministic Python; only the sub-agents call a model, and only Triage exists
-today. The decision model chooses which compute tier answers each call; the risk gate (built and tested, not yet wired)
-decides whether an action may touch the board.}
-\label{fig:architecture}
-\end{figure}
+\begin{itemize}
+\item \textbf{Diagnose} (steps 1 to 4, seconds and cents). From a serial log to a fault class with checked evidence. This
+half needs nothing but the log and works offline with the local model.
+\item \textbf{Fix and prove} (steps 5 to 8, minutes). From the diagnosis to a source change that a fresh boot has shown to
+work. This half needs the target's profile, SSH access to the build host, and a person.
+\end{itemize}
+
+Only two steps call a model (Triage and Fix, amber on page~1). Everything else is ordinary code whose behaviour the tests pin
+down, and the step that decides whether a fix worked is deliberately not a model.
 
 \subsection{Design principles}
 
-Seven rules govern the design; each later section refers back to them.
-
 \begin{enumerate}
 \item \textbf{Intelligence lives on the host.} The target is the patient, never the doctor.
-\item \textbf{Read-only by default, write by exception.} Observation flows freely; anything that changes the board passes
-a gate that gets stricter as risk rises.
-\item \textbf{Every intervention is a stated experiment.} Before touching the board the agent states the hypothesis, the
-expected observation, the observation that would refute it, the exact command, and the recovery path.
-\item \textbf{Learned knowledge carries provenance.} Memory records how a cause was established and on which platform, and
-is trusted only after a human validates it.
-\item \textbf{Common core, vendor adapters.} Kernel, systemd and Yocto behaviour is shared across silicon; boot chains,
-flashing tools and transports are not, and sit behind an adapter, the way a BSP sits under a common kernel.
-\item \textbf{Claim only what was tested.} The design targets any ARM64 board; the report claims only what was run.
-\item \textbf{User context is a prior, not ground truth.} The user's symptom, suspected cause and claimed image speed up
-diagnosis and can all be wrong; each enters as a candidate the evidence can overturn.
+\item \textbf{Read freely, change only with approval.} Reading logs needs no approval. Anything that changes the source or the
+board passes a gate that a person answers.
+\item \textbf{Every change is a stated experiment.} Before changing anything the agent states the hypothesis, the expected
+observation, the observation that would prove it wrong, the exact command, and the way back.
+\item \textbf{Check the model, do not trust it.} Citations are matched against the log, edits against the files, and the
+outcome against rules. The model never grades its own fix.
+\item \textbf{User context is a prior, not ground truth.} The user's symptom, suspected cause and claimed image speed up a
+diagnosis and can all be wrong, so each enters as a candidate the log can overturn.
+\item \textbf{Common core, board adapters.} Kernel, systemd and Yocto behaviour is shared across boards; building, flashing
+and capturing are not, so they sit in each board's own scripts, named by a profile.
+\item \textbf{Claim only what was tested.} The design aims at any ARM64 board; this report claims only what was run.
 \end{enumerate}
 
-\subsection{The Phase-1 pipeline}
+\subsection{The eight steps}
 
-Figure~\ref{fig:pipeline} shows what happens for one log. Steps 1, 2, 4, 5 and 6 are plain Python; only step 3 calls a
-model. The command-line tool (\code{eda triage}) and the evaluation harness run the same pipeline.
+\begin{enumerate}
+\item \textbf{Observe} (code). The log is read byte for byte. Terminal colour codes are stripped, and a line that systemd
+redrew with carriage returns keeps only its last version, so line numbers are exactly those of \code{grep -n}. Every line is
+tested against twelve failure patterns, which also gives the regex baseline. The kernel version comes from the
+\code{Linux version} banner. The model gets an \emph{excerpt}: the error lines with context, the failing services' own lines
+and the banner, each prefixed with its line number. A log whose last boot reached a login prompt with no error is a healthy
+boot, and the agent says so (\code{none}) without calling a model.
+\item \textbf{Route} (code). The decision model picks the tier: local by default, cloud when the log shows two or more kinds
+of error, always local under \code{--privacy} or \code{--offline} (Section~\ref{sec:decision}).
+\item \textbf{Triage} (model). A versioned system prompt and a labelled message go to the model, which must answer with one
+JSON object: a fault class, a confidence, a summary and one to ten cited lines.
+\item \textbf{Check} (code). The reply is validated against a schema (one retry with the error attached), and each cited line
+is matched against the log. If the user named an image, it is compared with the kernel banner.
+\item \textbf{Fix} (model). The diagnosis, the excerpt and every text file of the layer, read from the build host over SSH, go
+to the fix prompt. The model answers with exact find-and-replace edits, the lines a healthy boot should print, the lines that
+must disappear, and the risk. Each edit's old text must occur exactly once in its file; the agent turns the edits into a
+unified diff and runs \code{git apply --check}.
+\item \textbf{Gate} (person). The agent prints a plain-language statement: hypothesis, change, expected and refuting
+observation, command, recovery. The person approves it before the patch is applied, and again before build, flash and boot.
+\item \textbf{Act} (the target's scripts). The patch goes onto a new branch \code{eda/fix-<time>}. The profile's own
+\code{build.sh}, \code{flash.sh} and \code{boot-and-capture.sh} run on the build host, each with a timeout, and the new
+boot log is fetched as exact bytes.
+\item \textbf{Verify} (rules). The fix passes only if the new boot prints the expected lines and \code{login:}, the failure
+lines are gone, and the original failure's evidence lines no longer appear once numbers and timestamps are masked; lines
+that also appear in the known-good boot are ignored. If verification fails, \code{recovery.sh} restores the known-good image.
+\end{enumerate}
+
+\subsection{The lab}
+
+The faults are real bugs in real source, built and booted. The \code{meta-eda-lab} layer has five small telematics services
+(a modem configurator, a gateway, a GNSS daemon, a data partition and a log shipper). Its \code{golden} branch boots cleanly,
+and each \code{fault/*} branch carries one bug (Table~\ref{tab:faults}). Figure~\ref{fig:lab} shows the machines.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{\input{figures/pipeline}}
-\caption{One triage run. Functions are the real names in the code. A reply that fails validation is retried once with
-the error attached; a local call that fails twice is routed again by the decision model, which sends it to the cloud if
-policy allows. A trusted memory entry answers without any model.}
-\label{fig:pipeline}
+\input{figures/lab}
+\caption{The lab. The laptop reaches everything through the build host; on the Pi, a person writes the SD card and powers
+the board, so that profile is marked \code{manual_flash} and the agent stops at a proposal.}
+\label{fig:lab}
 \end{figure}
 
-\begin{enumerate}
-\item \textbf{Observe.} The log is read; the kernel version is taken from the \code{Linux version} banner; every line is
-tested against a priority-ordered table of failure patterns and tagged; the regex verdict becomes both a hint to the model
-and the baseline it must beat; a fingerprint of the first evidence line (numbers and addresses blanked) keys case memory.
-An \emph{excerpt} of the log is built for the model: evidence lines with three lines of context, stack-trace lines and the
-banner, each prefixed with its line number. When a log has no evidence line at all, the excerpt is the first and last
-30 lines, because the absence of an error is itself the clue.
-\item \textbf{Decide.} Case memory is consulted; a trusted match answers without a model. Otherwise the decision model
-picks the tier (Section~\ref{sec:decision}).
-\item \textbf{Triage.} The payload combines a session-context block and the excerpt; the system prompt is a versioned file;
-the model's reply must be one JSON object.
-\item \textbf{Check.} The reply is parsed and validated against the output schema; each cited line is checked against the
-log; a claimed image is compared with the kernel banner.
-\item \textbf{Memory.} The answer is stored as a provisional entry with provenance, confidence and platform.
-\item \textbf{Report.} Everything is written to a JSON report and shown as a terminal panel with the cost when priced.
-\end{enumerate}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\footnotesize}p{4.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.7cm}cc}
+\toprule
+\textbf{Branch} & \textbf{The bug} & \textbf{Label} & \textbf{QEMU} & \textbf{Pi} \\
+\midrule
+\code{fault/missing-modem-conf} & The recipe no longer installs \code{/etc/telematics/modem.conf}; the gateway that depends on it fails too & failed\_unit & \yes & \yes \\
+\code{fault/wrong-execstart} & The unit starts a binary that is not installed (\code{status=203/EXEC}) & failed\_unit & \yes & \\
+\code{fault/gnssd-bad-mode} & The configuration selects fix mode 0, which does not exist; the daemon dereferences NULL & crash\_loop & \yes & \yes \\
+\code{fault/data-wrong-device} & The mount waits for \code{/dev/vdb1}, a disk the machine does not have & hang & \yes & \\
+\code{fault/logshipper-oom} & A 2{,}048\,MB buffer on a 512\,MB (QEMU) or 948\,MB (Pi) machine & oom & \yes & \yes \\
+\code{golden} & None: the healthy control & none & \yes & \yes \\
+\bottomrule
+\end{tabularx}
+\caption{The lab's branches. Real logs are 926 to 1{,}194 lines long.}
+\label{tab:faults}
+\end{table}
 
-\subsection{Components and their status}
+\subsection{Target profiles}
+
+A target is described by a short YAML profile (Appendix~\ref{app:profiles}): the build host, the layer and its known-good
+branch, the four scripts with their timeouts, the verification defaults, and two safety flags. \code{emulated: true} (QEMU
+only) is the one case in which \code{--approve-all} is accepted. \code{manual_flash: true} (the Pi) means a person writes
+the card, so the agent proposes the fix and stops, and \code{eda verify} checks the boot the person captured.
+
+\subsection{What exists}
 
 \begin{table}[H]
 \centering\small
@@ -74,19 +109,19 @@ log; a claimed image is compared with the kernel banner.
 \toprule
 \textbf{Component} & \textbf{Status} & \textbf{Notes} \\
 \midrule
-Observe layer, regex baseline, excerpt & \yes & Deterministic; fixed in iteration 4 (excerpt fallback) \\
-Triage sub-agent and prompts v1--v3 & \yes & v2 is the default; v3 rejected (Section~\ref{sec:v3}) \\
-LLM clients: Ollama, Anthropic, mock & \yes & Cloud client sends no sampling parameters \\
+Observe, excerpt, regex baseline, healthy-boot check & \yes & Real-log cleaning from iteration 7g, exact line numbers from 8e \\
 Decision model v1.5 (table, routing rule, policy) & \yes & Rule confirmed live (Section~\ref{sec:routing}) \\
-Citation check, image-identity check & \yes & Citation check from iteration 2; image check from Phase 1 \\
-Case memory with provenance and promotion & \yes & Trusted path covered by tests, not yet seen in a real run \\
-Risk gate T0--T3 & \yes & Built and tested; nothing calls it until probes exist \\
-Evaluation harness, plots, routing simulator & \yes & Preflight, fail-fast, cost, difficulty split, paired anchoring \\
-Hypothesis, Probe, Verify, Regression, Skeptic & \planned & Specified in the architecture document \\
-Serial, ADB, SSH and power transports & \planned & Interfaces fixed; replay transport only \\
-Raspberry Pi and i.MX bench, real fault corpus & \planned & Hardware bring-up is the next phase \\
+Triage sub-agent; prompts v1--v3 & \yes & v2 is the default; v3 rejected (Section~\ref{sec:v3}) \\
+Citation and image-identity checks & \yes & From iteration 2 \\
+Fix sub-agent; fix prompt v1 & \yes & Edits checked against the files; \code{git apply --check} \\
+Gate with two approvals; target profiles & \yes & \code{emulated}, \code{manual_flash} \\
+Repair loop and rule-based verifier, recovery & \yes & QEMU closed loop; Pi through \code{eda verify} \\
+Case memory with provenance & \yes & Trusted path covered by tests, not yet seen in a real run \\
+Evaluation harness, routing simulator, repair runner & \yes & 142 tests, all offline \\
+Live read-only probes, Hypothesis, Skeptic, Regression & \planned & Designed in the architecture document \\
+Power control, further boards (i.MX, Qualcomm) & \planned & Profiles and scripts would be added per board \\
 \bottomrule
 \end{tabularx}
-\caption{What exists today and what is designed but not yet built.}
+\caption{What exists and what is designed but not yet built.}
 \label{tab:status}
 \end{table}

@@ -1,0 +1,31 @@
+$ eda repair samples/real/missing-modem-conf.log --target lab/profiles/qemuarm64.yaml
+log=samples/real/missing-modem-conf.log  target=qemuarm64-lab  run 20261110T071004Z
+source branch: fault/missing-modem-conf   fix branch: eda/fix-20261110T071004Z
+
+root cause (cloud model): The modem-config recipe creates /etc/telematics and ships modem.conf in SRC_URI,
+  but do_install never installs modem.conf into ${D}${sysconfdir}/telematics, and FILES does not list it.
+  The image therefore has no /etc/telematics/modem.conf, modem-config.sh exits 1, and telematics-gw fails
+  on its Requires= dependency.                                                   confidence 0.95
+
+edit 1  recipes-telematics/modem-config/modem-config_1.0.bb
+   install -m 0644 ${WORKDIR}/modem-config.sh ${D}${libexecdir}/modem-config.sh
++  install -m 0644 ${WORKDIR}/modem.conf ${D}${sysconfdir}/telematics/modem.conf
+edit 2  the same file: modem.conf added to FILES:${PN}   ("make sure the installed config file is packaged")
+
+gate: T3: human approved the stated change   (asked twice: before applying, before build-flash-boot)
+
+step                              ok     seconds
+propose fix                       True       6.3
+apply on eda/fix-20261110T071004Z True       0.3
+build                             True     155.6   Tasks Summary: 5017 tasks, 4999 didn't need to be rerun
+flash                             True       0.6   rootfs, boot settings, kernel -> slots/current
+boot and capture                  True     216.5   210 s of serial console
+
+verification
+  ok   next boot contains 'modem-config: APN=lab.apn, configured'
+  ok   next boot contains 'telematics-gw: telematics gateway started'
+  ok   next boot contains 'login:'
+  ok   next boot does not contain 'modem-config: error: cannot open /etc/telematics/modem.conf'
+  ok   next boot does not contain 'Dependency failed for Telematics gateway'
+  ok   the original failure's 6 evidence lines are gone
+verified: True   status: fixed and verified by a fresh boot   total 461.7 s

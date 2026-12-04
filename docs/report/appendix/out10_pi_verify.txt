@@ -1,0 +1,12 @@
+$ eda verify samples/real-pi/demo-oom.log samples/real-pi/demo-oom-fixed.log \
+      --fix docs/demo/pi-demo/fix_20261125T040203Z.json --baseline samples/real-pi/golden.log
+
+  ok    next boot contains 'logshipper: buffer 64/64 MB'
+  ok    next boot contains 'logshipper: buffer ready, uploading'
+  ok    next boot contains 'login:'
+  ok    next boot does not contain 'invoked oom-killer'
+  ok    next boot does not contain 'Out of memory: Killed process'
+  ok    next boot does not contain "logshipper.service: Failed with result 'signal'"
+  ok    the original failure's 7 evidence lines are gone
+
+verified: True   rule verdict on the new boot: none

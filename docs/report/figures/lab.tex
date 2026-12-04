@@ -1,0 +1,37 @@
+% The physical lab: what runs where, and how the machines are connected. Drawn at text width (16.5 cm), not scaled.
+\begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm,
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  box/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.8pt, align=left, inner sep=5pt, anchor=south west},
+  link/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, line width=0.9pt, color=ink!75},
+  one/.style={-{Stealth[length=2mm]}, line width=0.9pt, color=ink!75},
+  lbl/.style={font=\sffamily\tiny, text=muted, align=center, inner sep=1.5pt}]
+% boxes
+\node[box=trace, text width=3.45cm, minimum height=3.3cm] (mac) at (0,0.9) {\textbf{\small Engineer's laptop}\\
+  MacBook Air, macOS\\[3pt]
+  \textbullet\ agent: Python CLI \texttt{eda}\\
+  \textbullet\ Ollama: Llama 3.1 8B\\
+  \textbullet\ logs, run records, results\\
+  \textbullet\ target profiles (YAML)};
+\node[box=cloud, text width=3.1cm, align=center] (api) at (0.4,5.15) {\textbf{Anthropic API}\\Claude Sonnet 5.5};
+\node[box=det, text width=4.75cm, minimum height=4.3cm] (bh) at (6.0,0.4) {\textbf{\small Build host}\\
+  ThinkPad X1 Carbon, Ubuntu 22.04\\[3pt]
+  \textbullet\ Yocto Scarthgap with \texttt{meta-eda-lab}\\
+  \hspace*{0.75em}in git: \texttt{golden}, five \texttt{fault/*}\\
+  \hspace*{0.75em}branches, one \texttt{eda/fix-*} per fix\\
+  \textbullet\ per-board scripts: build, flash,\\
+  \hspace*{0.75em}boot-and-capture, recovery\\
+  \textbullet\ known-good images for recovery\\
+  \textbullet\ disk check before each build};
+\node[box=local, text width=3.25cm, minimum height=1.75cm] (qemu) at (12.65,2.95) {\textbf{QEMU \texttt{qemuarm64}}\\
+  emulated, 512\,MB\\snapshot boot, console to file};
+\node[box=esc, text width=3.25cm, minimum height=1.75cm] (pi) at (12.65,0.4) {\textbf{Raspberry Pi 3B+}\\
+  real board, 948\,MB\\SD card, serial console};
+% links
+\draw[link] (mac.east) -- node[lbl, above]{SSH, key-based} node[lbl, below]{commands, source,\\boot logs} (bh.west |- mac.east);
+\draw[link] (mac.north) -- node[lbl, right]{HTTPS: prompt out, JSON back} (api.south);
+\draw[one] (11.15,4.25) -- node[lbl, above]{image into slot} (12.65,4.25);
+\draw[one] (12.65,3.4) -- node[lbl, below]{console log} (11.15,3.4);
+\draw[one] (11.15,1.75) -- node[lbl, above]{SD card} (12.65,1.75);
+\draw[one] (12.65,0.9) -- node[lbl, below]{USB serial} (11.15,0.9);
+\node[lbl, text=person, anchor=north] at (14.45,0.32) {a person moves the card and powers the Pi};
+\end{tikzpicture}

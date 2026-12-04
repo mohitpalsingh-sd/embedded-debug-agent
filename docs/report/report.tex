@@ -9,6 +9,7 @@
 \usepackage[scaled=0.90]{helvet}
 \renewcommand{\ttdefault}{txtt}
 \usepackage{microtype}
+\DisableLigatures[-]{encoding = T1, family = tt*}
 
 % ---------------------------------------------------------------- layout
 \usepackage[margin=1in,headheight=14pt]{geometry}
@@ -25,6 +26,7 @@
 \usepackage{tcolorbox}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds,shapes.geometric}
 \usepackage{pgfplots}
@@ -43,19 +45,23 @@
 \definecolor{det}{HTML}{7B8890}
 \definecolor{soft}{HTML}{EEF2F1}
 \definecolor{regex}{HTML}{9AA6AE}
+\definecolor{person}{HTML}{B0456F}
+\definecolor{llmc}{HTML}{C27A12}
+\definecolor{flowc}{HTML}{17232B}
 
 % ---------------------------------------------------------------- headings, headers
-\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\section}{\Needspace{12\baselineskip}\sffamily\Large\bfseries\color{ink}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\Needspace{6\baselineskip}\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
 \titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\small\color{muted}Embedded Debug Agent}
-\fancyhead[R]{\sffamily\small\color{muted}AAI-530 Final Project, draft of 1 November 2026}
+\fancyhead[R]{\sffamily\small\color{muted}AAI-530 Final Project Report, Group 2}
 \fancyfoot[C]{\sffamily\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
 \setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{2}
 \captionsetup{font=small,labelfont={bf,sf},margin=8pt}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
@@ -73,47 +79,63 @@
   literate={—}{{---}}1 {–}{{--}}1 {→}{{$\rightarrow$}}1 {“}{{``}}1 {”}{{''}}1 {’}{{'}}1 {‘}{{`}}1 {…}{{\ldots}}1 {×}{{$\times$}}1
            {≥}{{$\geq$}}1 {✓}{{\ding{51}}}1 {✗}{{\ding{55}}}1 {│}{{|}}1 {╭}{{+}}1 {╮}{{+}}1 {╰}{{+}}1 {╯}{{+}}1 {─}{{-}}1 {━}{{-}}1 {┃}{{|}}1}
 
-\hypersetup{pdftitle={Embedded Debug Agent: AAI-530 Final Project Report},pdfauthor={Mohit Pal Singh}}
+\hypersetup{pdftitle={An Autonomous Debug Agent for Embedded Linux Boot Failures: AAI-530 Final Project Report},pdfauthor={Mohit Pal Singh}}
 
 \begin{document}
 
-% ---------------------------------------------------------------- title
-\begin{titlepage}
-\vspace*{1.2cm}
-{\sffamily\color{trace}\Large AAI-530 Large Language Model Engineering\par}
-\vspace{0.4cm}
-{\sffamily\bfseries\color{ink}\fontsize{26}{31}\selectfont An Autonomous Debug Agent for\\Embedded Linux Boot Failures\par}
-\vspace{0.4cm}
-{\sffamily\color{muted}\Large Host-resident, multi-tier LLM triage with verified evidence,\\ measured on local and hosted models\par}
-\vspace{1.2cm}
-% Team: add teammates' names here.
-{\large Mohit Pal Singh\par}
-\vspace{0.2cm}
-{\color{muted}University of San Diego, M.S. in Applied Artificial Intelligence\par}
-\vspace{0.2cm}
-{\color{muted}Draft of 1 November 2026\par}
-\vfill
-\begin{tcolorbox}[colback=soft,colframe=soft,arc=2pt]
-\textbf{Abstract.} Embedded and BSP engineers often diagnose a board that worked on one image and fails on the next with
-little more than a serial log. We built an agent that runs on the engineer's host, reads the log, classifies the failure
-with a large language model, and returns a diagnosis whose cited log lines are checked against the log itself. The agent
-can use a self-hosted open-weight model (Llama~3.1~8B or 3.2~3B through Ollama) or a hosted model (Claude Sonnet~5.5),
-chosen per call by a decision model. On seven clean scenarios every configuration, and a twelve-pattern regular-expression
-baseline, scored 100\%. On ten harder scenarios built so the baseline is wrong or blind, the baseline scored 10\%, the local
-8B model 70\% and the hosted model 100\%, at about two cents and eleven seconds per diagnosis against twenty seconds on a
-laptop. A citation check revealed that the first prompt fabricated most of its line references while still naming the
-right failure class; a revised prompt raised citation fidelity from 0.26 to 1.00. A further prompt revision was rejected on
-held-out cases. A simple routing rule, chosen by replaying logged runs and confirmed in a live batch, matched hosted
-accuracy at about two-thirds of the hosted cost while keeping 38\% of logs on the laptop. We
-also found that a misleading symptom from the user can flip both models' answers when it points at a real failure that
-had already recovered.
-\end{tcolorbox}
-\end{titlepage}
+% ---------------------------------------------------------------- page 1: title, architecture and data flow
+\newgeometry{left=0.55in,right=0.55in,top=0.45in,bottom=0.4in}
+\thispagestyle{empty}
+\begin{center}
+{\sffamily\small\color{trace}AAI-530 Large Language Model Engineering \textperiodcentered\ Final Project Report \textperiodcentered\ Group 2\par}
+\vspace{5pt}
+{\sffamily\bfseries\color{ink}\fontsize{19.5}{23}\selectfont An Autonomous Debug Agent for Embedded Linux Boot Failures\par}
+\vspace{5pt}
+{\sffamily\color{muted}\normalsize It reads a failing board's serial log, names the fault with evidence it checks line by line,
+proposes a source fix and, once a person approves, builds, flashes and proves the fix on a fresh boot.\par}
+\vspace{6pt}
+{\sffamily\small\color{ink}\textbf{Mohit Pal Singh} (Group 2, sole member) \textperiodcentered\ University of San Diego, M.S. in Applied Artificial Intelligence
+\textperiodcentered\ 4 December 2026\par}
+{\sffamily\footnotesize\color{trace}\url{https://github.com/mohitpalsingh-sd/embedded-debug-agent}\par}
+\vspace{8pt}
+\resizebox{\linewidth}{!}{\input{figures/dataflow}}
+\end{center}
+\vspace{-4pt}
+{\sffamily\scriptsize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\newcommand{\fl}[1]{\tikz[baseline=-0.65ex]\node[circle, fill=flowc, text=white, font=\sffamily\bfseries\tiny, inner sep=0pt, minimum size=3.6mm]{#1};}
+\noindent\textbf{\color{ink}What moves, in order.}\par\vspace{1pt}
+\noindent\begin{tabularx}{\linewidth}{@{}l X l X@{}}
+\fl{A} & The serial boot log and the board's profile go to the agent. &
+\fl{G} & The suspect recipe's source files are read from the build host over SSH. \\
+\fl{B} & The log comes back numbered exactly like \texttt{grep -n}, with its error lines picked out. &
+\fl{H} & Diagnosis and source go to the cloud model; exact edits come back and become a patch that must apply. \\
+\fl{C} & A short excerpt and a tier choice (local or cloud) go to triage. &
+\fl{I} & A plain-language plan (hypothesis, expected result, what would prove it wrong, command, recovery) goes to the engineer, who approves twice. \\
+\fl{D} & The model gets the prompt and excerpt and must answer in strict JSON. &
+\fl{J} & On a new branch, the board's own scripts build the image and flash it. \\
+\fl{E} & The verdict and the line numbers it cites go to the checker. &
+\fl{K} & The new boot log is captured from the board's serial console. \\
+\fl{F} & Only citations that match the log word for word survive; a healthy boot stops here. &
+\fl{L} & Verified or not, with the run record, goes back to the engineer; a failed fix restores the known-good image. \\
+\end{tabularx}}
+\vspace{6pt}
 
+\newcommand{\kpi}[2]{\begin{tcolorbox}[colback=soft,colframe=soft,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,width=\linewidth,nobeforeafter,equal height group=kpi]
+\raggedright{\sffamily\bfseries\large\color{trace}#1}\par\vspace{1pt}{\sffamily\scriptsize\color{ink}#2}\end{tcolorbox}}
+\noindent\begin{minipage}[t]{0.236\linewidth}\kpi{64 of 64}{runs right on 10 real boot logs from QEMU and a Raspberry Pi 3B+, on the local and the cloud model}\end{minipage}\hfill
+\begin{minipage}[t]{0.236\linewidth}\kpi{4 of 5}{real faults fixed and proved by a fresh boot; the fifth was correctly refused as outside the source}\end{minipage}\hfill
+\begin{minipage}[t]{0.236\linewidth}\kpi{0.26 $\rightarrow$ 1.00}{citation accuracy after one prompt revision: the first prompt made up line numbers}\end{minipage}\hfill
+\begin{minipage}[t]{0.236\linewidth}\kpi{2--3\textcent, 11--13\,s}{per cloud diagnosis of a real log; the local model is free and takes 20--23\,s}\end{minipage}
+\restoregeometry
+
+\input{sections/00-summary}
+\clearpage
 \tableofcontents
 \clearpage
 
 \input{sections/00-guide}
+\clearpage
 \input{sections/01-introduction}
 \input{sections/02-models}
 \input{sections/03-design}
@@ -130,6 +152,7 @@ had already recovered.
 
 \clearpage
 \appendix
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
 \input{appendix/appendix}
 
 \end{document}

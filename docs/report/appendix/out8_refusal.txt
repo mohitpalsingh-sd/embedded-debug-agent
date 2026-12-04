@@ -1,0 +1,15 @@
+$ eda fix samples/real/data-wrong-device.log --target lab/profiles/qemuarm64.yaml
+diagnosis: hang   route: capability map: fix -> cloud   model: claude-sonnet-5-5   10.3 s
+
+"fixable": false
+"root_cause": "data.mount waits for /dev/vdb1, but the log shows that device never appeared. Nothing in the
+  given source creates or partitions that disk. The layer only ships a mount unit with What=/dev/vdb1, and the
+  second virtual disk and its partition table come from the QEMU/runner configuration or a disk image outside
+  this tree. [...] Making the mount optional with nofail or a shorter timeout would only hide the failure, and
+  renaming the device to /dev/vdb would be a guess."
+"summary": "No source edit proposed. Attach the second virtual disk with a partition 1 formatted as ext4, or
+  tell us the intended device node, then re-run the boot."
+"edits": []
+"confidence": 0.6
+
+gate: T3   decision: proposal only (no edits, nothing to apply)

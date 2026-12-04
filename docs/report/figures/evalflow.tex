@@ -3,7 +3,7 @@
   arr/.style={-{Stealth[length=2mm]}, line width=0.7pt, color=#1}, arr/.default=trace]
 \node[b=trace] (pre) {\textbf{Preflight}\\model served?\\key accepted?};
 \node[b=trace, right=of pre] (loop) {\textbf{Loop}\\tier $\times$ scenario\\$\times$ repeat $\times$ prior};
-\node[b=esc, right=of loop] (run) {\textbf{Run}\\full pipeline\\(Figure~\ref{fig:pipeline})};
+\node[b=esc, right=of loop] (run) {\textbf{Run}\\full pipeline\\(steps 1--4)};
 \node[b=det, right=of run] (row) {\textbf{Row}\\answer, fidelity, tokens,\\time, cost, error};
 \node[b=good, right=of row] (sum) {\textbf{Summarize}\\accuracy by difficulty,\\paired anchoring};
 \node[b=cloud, below=6mm of sum] (pub) {\textbf{Publish}\\docs/results/\\label.csv, .json};

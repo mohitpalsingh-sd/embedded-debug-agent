@@ -8,3 +8,13 @@ capability_map:
   verify: local
   regression: cloud
   skeptic: cloud
+  fix: cloud        # writing a correct code change is harder than classifying; --privacy keeps it local
+
+# Routing rules, applied on top of the table unless a tier is forced (--tier local|cloud).
+# Evidence (iteration 5, eval/route_sim.py over 78 logged runs): "two or more kinds of error -> cloud"
+# matched all-cloud accuracy (0.96) at $0.0136 instead of $0.0209 per log; "no errors found -> cloud"
+# added cost and fixed nothing. Policy still wins: --privacy, --offline, a spent budget or a missing
+# cloud key keep the log local. Set the value to null to switch the rule off.
+routing_rules:
+  triage:
+    cloud_when_kinds_at_least: 2

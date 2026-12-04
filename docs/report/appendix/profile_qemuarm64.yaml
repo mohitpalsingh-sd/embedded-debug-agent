@@ -1,0 +1,17 @@
+# Target profile for the qemuarm64 lab on the Yocto build host. The agent runs only these scripts, in workdir,
+# on host (over key-based SSH; set host to null to run on the machine the agent runs on).
+name: qemuarm64-lab
+emulated: true          # QEMU: the only kind of target that accepts --approve-all
+host: mohit@mohit-ThinkPad-X1-Carbon-7th.local
+workdir: /media/new_partition/yocto/lab/qemuarm64
+source:
+  path: /media/new_partition/yocto/meta-eda-lab
+  base_branch: golden
+build:    {script: ./build.sh, timeout_s: 7200}
+flash:    {script: ./flash.sh, timeout_s: 300}
+recovery: {script: ./recovery.sh, timeout_s: 300}
+boot:     {script: ./boot-and-capture.sh, timeout_s: 400}
+verify:
+  must_contain: ["login:"]
+  original_failure_must_be_gone: true
+  baseline_log: /media/new_partition/yocto/logs/real/golden.log

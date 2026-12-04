@@ -1,0 +1,117 @@
+% Architecture and data flow (page 1). The letters follow one failing boot from the serial log to a verified fix;
+% the key under the figure says what moves at each letter. Blue: code, amber: calls a model, rose: the person,
+% grey: outside systems.
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize, x=1cm, y=1cm,
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  step/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.9pt, minimum width=2.9cm, minimum height=1.55cm,
+               align=center, inner sep=2pt, text width=2.75cm},
+  sys/.style={draw=det!85!black, fill=det!9, rounded corners=3pt, line width=0.8pt, align=center, inner sep=3pt},
+  mdl/.style={draw=#1, fill=#1!9, rounded corners=3pt, line width=0.9pt, minimum width=3.2cm, minimum height=1.0cm,
+              align=center, inner sep=2pt},
+  flow/.style={-{Stealth[length=2.3mm]}, line width=1.0pt, color=ink!80},
+  both/.style={{Stealth[length=2.1mm]}-{Stealth[length=2.1mm]}, line width=1.0pt, color=#1},
+  human/.style={{Stealth[length=2.1mm]}-{Stealth[length=2.1mm]}, line width=1.1pt, color=person, densely dashed},
+  hand/.style={-{Stealth[length=2.1mm]}, line width=1.0pt, color=person, densely dashed},
+  fail/.style={-{Stealth[length=2.1mm]}, line width=0.9pt, color=bad, densely dashed},
+  lbl/.style={font=\sffamily\tiny, text=ink, align=center, inner sep=1pt},
+  num/.style={circle, fill=flowc, draw=white, line width=0.6pt, text=white, font=\sffamily\bfseries\tiny,
+              inner sep=0pt, minimum size=4.4mm},
+]
+% ------------------------------------------------------------------ the engineer
+\node[draw=person, fill=person!6, rounded corners=4pt, line width=1pt, minimum width=2.25cm, minimum height=9.85cm,
+      anchor=south west] (eng) at (0,1.45) {};
+\node[font=\sffamily\bfseries\small, text=person, anchor=north] at ([yshift=-2mm]eng.north) {Engineer};
+\node[lbl, text=person!80!black, anchor=north] at ([yshift=-6.5mm]eng.north) {the human in the loop};
+\node[lbl, text width=2.0cm] at (1.12,9.3)  {brings the serial log and the board's profile};
+\node[lbl, text width=2.0cm] at (1.12,7.62) {reads the plan; says yes or no, twice};
+\node[lbl, text width=2.0cm] at (1.12,5.9)  {gets the verdict and the run record};
+\node[lbl, text width=2.0cm, text=person!80!black] at (1.12,2.3) {Pi only: applies, builds and flashes the SD card by hand};
+
+% ------------------------------------------------------------------ agent frame
+\begin{scope}[on background layer]
+\node[draw=trace!45, fill=soft!70, rounded corners=6pt, line width=0.6pt, minimum width=14.8cm, minimum height=6.75cm,
+      anchor=south west] (host) at (2.75,4.55) {};
+\end{scope}
+\node[font=\sffamily\bfseries\scriptsize, text=trace, anchor=north west] at ([xshift=2mm,yshift=-1.6mm]host.north west)
+  {AGENT \textmd{\textcolor{muted}{on the engineer's laptop (Python CLI \texttt{eda})}}};
+\node[lbl, text=muted, anchor=west] at (2.95,10.42) {\textbf{DIAGNOSE}\enspace seconds and cents per log};
+\node[lbl, text=muted, anchor=west] at (2.95,7.02) {\textbf{FIX AND PROVE}\enspace minutes: a real build and boot};
+
+% ------------------------------------------------------------------ row 1: diagnose (left to right)
+\node[step=trace] (obs)   at (4.60,9.3) {\textbf{1\,\,Observe}\\[1pt] clean the log, number lines like \texttt{grep -n}, pick the error lines};
+\node[step=trace] (route) at (8.30,9.3) {\textbf{2\,\,Route}\\[1pt] one kind of error: local\\two or more: cloud\\privacy flag: local};
+\node[step=llmc]  (tri)   at (12.00,9.3) {\textbf{3\,\,Triage}\,\textcolor{llmc}{(LLM)}\\[1pt] strict JSON: fault class, cited line numbers};
+\node[step=trace] (chk)   at (15.70,9.3) {\textbf{4\,\,Check}\\[1pt] each cited line must match the log word for word};
+
+% ------------------------------------------------------------------ row 2: fix and prove (right to left)
+\node[step=llmc]   (fix)  at (15.70,5.9) {\textbf{5\,\,Fix}\,\textcolor{llmc}{(LLM)}\\[1pt] exact find-and-replace edits; \texttt{git apply -{}-check}};
+\node[step=person] (gate) at (12.00,5.9) {\textbf{6\,\,Gate}\\[1pt] hypothesis, expected result, falsifier, command, recovery};
+\node[step=trace]  (act)  at (8.30,5.9)  {\textbf{7\,\,Act}\\[1pt] new branch; the board's own scripts build, flash, boot};
+\node[step=trace]  (ver)  at (4.60,5.9)  {\textbf{8\,\,Verify}\\[1pt] rules, no model: good lines in, failure lines gone};
+
+% ------------------------------------------------------------------ models (top) and outside systems (bottom)
+\node[mdl=local] (llama)  at (10.25,12.35) {\textbf{Local model}\\Llama 3.1 8B in Ollama};
+\node[mdl=cloud] (claude) at (13.75,12.35) {\textbf{Cloud model}\\Claude Sonnet 5.5 (API)};
+\node[sys, minimum width=3.4cm, minimum height=1.7cm] (boards) at (4.60,2.3)
+  {\textbf{Boards}\\[1pt] QEMU \texttt{qemuarm64} (emulated)\\Raspberry Pi 3B+ (real)};
+\node[sys, minimum width=5.6cm, minimum height=1.7cm] (bh) at (10.40,2.3)
+  {\textbf{Build host} \textmd{Ubuntu 22.04, Yocto}\\[1pt] \texttt{meta-eda-lab}: known-good + 5 fault branches;\\build, flash, boot-and-capture, recovery scripts};
+\node[mdl=cloud] (claude2) at (15.95,2.3) {\textbf{Cloud model}\\Claude Sonnet 5.5 (API)};
+
+% ------------------------------------------------------------------ flows: diagnose
+\draw[flow] (eng.east |- obs.west) -- (obs.west);
+\draw[flow] (obs) -- (route);
+\draw[flow] (route) -- (tri);
+\draw[both=local] (11.30,10.075) -- (11.30,11.85);
+\draw[both=cloud] (12.70,10.075) -- (12.70,11.85);
+\draw[flow] (tri) -- (chk);
+\node[lbl, anchor=east, text=muted] at (11.15,10.62) {excerpt out, JSON back};
+
+% ------------------------------------------------------------------ flows: fix and prove
+\draw[flow] (chk) -- (fix);
+\node[lbl, anchor=west, text=muted] at (15.85,7.6) {verified\\[-1pt]diagnosis};
+\draw[flow, rounded corners=4pt] (12.85,3.15) |- (14.75,4.0) -- (14.75,5.125);
+\node[lbl, anchor=north, text=muted] at (13.85,3.72) {source files\\[-1pt]over SSH};
+\draw[both=cloud] (16.30,5.125) -- (16.30,2.8);
+\node[lbl, anchor=west, text=muted] at (16.48,3.95) {source out,\\[-1pt]edits back};
+\node[lbl, anchor=east, text=muted, text width=2.3cm, align=right] at (15.5,8.05) {diagnose-only, or a healthy boot (\texttt{none}): report and stop};
+\draw[flow] (fix) -- (gate);
+\draw[human] (gate.north) -- (12.0,7.62) -- (eng.east |- 0,7.62);
+\node[lbl, text=person, fill=soft!70] at (7.7,7.85) {plain-language plan; approve, then approve again};
+\draw[flow] (gate) -- (act);
+\draw[flow] (act.south) -- (act.south |- bh.north);
+\draw[flow] (bh.west) -- (boards.east);
+\node[lbl, above, text=muted] at (7.0,2.3) {image};
+\draw[flow] (boards.north) -- (ver.south);
+\node[lbl, anchor=east, text=muted] at (4.40,3.95) {new boot log\\[-1pt](serial capture)};
+\draw[fail, rounded corners=4pt] (5.35,5.125) |- (7.85,3.62) -- (7.85,3.15);
+\node[lbl, text=bad, anchor=south] at (6.6,3.67) {not verified:\\[-1pt]restore known-good};
+\draw[flow] (ver.west) -- (eng.east |- ver.west);
+\draw[hand] (eng.east |- boards.west) -- (boards.west);
+
+% ------------------------------------------------------------------ flow numbers (drawn last, on the arrows)
+\node[num] at (2.50,9.3)  {A};
+\node[num] at (6.45,9.3)  {B};
+\node[num] at (10.15,9.3) {C};
+\node[num] at (12.00,10.62) {D};
+\node[num] at (13.85,9.3) {E};
+\node[num] at (15.70,7.6) {F};
+\node[num] at (13.85,4.0) {G};
+\node[num] at (16.30,3.95) {H};
+\node[num] at (12.00,7.62) {I};
+\node[num] at (8.30,3.95)  {J};
+\node[num] at (4.60,3.95)  {K};
+\node[num] at (2.50,5.9)   {L};
+
+% ------------------------------------------------------------------ legend
+\node[anchor=west, font=\sffamily\tiny] at (2.75,0.55) {%
+\tikz[baseline=-0.6ex]\node[draw=trace, fill=trace!8, minimum width=3mm, minimum height=2mm, inner sep=0pt]{}; code, no model \quad
+\tikz[baseline=-0.6ex]\node[draw=llmc, fill=llmc!8, minimum width=3mm, minimum height=2mm, inner sep=0pt]{}; calls a model \quad
+\tikz[baseline=-0.6ex]\node[draw=person, fill=person!8, minimum width=3mm, minimum height=2mm, inner sep=0pt]{}; person \quad
+\tikz[baseline=-0.6ex]\node[draw=det!85!black, fill=det!10, minimum width=3mm, minimum height=2mm, inner sep=0pt]{}; outside systems \quad
+\tikz[baseline=-0.6ex]\draw[-{Stealth[length=1.5mm]}, line width=0.8pt, ink!80] (0,0)--(0.5,0); data \quad
+\tikz[baseline=-0.6ex]\draw[{Stealth[length=1.5mm]}-{Stealth[length=1.5mm]}, line width=0.8pt, person, densely dashed] (0,0)--(0.5,0); human step \quad
+\tikz[baseline=-0.6ex]\draw[-{Stealth[length=1.5mm]}, line width=0.8pt, bad, densely dashed] (0,0)--(0.5,0); failure path \quad
+\tikz[baseline=-0.6ex]\node[circle, fill=flowc, text=white, font=\sffamily\bfseries\tiny, inner sep=0pt, minimum size=3.4mm]{A}; data flow, in order};
+\end{tikzpicture}
