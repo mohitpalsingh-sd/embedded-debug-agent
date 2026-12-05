@@ -68,7 +68,7 @@ All batches are published in [`docs/results/`](docs/results/README.md), one CSV 
 | Closed loop on QEMU, all five faults | 4 of 5 fixed and verified by a fresh boot, 4 to 6.5 minutes and $0.02 to $0.05 each; the fifth correctly refused | [`docs/results/repairs-v2.md`](docs/results/repairs-v2.md) |
 | Raspberry Pi, human in the loop | `logshipper-oom` fixed and verified on hardware | [`docs/demo/pi-demo/`](docs/demo/pi-demo/) |
 | Triage prompt v1 to v2, local 8B, 30 synthetic runs | citation fidelity 0.26 to 1.00 | `local-8b-v1`, `local-8b-v2` |
-| Hard synthetic logs, built so the regex baseline fails (baseline 0.12) | cloud 1.00; local 8B 0.75 with v2, 0.60 with v3 | `hard-*` |
+| Hard synthetic logs h1 to h10, built so the regex baseline fails | regex 1 of 10; local 8B 7 of 10 with v2, 6 of 10 with v3 (rejected); cloud 10 of 10 | `hard-*`, `holdout-*` |
 | Held-out hard logs (h9, h10) | cloud 1.00, local 8B 0.50 | `holdout-*` |
 | Routing rule, 78 logged runs replayed | all-cloud accuracy (0.96) at $0.0136 instead of $0.0209 per log | [`docs/results/routing.md`](docs/results/routing.md) |
 
@@ -241,12 +241,18 @@ ethical considerations, is in the report.
 ## Documentation
 
 - [`docs/report/report.pdf`](docs/report/report.pdf): the written report and the prompt and testing appendix
-- [`docs/architecture.md`](docs/architecture.md): the full design and its rationale
-- [`docs/code_map.md`](docs/code_map.md) and [`docs/explorer.html`](docs/explorer.html): how the code fits together
+- [`docs/code_map.md`](docs/code_map.md): how the code fits together, and every iteration with the run that motivated it
+- [`docs/architecture.md`](docs/architecture.md): the original design document (October 2026), kept for its
+  rationale; the report describes the system as built
+- [`docs/explorer.html`](docs/explorer.html): an interactive code explorer, an October snapshot of the diagnosis
+  pipeline (it predates the fix-and-verify loop)
 - [`prompts/CHANGELOG.md`](prompts/CHANGELOG.md): every prompt revision and why it was made
+- [`docs/presentation/`](docs/presentation/README.md): the slides, teleprompter and script used to record the
+  presentation (open `present.html` in Chrome)
 - [`lab/README.md`](lab/README.md): building and running the lab
 - [`eval/README.md`](eval/README.md): the evaluation harness
 
 ## License
 
-To be chosen before publication (MIT or Apache-2.0 recommended for a portfolio repository).
+MIT, see [`LICENSE`](LICENSE). The models are covered by their own terms: the Llama 3 community licence for the local
+model and Anthropic's API terms for the cloud model.

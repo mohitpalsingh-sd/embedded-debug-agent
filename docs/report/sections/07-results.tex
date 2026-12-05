@@ -111,10 +111,12 @@ building and booting take 80\%.}
 
 \begin{finding}[What the closed loop showed]
 The agent fixed four of five real faults and proved each with a fresh boot, for 2 to 5 cents and 4 to 6.5 minutes per fault,
-most of it build and boot time. Three of the four fixes were identical to the known-good source. The GNSS fix was different
-but sound: instead of restoring the configuration, it made the daemon reject mode 0 and fall back to mode 1
-(Output~11), which also guards against the next bad configuration. That is a judgement call, which is why on real hardware
-a person reviews every change before it is applied. On the fifth fault the agent refused: the missing disk is not in the source, and it declined to hide the
+most of it build and boot time. Three of the four fixes were identical to the known-good source. The GNSS fix shows where
+rule-based verification stops. Instead of correcting the configuration, the agent changed the daemon's range check so
+that mode 0 is rejected and silently replaced by mode 1 (Output~11). The board booted and every rule passed, yet the bad
+setting is still in the configuration file: the daemon is now more robust, but the configuration error is hidden rather
+than fixed. A reviewer would likely ask for the configuration fix as well, which is why on real hardware a person reviews
+every change before it is applied. On the fifth fault the agent refused: the missing disk is not in the source, and it declined to hide the
 failure with \code{nofail} or to guess a device name (Output~8). Refusing a fix it could not justify is the behaviour we
 wanted most from an agent that touches hardware.
 \end{finding}

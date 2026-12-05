@@ -12,7 +12,8 @@ refuses any disk that is not plainly a removable SD card, because writing the wr
 \paragraph{Fixing the symptom instead of the cause.} An agent rewarded for a clean log can learn to silence the log: mask the
 service, add \code{nofail}, ignore the error. The fix prompt forbids this explicitly, the verifier checks that the program's
 own success line appears rather than only that the error is gone, and on the one fault outside the source the agent refused
-and explained instead of masking (Section~\ref{sec:repairs}).
+and explained instead of masking (Section~\ref{sec:repairs}). The GNSS fix is a milder case of the same risk: a fallback
+in the code let the board boot while the wrong setting stayed in place.
 
 \paragraph{Made-up evidence.} We measured it: the first prompt cited non-existent lines in about three of every four
 citations while naming the right failure. The citation check now makes this visible on every run. It checks that a quoted
