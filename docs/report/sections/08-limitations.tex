@@ -44,7 +44,7 @@ Recovered failure chosen as the cause & The 8B model names an alarming failure t
 Anchoring on a recovered failure & A misleading symptom that points at a recovered failure flips the answer, on both tiers & Priors labelled; paired metric; a Skeptic is planned \\
 Healthy boot called a failure & The 8B model called a clean boot \emph{no\_boot}, with real but irrelevant citations & Code decides \emph{none} before any model \\
 Line numbers that differ from the file & Cleaning or newline handling shifted numbers (7g, 8e) & Byte-exact reading; tests against \code{grep -n} \\
-A fix that differs from the known-good source & GNSS: the daemon was hardened instead of the configuration fixed & A person reviews every change on real hardware \\
+A fix that differs from the known-good source & GNSS: a range check was changed so the bad setting falls back to a default; the boot passes, the bad configuration stays & A person reviews every change; a functional check (Section~\ref{sec:future}) \\
 Fix outside the source & A missing disk cannot be fixed in the layer & \code{fixable: false}; masking forbidden \\
 Output collapse under pressure & 3B produced no valid answer when the symptom contradicted the log & Retry, escalation, raw reply kept \\
 Silent fallback & A local batch quietly used the cloud for 3 of 30 calls & Escalations counted; \code{--no-escalation} \\

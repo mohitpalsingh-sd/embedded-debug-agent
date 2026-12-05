@@ -1,6 +1,7 @@
 Fault branch: fault/gnssd-bad-mode. The configuration selects fix mode 0, which does not exist, and gnssd
 indexes MODES[0], a NULL entry, so it crashes on every start (crash_loop). The known-good branch fixes the
-configuration; the agent's fix hardened the daemon instead. Diff of the agent's branch against golden:
+configuration; the agent's fix changed the daemon's range check instead, so mode 0 now falls back to mode 1 while
+the configuration still says 0. Diff of the agent's branch against golden:
 
 diff --git a/recipes-telematics/gnssd/files/gnssd.c b/recipes-telematics/gnssd/files/gnssd.c
 @@ -23,7 +23,7 @@ static int read_mode(void)
