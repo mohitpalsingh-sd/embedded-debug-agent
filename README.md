@@ -13,6 +13,8 @@ Intelligence, University of San Diego. **Group 2: Mohit Pal Singh** (sole team m
   API (cloud tier). A decision model picks the tier for each log.
 - **Tested on:** a Yocto Scarthgap `qemuarm64` emulator and a real Raspberry Pi 3B+, each running our own Yocto
   layer with five realistic faults.
+- **Presentation:** [the recorded presentation and demo](docs/presentation/AAI530-Group2-Embedded-Debug-Agent-presentation.mp4)
+  (17:26, stored with Git LFS: open it on GitHub and use Download)
 - **Headline results:** every real boot log diagnosed correctly by both tiers; four of five QEMU faults fixed and
   proved by a fresh boot, the fifth correctly refused; one fault fixed and verified on the Raspberry Pi with a
   person doing the flashing. Details in [Results](#results).
