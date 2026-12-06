@@ -249,7 +249,7 @@ ethical considerations, is in the report.
 - [`docs/explorer.html`](docs/explorer.html): an interactive code explorer, an October snapshot of the diagnosis
   pipeline (it predates the fix-and-verify loop)
 - [`prompts/CHANGELOG.md`](prompts/CHANGELOG.md): every prompt revision and why it was made
-- [`docs/presentation/`](docs/presentation/README.md): the slides, teleprompter and script used to record the
+- [`docs/presentation/`](docs/presentation/): the slides, teleprompter and script used to record the
   presentation (open `present.html` in Chrome)
 - [`lab/README.md`](lab/README.md): building and running the lab
 - [`eval/README.md`](eval/README.md): the evaluation harness
