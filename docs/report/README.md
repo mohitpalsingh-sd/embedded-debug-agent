@@ -1,7 +1,7 @@
 # Project report (LaTeX)
 
 `report.tex` is the AAI-530 final project report: project documentation, the Prompt and Testing Appendix, and the AI use
-and ethics reflection, in one PDF. `report.pdf` is the compiled copy, committed so it can be read without building.
+and ethics reflection, in one PDF. `AAI530-Group2-Embedded-Debug-Agent-report.pdf` is the compiled copy, committed so it can be read without building.
 
 Page 1 is the architecture and data-flow diagram (`figures/dataflow.tex`): every component, and lettered flows A to L
 that follow one failing boot from the serial log to a verified fix. Page 2 is the executive summary.

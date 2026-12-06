@@ -4,7 +4,7 @@ Start with the report; everything else is supporting material.
 
 | Path | What it is |
 | --- | --- |
-| [`report/report.pdf`](report/report.pdf) | The final report: page 1 is the architecture and data-flow diagram, page 2 the executive summary; it contains the documentation, the Prompt and Testing Appendix and the AI use and ethics reflection. LaTeX sources in [`report/`](report/) |
+| [`report/AAI530-Group2-Embedded-Debug-Agent-report.pdf`](report/AAI530-Group2-Embedded-Debug-Agent-report.pdf) | The final report: page 1 is the architecture and data-flow diagram, page 2 the executive summary; it contains the documentation, the Prompt and Testing Appendix and the AI use and ethics reflection. LaTeX sources in [`report/`](report/) |
 | [`results/`](results/README.md) | Every published evaluation batch: one CSV and one JSON summary each, plus the repair batch and the routing analysis |
 | [`demo/`](demo/) | Evidence from the recorded demos: the Raspberry Pi fix proposal, patch and verification, and every lab fix as a diff against the known-good source |
 | [`presentation/`](presentation/) | The slides, teleprompter and script used to record the presentation |

@@ -1,6 +1,6 @@
 > **Note, December 2026.** This is the original design document from October 2026, kept for its rationale. The
 > fix, repair and verify steps and the Raspberry Pi lab have since been built; live probes, the Skeptic and power
-> control remain planned. The system as built, and its results, are in [`report/report.pdf`](report/report.pdf).
+> control remain planned. The system as built, and its results, are in [`report/AAI530-Group2-Embedded-Debug-Agent-report.pdf`](report/AAI530-Group2-Embedded-Debug-Agent-report.pdf).
 
 ---
 title: "Autonomous Embedded Debug Agent — Architecture Vision"

@@ -96,7 +96,7 @@ failing boot, the boot after the fix, the agent's own fix record and a healthy b
 
 Then, for the evidence behind the results: [`docs/results/`](docs/results/README.md),
 [`prompts/CHANGELOG.md`](prompts/CHANGELOG.md), [`docs/demo/`](docs/demo/) and the written report in
-[`docs/report/report.pdf`](docs/report/report.pdf).
+[`docs/report/AAI530-Group2-Embedded-Debug-Agent-report.pdf`](docs/report/AAI530-Group2-Embedded-Debug-Agent-report.pdf).
 
 ## Requirements
 
@@ -242,7 +242,7 @@ ethical considerations, is in the report.
 
 ## Documentation
 
-- [`docs/report/report.pdf`](docs/report/report.pdf): the written report and the prompt and testing appendix
+- [`docs/report/AAI530-Group2-Embedded-Debug-Agent-report.pdf`](docs/report/AAI530-Group2-Embedded-Debug-Agent-report.pdf): the written report and the prompt and testing appendix
 - [`docs/code_map.md`](docs/code_map.md): how the code fits together, and every iteration with the run that motivated it
 - [`docs/architecture.md`](docs/architecture.md): the original design document (October 2026), kept for its
   rationale; the report describes the system as built
